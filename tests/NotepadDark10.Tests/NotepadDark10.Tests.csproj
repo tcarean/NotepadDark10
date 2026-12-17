@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests of NotepadDark10's code: acceptance tests named after the requirements, and the
+       repository's own invariants. The tests of scripts/ are in NotepadDark10.ProcessTests. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>NotepadDark10.Tests</RootNamespace>
+    <!-- CA1707: underscores in test names are the convention here, not a defect. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NotepadDark10.Core\NotepadDark10.Core.csproj" />
+    <ProjectReference Include="..\..\src\NotepadDark10.Cli\NotepadDark10.Cli.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Small fixtures and the acceptance figures travel with the test binaries, so a test
+         never depends on the working directory. There is no fixture and no figure yet. -->
+    <Content Include="..\testdata\fixtures\**" LinkBase="testdata\fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\testdata\manifest.json" Link="testdata\manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\validation.json" Link="docs\validation.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\requirements.md" Link="docs\requirements.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\Directory.Build.props" Link="Directory.Build.props" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Thin entry point: it will parse the arguments, call Core and print; for now Run() does
+       nothing (R-001). Nothing worth testing lives here except Run(), which the acceptance tests
+       drive with a TextWriter. The binary is notepaddark10. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>NotepadDark10.Cli</RootNamespace>
+    <AssemblyName>notepaddark10</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NotepadDark10.Core\NotepadDark10.Core.csproj" />
+    <InternalsVisibleTo Include="NotepadDark10.Tests" />
+  </ItemGroup>
+</Project>

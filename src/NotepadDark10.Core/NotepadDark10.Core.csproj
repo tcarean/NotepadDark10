@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- All logic lives here. No Console, no UI, no entry point: the compile boundary that keeps
+       the core testable without a window or a terminal (ADR 0002). It holds no code yet: NotepadDark10
+       does nothing so far (ADR 0038). -->
+  <PropertyGroup>
+    <RootNamespace>NotepadDark10.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="NotepadDark10.Tests" />
+  </ItemGroup>
+</Project>

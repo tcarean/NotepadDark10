@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests of scripts/: they run the real PowerShell scripts and git in throwaway folders
+       under %TEMP%, so they reference no project of the solution. Every class carries the trait
+       Category=Process, which scripts/verify.ps1 leaves out unless the change touches what
+       process.json lists under processTests.paths (ADR 0037). -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>NotepadDark10.ProcessTests</RootNamespace>
+    <!-- CA1707: underscores in test names are the convention here, not a defect. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+<Project>
+  <!-- Shared by every project in the solution. The single place for version, target framework,
+       strictness and analyzers. Do not move <Version> into a csproj: RepoInvariantTests and
+       scripts/release.ps1 read it here. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Copyright>Copyright (C) 2026 Tudor Carean</Copyright>
+    <Authors>Tudor Carean</Authors>
+
+    <!-- .NET 8, the owner's choice; C# 12 is its own language version (ADR 0038). -->
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Strictness: warnings fail the build, style is checked at build time, analyzers at the
+         newest recommended level. The model cannot argue with these. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!-- Reproducibility: same inputs, same bytes; package versions locked. -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+
+    <!-- IDE0005 (unused usings) only runs at build when the doc file is generated. CS1591
+         (missing XML comment) stays muted: the rule "Documentation comments" asks for a comment
+         on every type and method, private ones included, and nothing checks it; CS1591 would
+         ask only for public members, properties and fields included (ADR 0035). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>
