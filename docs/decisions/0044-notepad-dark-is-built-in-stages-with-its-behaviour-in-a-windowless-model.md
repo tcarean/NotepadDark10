@@ -1,7 +1,7 @@
 # 0044. Notepad Dark is built in stages from one plan, with its behaviour in a windowless model
 
 Date: 2026-12-18
-Status: proposed
+Status: accepted 2026-12-18
 
 ## Context
 
