@@ -54,6 +54,7 @@ In Claude Code: `/new-feature` for any new behaviour, `/wrap-up` at the end of e
 | `CLAUDE.md` | commands, layout, NotepadDark10's own rules; under 200 lines |
 | `.claude/rules/process.md` | the process rules, each with a name; loaded with `CLAUDE.md` |
 | `docs/requirements.md` | requirements with an ID and a status; the source of truth for behaviour |
+| `docs/notepad-reference.md` | Windows 10 Notepad as measured, the reference the requirements copy |
 | `docs/decisions/` | one record per decision, one sequence, cited by number |
 | `docs/validation.md`, `docs/validation.json` | acceptance figures, read by the tests; none yet |
 | `docs/plans/`, `docs/design/` | approved plans; design notes, the only place that says how code works |
