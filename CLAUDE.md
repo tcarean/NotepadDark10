@@ -42,6 +42,8 @@ nothing and exits with code 0 (R-001, ADR 0038).
 - `tests/testdata/` - fixtures in repo, `manifest.json` with hashes; large files outside, see its
   README. Empty for now.
 - `docs/requirements.md` - the behaviour, with IDs. Source of truth. Code follows it, not the reverse.
+- `docs/notepad-reference.md` - Windows 10 Notepad as measured: what "as Notepad" means in the
+  requirements, and the facts still to measure (ADR 0042).
 - `docs/decisions/` - ADRs, one sequence. Why things are the way they are, and what was rejected.
 - `docs/validation.md` + `validation.json` - acceptance figures; none yet.
 - `docs/plans/` - approved plans, one per task. `docs/design/` - per-area notes, read on demand.
