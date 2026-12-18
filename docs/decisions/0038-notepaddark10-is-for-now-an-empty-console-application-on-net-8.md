@@ -1,7 +1,7 @@
 # 0038. NotepadDark10 is, for now, an empty console application on .NET 8, with no CI yet
 
 Date: 2026-11-11
-Status: accepted 2026-11-11; the empty console application and .NET 8 superseded by 0041; no licence header in a source file superseded by 0043
+Status: accepted 2026-11-11; the empty console application, .NET 8 and the release of the console project superseded by 0041; no licence header in a source file superseded by 0043
 Supersedes: 0003 in part (both CI files)
 
 ## Context

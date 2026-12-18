@@ -13,7 +13,8 @@ also starts every source file, C# and XAML, with the notice (an SPDX line, the c
 three paragraphs of the GNU "How to apply"), which a test checks, and shows the notice in its
 About window (its ADR 0040). ADR 0038 said a source file here carries no notice of its own. The
 GPL, version 3, section 5(d), asks a program with an interactive user interface to show
-"Appropriate Legal Notices": the copyright, that there is no warranty, and where the licence is.
+"Appropriate Legal Notices", which its section 0 defines: the copyright, that there is no
+warranty, that licensees may convey the work under the licence, and how to view a copy of it.
 
 ## Decision
 

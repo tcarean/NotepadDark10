@@ -3,7 +3,7 @@
 What "as Windows 10 Notepad" means in `docs/requirements.md`: the facts below were read from the
 Notepad of the owner's machine, not recalled. A requirement that says "as Notepad" points here;
 a fact Notepad Dark needs and this file does not hold yet is measured and added here before it is
-built (R-007).
+built (ADR 0042).
 
 ## The reference
 
@@ -141,6 +141,10 @@ quarter of the font's average character width across and an eighth of its height
 MS Shell Dlg 8 pt, 1 DLU = 1.5 px across and 1.625 px down; for Segoe UI 9 pt, 1.75 px and
 1.875 px. Check: the Font dialog, 243 x 234 DLU in Segoe UI 9 pt, measured 441 x 478 px with its
 frame and caption.
+
+The templates in MS Shell Dlg do not ask for the shell font (`DS_FIXEDSYS`), so Windows draws
+them in the face `FontSubstitutes` gives for `MS Shell Dlg`: Microsoft Sans Serif on the
+reference machine (`MS Shell Dlg 2` is Tahoma there). A screenshot confirms it (To measure).
 
 ### Go To Line (notepad.exe, 166 x 60, MS Shell Dlg 8 pt)
 
@@ -314,6 +318,25 @@ Read-only scan of `HKEY_CLASSES_ROOT` on the owner's machine.
 | `Microsoft.PowerShellScript.1` (`.ps1`), `...Module.1` (`.psm1`), `...Data.1` (`.psd1`) | `Open` | `notepad.exe "%1"` |
 | `Windows.XamlDocument` (`.xaml`), `scriptletfile` (`.sct`, `.wsc`) | `edit`, `Open` | `notepad.exe "%1"` |
 
+Which file type each extension of R-068 belongs to, and whether its `PerceivedType` is `text`:
+
+| Extensions | File type (ProgID) | `PerceivedType` |
+| --- | --- | --- |
+| `.txt` | `txtfile` | `text` |
+| `.log` | `txtfile` (so Notepad opens it, though it is not `text`) | none |
+| `.ini` | `inifile` | `text` |
+| `.js` | `JSFile` | `text` |
+| `.inf`, `.bat`, `.cmd`, `.reg` | `inffile`, `batfile`, `cmdfile`, `regfile` | none |
+| `.ps1`, `.psm1`, `.psd1` | `Microsoft.PowerShellScript.1`, `...Module.1`, `...Data.1` | none |
+| `.vbs`, `.vbe`, `.jse`, `.wsf` | `VBSFile`, `VBEFile`, `JSEFile`, `WSFFile` | none |
+| `.xaml`, `.sct`, `.wsc` | `Windows.XamlDocument`, `scriptletfile`, `scriptletfile` | none |
+
+A verb under a file type disappears from the menu when the user makes another program the
+type's default; a verb under `SystemFileAssociations\<extension>` or
+`SystemFileAssociations\text` stays. `.txt` and `.ini` are both `text` and listed by extension,
+so one item registered in both places must carry the same verb name to show once. (How Windows
+builds the menu, not measured here: the installer's stage confirms it in the test machine.)
+
 Extensions with `PerceivedType` `text` on that machine include `.txt`, `.ini`, `.xml`, `.css`,
 `.csv`, `.js`, `.cs`, `.c`, `.cpp`, `.h`, `.html`, `.sql`, `.gitignore` and about 90 more; `.log`,
 `.bat`, `.cmd`, `.reg`, `.ps1` and `.inf` are not among them. Other programs change this list.
@@ -338,4 +361,19 @@ stage that builds it, and adds it above.
 - Where Search with Bing sends the text (the address and its parameters).
 - What Notepad saves when the window is closed maximised or minimised, and where a new window
   opens with New Window.
-- Screenshots of the main window and of each dialog at 100 % scaling, the reference for R-006.
+- Screenshots of the main window and of each dialog at 100 % scaling, the reference for R-006,
+  and the face the dialogs are drawn in (Microsoft Sans Serif expected, see "Dialogs").
+- With Word Wrap on, whether `Ln` and `Col` count rows on screen or lines of the file (R-043).
+- The text area's context menu: which items Notepad greys and when (Select All with the whole
+  text selected), and whether it holds `Search with Bing...` (R-012).
+- Tab stops in a proportional font (R-041).
+- The Font dialog: the sizes it lists, and the smallest and largest it accepts typed (R-044).
+- Page Setup: the header and footer codes and what each prints, the default margins in
+  millimetres, and the address `Input Values` opens (R-048, R-071).
+- What each answer to string 2 does: Yes, No and Cancel, from the command line (R-023).
+- Which printing error shows which of strings 11, 12, 25 and 28 (R-049).
+- The Encoding list of Save As, `Auto-Detect` expected absent (R-025).
+- Go To Line with 0 and with an empty box (R-038).
+- For every message box Notepad shows: its icon, its buttons and its default button (R-006,
+  R-015).
+- The About window's banner: its size, and the size and colour of the text in it (R-047).
