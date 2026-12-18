@@ -1,0 +1,96 @@
+# 2026-12-18 Notepad Dark, stage 08: the message boxes, the save prompt and the file flows
+
+Branch: `feature/Add-the-message-boxes-and-file-flows`. Needs: 07. Closes: R-004, R-020, R-026,
+R-029, R-030, R-031; builds toward R-015, R-022, R-025 and R-056.
+Read first: R-004, R-020, R-022, R-025 to R-031; in `docs/notepad-reference.md`: "Strings",
+"The save prompt" and stage 01's fact 24 (every message box); `docs/design/window-model.md`,
+`docs/design/editing.md`.
+
+## Goal
+
+New, Open, Save, Save As and Exit work as Notepad's, with the save prompt and Notepad's
+messages, drawn by the program so that a theme can reach them. Open and Save As use WPF's stock
+file dialogs for now, without the Encoding list, which is stage 09.
+
+## Measure first
+
+1. From the screenshots of fact 24: the rule Windows sizes a message box by (the widest text
+   line allowed, the margins, the icon's place, the buttons' size and spacing, the strip under
+   them), checked against the short and the long path of at least three messages. Write the
+   rule into the reference; the window below implements that rule, not the samples.
+2. The same for the save prompt: where the instruction wraps for a path of 200 characters.
+
+## Design
+
+Core, `NotepadDark10.Core.Shell`:
+
+- `Messages`: one factory per message Notepad shows, giving caption, text, icon, buttons and
+  default button as stage 01 measured: strings 1, 2, 6, 7, 8, 13, 14, 15, 26, 27, 31 (the last
+  with the caption of string 30). `IMessageBoxes.Show(message)` returns the button.
+- `ISavePrompt.Ask(pathOrUntitled)` returns `Save`, `DontSave` or `Cancel` (strings 3001 to
+  3003, R-026).
+- `IFileDialogs`: `ShowOpen(request)` returns a path and an encoding choice (`Auto-Detect` or a
+  kind) or nothing; `ShowSaveAs(request)` takes the offered name, the folder and the encoding,
+  and returns a path and a kind or nothing.
+- `IBackgroundRunner.Run(work, whenDone)`: runs `work` on a worker and `whenDone` on the UI
+  thread; the tests' fake runs both at once. While work runs the model is `IsBusy`: it refuses
+  commands and input, and the window stays live (R-055, R-056).
+- The flows, in `WindowModel`:
+  - `ConfirmDiscard()`: with changes, the prompt; `Save` runs the save flow and goes on only
+    if it saved; `Cancel` stops. Called by New, Open, a dropped file and every way of closing.
+  - New (R-020): an empty document, UTF-8, CRLF, the caret at the start.
+  - Open (R-022): `ConfirmDiscard`, the dialog, `FileOpener` on the runner for a file over
+    16 MiB, then the new document, or the message of its `OpenError` (strings 26, 1, 8) with
+    the old document kept.
+  - Save (R-025): an `Untitled` document goes to Save As. In ANSI, when
+    `HasCharactersAnsiCannotHold`, string 27 with OK and Cancel first. `DocumentSaver` on the
+    runner; on `SaveError`, string 14 with the path, and the changes and the `*` stay (R-030).
+  - Save As: the dialog, then as Save with the chosen path and encoding.
+  - `RequestClose()`: `ConfirmDiscard`; the window closes only on true. The same for Windows
+    ending the session, where false cancels the shutdown (R-026).
+- The title and the status bar follow the document after each flow (R-004, R-029).
+
+App:
+
+- `MessageBoxWindow` and `SavePromptWindow`: modal, owned by the window that asked, sized by
+  the rules measured above, in the fonts Windows uses for them; the default button, Esc for
+  Cancel, the buttons' access keys, the icon's sound. Their templates for `Button` (idle, under
+  the mouse, pressed, default, focused, disabled) join `Themes/Controls/`, their colours the
+  palette.
+- `StockFileDialogs` implements `IFileDialogs` over WPF's `OpenFileDialog` and
+  `SaveFileDialog` with the two filters of strings 20 and 21; stage 09 replaces it.
+- `DispatcherRunner` implements `IBackgroundRunner`; a wait cursor while busy.
+- `MainWindow.Closing` and `Application.SessionEnding` call `RequestClose()`.
+
+## Steps
+
+1. Core tests first, red, with fake dialogs, prompts and a temporary folder:
+   `R020_` New after an edit with each answer, and R-020's example; `R026_` each of New, Open,
+   Exit and session end with each answer, the prompt's text for `Untitled` and for a full path,
+   a save that fails or is cancelled stopping the action; `R004_` the three titles of R-004's
+   example through type, Save As; `R029_` the status bar for LF, CR and CRLF files and R-029's
+   example through Save; `R030_` strings 26, 1 and 14 with the path in them, the `*` kept, and
+   a file another handle appends to opening; `R031_` a save that fails leaves the file
+   (through the flow; stage 04 tested the saver); `R022_` and `R025_` with the fake dialog
+   (they close in stage 09); the busy state refusing a command while a save runs.
+2. In-process UI tests, red: each message of `Messages` and the save prompt, for a short and a
+   long path, laid out within 2 px of its fixture (`R006_`), with its texts, default button and
+   access keys.
+3. The code.
+4. `Category=Desktop`: type, Ctrl+S, name the file in the dialog, read the file's bytes; change
+   it, close, `Don't Save`; open it again through Ctrl+O; save to a read-only file and read
+   string 14 from the box.
+5. `docs/design/window-model.md`: the flows and the busy state. `docs/design/app-windows.md`,
+   new, with its row: how the program's own boxes are sized and themed.
+6. `README.md`, `CHANGELOG.md`.
+
+## Verification
+
+- The gate green; red runs pasted. `Category=Desktop` green, pasted.
+- By hand, beside Notepad: the save prompt and three message boxes side by side, Light.
+- V-003 again through the flow (the model's Save on `big-1g.txt`), within 15 s.
+- The six requirements set to `implemented`.
+
+## What deviated
+
+(filled at wrap-up)
