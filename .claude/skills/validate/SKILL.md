@@ -9,7 +9,8 @@ The figures in `docs/validation.json` are the project's memory of "how well it w
 re-measures them; it never edits them silently. The validation tests carry the trait
 `Category=Validation`; where they read large files they are kept out of the gate by
 `process.json`'s `testFilter`. NotepadDark10 has no case yet: `docs/validation.json` has
-`"cases": []`, and there is no `ValidationTests` and no large file (ADR 0038). While that holds,
+`"cases": []`, and there is no `ValidationTests` (ADR 0038); the only large files, the Notepad
+reference screenshots of `tests/testdata/README.md`, belong to no case. While that holds,
 say so and stop after step 1; steps 2 to 5 have nothing to run. The task that adds the first
 case rewrites this paragraph.
 

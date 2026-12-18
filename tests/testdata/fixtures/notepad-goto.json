@@ -1,0 +1,133 @@
+{
+  "window": "Go To Line",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened with the caret on line 1",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Go To Line",
+  "windowRect": [
+    265,
+    137
+  ],
+  "visibleFrame": [
+    251,
+    130
+  ],
+  "clientSize": [
+    249,
+    98
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 1200,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Line number:",
+      "uiaName": "Line number:",
+      "rect": [
+        11,
+        11,
+        173,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 258,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "1",
+      "uiaName": "Line number:",
+      "rect": [
+        11,
+        29,
+        227,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50012080"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "Go To",
+      "uiaName": "Go To",
+      "rect": [
+        83,
+        63,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        164,
+        63,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Go To Line",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        249,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        216,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

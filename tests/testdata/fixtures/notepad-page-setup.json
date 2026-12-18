@@ -1,0 +1,689 @@
+{
+  "window": "Page Setup",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "the default printer's A4 paper; Notepad's default margins and an empty header and footer (no Page Setup values in the owner's settings)",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Page Setup",
+  "windowRect": [
+    550,
+    358
+  ],
+  "visibleFrame": [
+    536,
+    351
+  ],
+  "clientSize": [
+    534,
+    319
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 1073,
+      "class": "Button",
+      "type": "Group",
+      "text": "Paper",
+      "uiaName": "Paper",
+      "rect": [
+        12,
+        13,
+        336,
+        91
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020007"
+    },
+    {
+      "id": 1089,
+      "class": "Static",
+      "type": "Text",
+      "text": "Si&ze:",
+      "uiaName": "Size:",
+      "rect": [
+        24,
+        39,
+        54,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1137,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "A4",
+      "uiaName": "Size:",
+      "rect": [
+        96,
+        37,
+        240,
+        21
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030303"
+    },
+    {
+      "id": 1090,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Source:",
+      "uiaName": "Source:",
+      "rect": [
+        24,
+        73,
+        54,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1138,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "Automatically select",
+      "uiaName": "Source:",
+      "rect": [
+        96,
+        68,
+        240,
+        21
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030303"
+    },
+    {
+      "id": 1072,
+      "class": "Button",
+      "type": "Group",
+      "text": "Orientation",
+      "uiaName": "Orientation",
+      "rect": [
+        12,
+        112,
+        96,
+        91
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020007"
+    },
+    {
+      "id": 1056,
+      "class": "Button",
+      "type": "RadioButton",
+      "text": "P&ortrait",
+      "uiaName": "Portrait",
+      "rect": [
+        24,
+        133,
+        78,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030009"
+    },
+    {
+      "id": 1057,
+      "class": "Button",
+      "type": "RadioButton",
+      "text": "L&andscape",
+      "uiaName": "Landscape",
+      "rect": [
+        24,
+        167,
+        78,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000009"
+    },
+    {
+      "id": 1075,
+      "class": "Button",
+      "type": "Group",
+      "text": "Margins (millimetres)",
+      "uiaName": "Margins (millimetres)",
+      "rect": [
+        120,
+        112,
+        228,
+        91
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020007"
+    },
+    {
+      "id": 1102,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Left:",
+      "uiaName": "Left:",
+      "rect": [
+        132,
+        138,
+        48,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1155,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "20",
+      "uiaName": "Left:",
+      "rect": [
+        180,
+        133,
+        42,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    },
+    {
+      "id": 1103,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Right:",
+      "uiaName": "Right:",
+      "rect": [
+        246,
+        138,
+        48,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1157,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "20",
+      "uiaName": "Right:",
+      "rect": [
+        294,
+        133,
+        42,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    },
+    {
+      "id": 1104,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Top:",
+      "uiaName": "Top:",
+      "rect": [
+        132,
+        169,
+        48,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1156,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "25",
+      "uiaName": "Top:",
+      "rect": [
+        180,
+        167,
+        42,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    },
+    {
+      "id": 1105,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Bottom:",
+      "uiaName": "Bottom:",
+      "rect": [
+        246,
+        169,
+        48,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1158,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "25",
+      "uiaName": "Bottom:",
+      "rect": [
+        294,
+        167,
+        42,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    },
+    {
+      "id": 32,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Header:",
+      "uiaName": "Header:",
+      "rect": [
+        12,
+        219,
+        44,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 30,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Header:",
+      "rect": [
+        84,
+        218,
+        261,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010080"
+    },
+    {
+      "id": 33,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Footer:",
+      "uiaName": "Footer:",
+      "rect": [
+        12,
+        250,
+        44,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 31,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Footer:",
+      "rect": [
+        84,
+        249,
+        261,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010080"
+    },
+    {
+      "id": 34,
+      "class": "SysLink",
+      "type": "Hyperlink",
+      "text": "<A>Input Values</A>",
+      "uiaName": "Input Values",
+      "rect": [
+        84,
+        276,
+        182,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        366,
+        283,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        447,
+        283,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 1026,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Printer...",
+      "uiaName": "Printer...",
+      "rect": [
+        447,
+        283,
+        75,
+        23
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40010000"
+    },
+    {
+      "id": 65535,
+      "class": "Button",
+      "type": "Group",
+      "text": "Preview",
+      "uiaName": "Preview",
+      "rect": [
+        360,
+        13,
+        162,
+        257
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000007"
+    },
+    {
+      "id": 1080,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "Preview",
+      "rect": [
+        395,
+        75,
+        91,
+        130
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000006"
+    },
+    {
+      "id": 1081,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        486,
+        83,
+        8,
+        130
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000005"
+    },
+    {
+      "id": 1082,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        403,
+        205,
+        91,
+        8
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000005"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "ListItem",
+      "name": "A4",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -160,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "A5",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -147,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "A6",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -134,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Envelope #10",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -121,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Envelope C5",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -108,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Envelope DL",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -95,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Letter",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -82,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Drop Down Button",
+      "automationId": "DropDown",
+      "enabled": true,
+      "rect": [
+        320,
+        38,
+        15,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Automatically select",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -160,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Manual Feed",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -147,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Tray 1",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -115,
+        -134,
+        238,
+        13
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Drop Down Button",
+      "automationId": "DropDown",
+      "enabled": true,
+      "rect": [
+        320,
+        69,
+        15,
+        19
+      ]
+    },
+    {
+      "type": "Hyperlink",
+      "name": "",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        84,
+        276,
+        182,
+        13
+      ]
+    },
+    {
+      "type": "TitleBar",
+      "name": "Page Setup",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        534,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        501,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

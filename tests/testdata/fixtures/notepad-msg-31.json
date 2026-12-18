@@ -1,0 +1,101 @@
+{
+  "window": "message box, string 31, captioned Notepad - Goto Line",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Go To Line 5 in a 3-line text; 0, an empty box and 9999999999 show the same box",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad - Goto Line",
+  "windowRect": [
+    327,
+    140
+  ],
+  "visibleFrame": [
+    313,
+    133
+  ],
+  "clientSize": [
+    311,
+    101
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C801C5",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        221,
+        68,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "The line number is beyond the total number of lines",
+      "uiaName": "The line number is beyond the total number of lines",
+      "rect": [
+        11,
+        23,
+        270,
+        15
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50022080"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Notepad - Goto Line",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        311,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        278,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

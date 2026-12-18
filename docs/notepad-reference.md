@@ -12,6 +12,8 @@ built (ADR 0042).
 | Program | `C:\Windows\System32\notepad.exe`, file and product version 10.0.19041.4522 |
 | Strings | `C:\Windows\System32\en-GB\notepad.exe.mui` (UI language en-GB; a `ro-RO` MUI is installed too) |
 | Windows | Windows 10 Home 22H2, build 19045.7943, ANSI code page 1252 |
+| Region | en-GB: short date `dd/MM/yyyy`, short time `HH:mm`, wheel 3 lines and 3 characters a notch |
+| Look | the Aero visual style with Windows' default system colours, ClearType on; Windows' app mode Dark, which Windows' own file dialogs follow; an input method installed (the text area's context menu shows `Open IME`) |
 | Machine | Intel Core i7-4790K at 4.00 GHz, 31.9 GB RAM, Samsung SSD 870 EVO 2 TB on SATA |
 | Displays | three 1920 x 1080 monitors at 96 DPI (100 % scaling) |
 | Measured | 2026-12-18 |
@@ -31,6 +33,39 @@ How each part was measured:
 - The status bar shown by default: not measurable here without resetting the owner's Notepad
   settings; taken from the Windows 10 1809 release notes (build 17713, July 2018), which turned
   it on by default.
+- Everything else (stage 01, 2026-12-18), with a measuring program kept in the session's scratch
+  folder:
+  - **Which Notepad.** The owner runs Windhawk with a mod, `notepad-dark-mode`, that it loads
+    into every process named `notepad.exe` and that redraws Notepad dark. Windows, dialogs and
+    colours were therefore measured on a byte-identical copy of `notepad.exe` (same SHA-256),
+    run from the scratch folder under another name with its `en-GB` MUI beside it, where the mod
+    does not load. The copy behaved as `notepad.exe` in every case checked on both (encodings,
+    caret stops, word moves, undo, the Save As name), except one: Search with Bing started no
+    browser in the copy, so its address was read from `System32\notepad.exe`.
+  - **Input.** The workstation was locked for the whole run, so nothing was typed or clicked
+    with `SendInput`: keys were posted to Notepad's windows as `WM_KEYDOWN` and `WM_CHAR`, with
+    the state of Ctrl, Shift and Alt set on Notepad's thread (`AttachThreadInput` and
+    `SetKeyboardState`); clicks as mouse messages; menu commands as `WM_COMMAND` with the item's
+    ID; menus opened with `WM_SYSCOMMAND` `SC_KEYMENU`, so their first item is highlighted;
+    buttons with `BM_CLICK`.
+  - **Reading.** UI Automation; `WM_GETTEXT`; `EM_GETSEL`, `EM_POSFROMCHAR`, `EM_LINEINDEX`,
+    `EM_GETLINECOUNT`, `EM_GETMARGINS`; `GetScrollInfo`; `GetGUIThreadInfo` (the caret);
+    `GetMenuItemRect` and `GetMenuState` (for an item that opens a submenu only its low byte
+    counts: the high byte is the submenu's item count, so File's 10 items read as the separator
+    flag `0x800` until the menu bar was read again); `CB_GETLBTEXT`. No other process's memory
+    was read and no message that needs a buffer Windows does not marshal was sent.
+  - **Screenshots.** `PrintWindow` with `PW_RENDERFULLCONTENT` on Notepad's own windows, saved
+    as PNG (the list: "Reference screenshots" below). The status bar's texts were read from
+    them with Windows' OCR (`Windows.Media.Ocr`, en-GB), and the zoom values below 100 % by eye
+    from enlarged crops.
+  - **Fonts.** The text of a screenshot compared pixel by pixel with the same text drawn by GDI
+    in each candidate face (ClearType), the face with the smallest mean difference taken.
+  - **Colours.** Sampled from the screenshots. The states posted messages cannot produce (under
+    the mouse, pressed, dragged) were drawn with `DrawThemeBackground` from the same Aero visual
+    style in the measuring program and sampled there; where a state could be seen in both, they
+    agreed.
+  - **Settings.** Notepad was killed after each run, never closed, so it wrote nothing; its
+    registry key read back unchanged at the end.
 
 ## Menus
 
@@ -45,6 +80,9 @@ condition holds (see "Enabled and checked").
 | `F&ormat` | `&Word Wrap` · `&Font...` |
 | `&View` | `&Zoom` ▸ (`Zoom &In` Ctrl+Plus · `Zoom &Out` Ctrl+Minus · `&Restore Default Zoom` Ctrl+0) · `&Status Bar` |
 | `&Help` | `View &Help` · `Send &Feedback` · ----- · `&About Notepad` |
+
+The command IDs, in the order above: File 1, 8, 2, 3, 4, 5, 6, 7; Edit 16, 768 to 771, 28, 21,
+22, 29, 23, 24, 25, 26; Format 32, 33; View 34, 35, 36, 27; Help 64, 66, 65.
 
 ## Accelerators
 
@@ -94,6 +132,28 @@ holding text, Word Wrap first on (the owner's setting), then off.
 | Status Bar | always, Word Wrap on or off; checked when shown | enabled in both states |
 | every other item | always | |
 
+### The text area's context menu
+
+Its items, in order (user32 menu 1, the fixtures `notepad-context-menu-*.json`): `&Undo` ·
+----- · `Cu&t` · `&Copy` · `&Paste` · `&Delete` · ----- · `Select &All` · ----- ·
+`&Right to left Reading order` · `&Show Unicode control characters` ·
+`&Insert Unicode control character` ▸ (17 marks: LRM, RLM, ZWJ, ZWNJ, LRE, RLE, LRO, RLO, PDF,
+NADS, NODS, ASS, ISS, AAFS, IAFS, RS, US) · ----- · `&Open IME` · `&Reconversion` (these two
+Windows adds when an input method is installed; R-075).
+
+Its states (right-click in the text area, 2026-12-18; the clipboard held no text, so Paste was
+grey throughout):
+
+| Item | Nothing selected | `alpha` selected | Everything selected | After typing |
+| --- | --- | --- | --- | --- |
+| `&Undo` | grey | grey | grey | enabled |
+| `Cu&t`, `&Copy`, `&Delete` | grey | enabled | enabled | grey |
+| `Select &All` | enabled | enabled | **grey** | enabled |
+
+Unlike the Edit menu, the context menu greys Select All when the whole text is selected. It has
+no `Search with Bing...`. Its other items are Windows': the reading order and Unicode control
+character items, and `Open IME` and a grey `Reconversion` (an input method is installed).
+
 ## Strings
 
 The texts Notepad shows, from its string table; `%%` and `%1` are the file name or path, `\n` a
@@ -115,8 +175,8 @@ Windows 10" (R-003).
 | 13 | `Not a valid file name.` |
 | 14 | `Cannot create the %% file.\n\nMake sure that the path and file name are correct.` |
 | 15 | `Cannot carry out the Word Wrap command because there is too much text in the file.` |
-| 18, 19 | `&f`, `Page &p` (the default page header and footer) |
-| 20, 21 | `Text Documents (*.txt)`, `All Files ` (the file type filters) |
+| 18, 19 | `&f`, `Page &p` (header and footer texts in the string table; the Page Setup dialog shows both empty for a user with no settings, see "Page Setup") |
+| 20, 21 | `Text Documents (*.txt)`, `All Files ` (the file type filters; the second shows as `All Files  (*.*)`, two spaces) |
 | 22, 23 | `Open`, `Save As` (the file dialogs' titles) |
 | 25 | `Cannot access your printer.\nMake sure that your printer is connected properly and use Control Panel to verify that the printer is configured properly.` |
 | 26 | `%%\nYou do not have permission to open this file. See the owner of the file or an administrator to obtain permission.` |
@@ -129,10 +189,257 @@ Windows 10" (R-003).
 | 37 | ` Ln %d, Col %d` (status bar) |
 | 46 | `&Encoding:` (the label added to the Open and Save As dialogs) |
 | 51-53 | ` Windows (CRLF)`, ` Unix (LF)`, ` Macintosh (CR)` (status bar) |
-| 54, 55 | ` Found next from the bottom`, ` Found next from the top` (where Notepad shows them: to measure) |
+| 54, 55 | ` Found next from the bottom`, ` Found next from the top` (in the status bar's first part, see "Status bar") |
 | 56 | ` %d%%` (the zoom in the status bar, as ` 100%`) |
+| 60 | ` %s` (the encoding in the status bar, as ` UTF-8`) |
 | 469, 470 | `Text Document`, `New Text Document` |
 | 3001-3003 | `Do you want to save changes to %1?`, `&Save`, `Do&n't Save` (the save prompt; the third button is Cancel) |
+
+Texts Notepad shows that are not in its string table: Windows' own text for an error code,
+in a message box captioned `Notepad` with the warning icon and `OK`.
+
+| When | Text |
+| --- | --- |
+| Opening a file another process holds without sharing (where string 1 might be expected) | `The process cannot access the file because it is being used by another process.` (no path) |
+| A name with a character Windows forbids, on the command line (`a\|b.txt`, `a<b.txt`; where string 13 might be expected) | `The filename, directory name, or volume label syntax is incorrect.` |
+| After Cancel in string 27 | `The operation completed successfully.` |
+
+Strings 1, 13, 14 and 15 did not show in any case tried on 2026-12-18, and no case tried string
+7 (see "To measure").
+
+## Main window and text area
+
+Measured at 100 % with the window placed at 100,100 and sized 800 x 600 (the fixtures
+`notepad-main-empty.json` and `notepad-main-text.json`).
+
+| What | Value |
+| --- | --- |
+| Window, client | 800 x 600 window, 784 x 541 client area, the client at 8,51 in the window (7 px invisible resize borders; the visible frame 786 x 593) |
+| Menu bar | 19 px high, directly above the client area; items `File` 0-32, `Edit` 32-66, `Format` 66-118, `View` 118-157, `Help` 157-196 (x in the client); Segoe UI 9 pt |
+| Text area | the whole client area above the status bar: 784 x 518 with the status bar, a vertical scroll bar always and a horizontal one with Word Wrap off |
+| Status bar | 23 px high at the bottom of the client area (y 518) |
+| Text, Consolas 11 | 8 px a character, 18 px a line |
+| Margins | 4 px before the first character, 0 above the first line, 3 px at the right (`EM_GETMARGINS`) |
+| Caret | 1 px wide, the line's height (18 px), drawn at the left edge of the character after it |
+| Selection | `#0078D7` behind `#FFFFFF` text, ClearType; the same when the Find dialog has the focus; a line end in the selection adds nothing to its width; the highlight reaches 1 px past the last selected character's cell |
+
+### Scroll bars
+
+| Case | Measured |
+| --- | --- |
+| Word Wrap off | both bars shown always; a bar whose text fits is shown disabled (grey arrows, no thumb) |
+| Word Wrap on | no horizontal bar; the vertical bar shown, disabled while the text fits |
+| Wheel | 3 lines a notch, Windows' setting (`WheelScrollLines` 3) |
+| Horizontal range | in pixels: from 0 to the longest line's width (200 characters: 1,600 px), page the text width without margins (760 px in a 767 px area), so End on that line scrolls to 841 |
+
+### Status bar
+
+Its parts, left to right, in Segoe UI 9 pt on `#F0F0F0`, separated by 1 px lines `#D7D7D7`,
+with a 1 px line `#D7D7D7` along its top:
+
+| Part | Width | Shows |
+| --- | --- | --- |
+| 1 | the rest | nothing; string 55 or 54 after a Find Next or Find Previous that wrapped around |
+| 2 | 140 px | a space, then string 37: `  Ln 3, Col 12`, two spaces before `Ln` (the part's text through UI Automation is `  Ln 1, Col 1`; parts 3 and 4 show their strings as they are) |
+| 3 | 50 px | string 56, ` 100%` |
+| 4 | 120 px | strings 51-53, ` Windows (CRLF)` |
+| 5 | to the right edge, 121 px with the size grip | string 60, ` %s`, with the encoding's name (strings 32-35, 57, 58, which hold no space): ` UTF-8` |
+
+The parts keep their widths and stay right-aligned: in a client area W px wide, part 2 starts at
+W - 431, part 3 at W - 291, part 4 at W - 241, part 5 at W - 121. In a narrow window the left
+parts lose their left side and then vanish: at W = 384 part 2 shows from 0 to 93 with its text
+from its left edge, part 1 is gone; at W = 284 part 2 is gone and part 3 starts at 0.
+
+Strings 54 and 55 appear in part 1 when a Find Next or Find Previous wraps around (from the
+dialog, F3 or Shift+F3); the next search that does not wrap clears it, typing does not. `Ln`
+and `Col` are the line and column of the caret; after a find they show the end of the
+selection (`alpha` found on line 1: `Ln 1, Col 6`).
+
+### Zoom
+
+| What | Value |
+| --- | --- |
+| Steps | 10 percentage points: Ctrl+Plus from 100 % gives 110, 120 ... 500; Ctrl+Minus gives 90, 80 ... 10 |
+| Limits | 10 % and 500 %; further presses change nothing |
+| Ctrl+wheel | one step a notch, up to zoom in |
+| Numpad | Ctrl+Numpad +, Ctrl+Numpad - and Ctrl+Numpad 0 as the main keys |
+
+## Light colours
+
+Notepad with Windows' default colours and the Aero visual style. *Screenshot* marks a colour
+sampled from Notepad's windows, *theme* one drawn with `DrawThemeBackground` (see "How each part
+was measured").
+
+| Element | Colour |
+| --- | --- |
+| Text area | `#FFFFFF`, text `#000000`, selection `#0078D7` with `#FFFFFF` text (screenshot) |
+| Menu bar | `#FFFFFF`, text `#000000` (screenshot); a 1 px line `#F2F2F2` along its bottom (theme) |
+| Menu bar item under the mouse | `#E5F3FF` with a `#CCE8FF` border (theme) |
+| Menu bar item open | `#CCE8FF` with a `#99D1FF` border (screenshot and theme) |
+| Popup menu | `#F2F2F2`, border `#CCCCCC` 1 px, separator `#D7D7D7` 1 px (screenshot and theme) |
+| Popup item under the mouse or the keyboard | `#91C9F7` (screenshot and theme) |
+| Grey item | text `#6D6D6D`; under the mouse `#E6E6E6` (screenshot) |
+| Check mark | `#333333` on a `#91C9F7` square; grey `#A3A3A3`; radio bullet the same colours (theme) |
+| Status bar | `#F0F0F0`, text `#000000`, dividers and top line `#D7D7D7`, size grip dots `#BFBFBF` (screenshot) |
+| Scroll bar track | `#F0F0F0` (screenshot and theme) |
+| Scroll thumb | `#CDCDCD`; under the mouse `#A6A6A6`; dragged `#606060` (theme; idle also screenshot) |
+| Scroll arrows | glyph `#606060` on the track; under the mouse `#000000` on `#DADADA`; pressed `#FFFFFF` on `#606060`; disabled `#BFBFBF` (theme) |
+| Dialog background | `#F0F0F0`, text `#000000` (screenshot) |
+| Button | `#E1E1E1`, border `#ADADAD`; under the mouse `#E5F1FB`, border `#0078D7`; pressed `#CCE4F7`, border `#005499`; default: a second `#0078D7` border inside; disabled `#CCCCCC`, border `#BFBFBF`, text `#838383` (screenshot and theme) |
+| Edit box | `#FFFFFF`, border `#7A7A7A`; under the mouse `#171717`; focused `#0078D7`; disabled `#CCCCCC` (theme; focused and idle also screenshot) |
+| Check box | `#FFFFFF` box, border `#333333`, mark `#333333`; under the mouse border `#0078D7`; pressed `#CCE4F7` with `#005499`; disabled border `#CCCCCC` (theme) |
+| Radio button | as the check box, the dot `#333333` (theme) |
+| Group box | 1 px `#DCDCDC` line (theme) |
+| Link | `#0066CC` (screenshot: `Input Values`, `Show more fonts`) |
+
+## Keys and editing
+
+Measured in Consolas 11 on scratch files (2026-12-18).
+
+| Case | Measured |
+| --- | --- |
+| Caret stops | Right and Left step over `e` + U+0301 in one stop, over a surrogate pair (😀) in one and over CR LF in one |
+| Delete, Backspace | Delete before `e` + U+0301 deletes both; Backspace after it deletes U+0301 alone; Backspace after a surrogate pair deletes both halves; Delete or Backspace at CR LF deletes both |
+| Ctrl+Right, Ctrl+Left | stop at the start of each word, words parted by spaces only: in `alpha.beta, gamma  delta` the stops are 0, 12 (`gamma`), 19 (`delta`), 24 (the end) |
+| Double click | selects the word and the spaces after it: `alpha.beta, `, `gamma  `, `delta` |
+| Ctrl+Delete, Ctrl+Backspace | delete to the next word start, from the previous one: Ctrl+Delete at 0 leaves `gamma  delta`, at 6 leaves `alpha.gamma  delta`; Ctrl+Backspace at the end leaves `alpha.beta, gamma  ` |
+| Home | column 1, whatever the indent (spaces or a tab); a second Home stays there (with Word Wrap off, and on with lines of one row; on a wrapped line's later row, see "Word Wrap") |
+| Undo | one level; a second Ctrl+Z puts the edit back. One step is: a run of typing, spaces and Enter included, at one place, which a caret move elsewhere ends (moving away and back does not); a run of Backspace or of Delete; a deletion and the typing that follows it at the same place; a Replace All. Cut, Paste and a single Replace were not measured (the clipboard could not be opened while the workstation was locked; see "To measure") |
+| Undo and Save | Save keeps the undo step, and a run of typing goes on across a save: `ab`, Ctrl+S, `cd`, Ctrl+Z removes `abcd` |
+| Undo and the title | the `*` stays after an Undo that brings back the saved text |
+| Tab, Consolas 11 | stops every 64 px from the left margin: `b` after `a`, tab at x = 68 (the 9th character cell) |
+| Tab, Arial 11 | stops every 64 px from the left margin too: after `a` (8 px) at 68, after 10 `W` at 196, two tabs at 132 |
+| Tab width | 8 average character widths, the average as Windows' dialog base unit: (width of `a`-`z` `A`-`Z` + 26) / 52, rounded down; Arial 11: (432 + 26) / 52 = 8, so 64 px |
+| Time/Date (F5) | the short time, a space, the short date: `14:25 18/12/2026` at 14:25:09 on 18 December 2026, in place of the selection, the caret after it |
+| Search with Bing | the default browser on `https://go.microsoft.com/fwlink/?linkid=873217&q=alpha&form=NPCTXT` for `alpha` selected (read from the command line of the browser process `System32\notepad.exe` started); the copy of `notepad.exe` started nothing |
+
+## Find, Replace and Go To
+
+| Case | Measured |
+| --- | --- |
+| Hidden controls | Find and Replace hide `Match &whole word only` and `&Help`; nothing moves up: `Match case` stays at 4,42 DLU in Find and 4,62 in Replace, leaving the hidden row empty |
+| Prefill | with text selected, Find and Replace put in `Find what` the selection's first 127 characters, line ends included (`three four` CR LF `f`); with nothing selected, the last search |
+| F3 with no search yet | searches the saved search text of the settings (the owner's `searchString`) without opening the dialog |
+| Matching | Windows' comparison of the user's locale. With Match case on and off: `ß` and `ss` find each other, `é` finds `e` + U+0301 and back, `ae` finds `æ`, a soft hyphen (U+00AD) in the text is skipped (`ab` finds `a`, U+00AD, `b`), `K` (U+212A, Kelvin) finds `K`. Without Match case, case does not count besides: `é` finds `É`, `ǆ` finds `ǅ` and `Ǆ`, `a` finds `A`, `а` finds `А`, `SS` and `ß` find each other, U+212A and `k` find each other; but `i` does not find `İ`, nor `İ` `i`, nor `I` `ı`, nor `ı` `I`. With Match case on, case counts: `SS` and `ß` do not find each other, nor `ǆ` and `ǅ`, nor U+212A and `k`. Not equal either way: `e` and `é`, `Ａ` and `A` (width), `ア` and `あ` (kana), `a-b` and `ab` |
+| Replace All | replaces every match from the start of the text to its end, whatever the caret, the selection and Wrap around; afterwards the caret is at the start, nothing selected, the view at the top; one Undo restores the text and selects all of it |
+| Replace | with a selection that does not match `Find what`, selects the next match after it and replaces nothing; with one that matches, replaces it and selects the next match |
+| Go To Line | the box holds the caret's line and takes digits only (`ES_NUMBER`), with the edit control's default limit of 30,000 characters; the caret goes to the start of the line (column 1), and the view scrolls only as far as needed to show it (line 150 of 200 from the top: the line becomes the last one shown) |
+| Go To 0, empty, too large | 0, an empty box, 5 in a 3-line text and `9999999999` all show string 31, captioned `Notepad - Goto Line`, no icon, `OK`; after it the Go To Line dialog is open again |
+
+## Word Wrap
+
+With Word Wrap on, in Consolas 11 at 95 characters a row (760 px):
+
+| Case | Measured |
+| --- | --- |
+| `Ln`, `Col` | lines and columns of the file, not rows: on the second row of a 200-character line, `Ln 1, Col 191` |
+| Where a row breaks | after a space only: `.`, `-`, `,` and `/` do not break; a word longer than the row breaks at the row's width |
+| Spaces at the break | a row holds one space past its width; further spaces start the next row: 90 characters, 10 spaces and `z` make a row of 96 characters and a row of 4 spaces and `z`; a longer run of spaces fills rows of 96 |
+| Home, End | on a 200-character line without spaces (rows `Col` 1-95, 96-190, 191-200): from `Col 151`, Home goes to `Col 96`, the row's start; End goes to the row's end, the caret drawn after its last character (`Col 191` on row 2; from `Col 21`, `Col 96` on row 1); End pressed again there goes on to the end of the next row (`Col 96` to `Col 191`, `Col 191` to `Col 201`); Home right after End at a row's end goes to the start of the row the caret is drawn on (`Col 191` on row 2, then Home: `Col 96`). On a line's last row (from `Col 196`) and on a line of one row (`ab`), End goes to the line's end and End again stays there |
+| Go To | grey |
+
+## Files
+
+### Encodings without a byte order mark (`Auto-Detect`)
+
+| Bytes | Opens as | Shows |
+| --- | --- | --- |
+| none (empty file) | `UTF-8` | |
+| `hello world` (ASCII) | `UTF-8` | |
+| `61 C3 A9 62` (valid UTF-8) | `UTF-8` | `aéb` |
+| `61 E9 62` (invalid UTF-8) | `ANSI` | `aéb` |
+| `hello world` in UTF-16 LE (`68 00 65 00 ...`) | `UTF-16 LE` | `hello world` |
+| `hello world` in UTF-16 BE (`00 68 00 65 ...`) | `UTF-8` | each `00` as a space: ` h e l l o   w o r l d` |
+| `hello`, `00`, `world` | `UTF-8` | `hello world`: the NUL shows as a space, and Save writes it as `20` |
+
+Invalid UTF-8 after a byte order mark (`UTF-8 with BOM`) shows `�` (U+FFFD): one for a lone
+continuation byte (`80`), one for a sequence cut short after 1, 2 or 3 bytes (`C3`; `E2 82`;
+`F0 9F 98`, each followed by `b`), two for `C3 C3`, two for an encoded surrogate (`ED A0 80`).
+
+With a byte order mark: `EF BB BF` `UTF-8 with BOM`, `FF FE` `UTF-16 LE`, `FE FF` `UTF-16 BE`.
+
+The command-line switches `/a` and `/A` open the file as `ANSI`, `/w` and `/W` as `UTF-16 LE`,
+whatever its bytes (a UTF-8 `aé` shows `aÃ©` with `/a`; `61 C3 A9 62` shows U+C361 U+62A9 with
+`/w` and with `/W`).
+
+Which file without a byte order mark Notepad takes for UTF-16 LE is not measured beyond the
+table's two UTF-16 rows (see "To measure"); the row of `68 00 65 00 ...`, valid UTF-8 as well,
+shows that this check comes before the UTF-8 one.
+
+### Line ends
+
+| File | Status bar | Lines | Enter inserts | Save |
+| --- | --- | --- | --- | --- |
+| `a` CRLF `b` LF `c` CR `d` | `Windows (CRLF)` | 4 | CR LF | writes the old line ends as they were |
+| `a` LF `b` CRLF `c` CR `d` | `Unix (LF)` | 4 | LF | as they were |
+| `a` CR `b` CRLF `c` LF `d` | `Macintosh (CR)` | 4 | CR | as they were |
+| `a` LF CR `b` | `Unix (LF)` | 3 (LF, then CR: two line ends) | LF | as they were |
+| `a` CR CR LF `b` | `Macintosh (CR)` | 3 (CR, then CR LF) | CR | as they were |
+
+Every CR LF, LF and CR ends a line; the first one decides the status bar and what Enter inserts.
+
+### Command line
+
+| Command line | Opens |
+| --- | --- |
+| `notepad.exe C:\...\sp dir\a b.txt`, without quotes | `a b.txt`: the rest of the line is one path |
+| the same, quoted | `a b.txt` |
+| `notepad.exe C:\...\sp dir\a`, `a` absent | string 2 for `C:\...\sp dir\a.txt` |
+| `notepad.exe plain`, both `plain` and `plain.txt` present | `plain` |
+| `notepad.exe onlytxt`, only `onlytxt.txt` present | `onlytxt.txt` |
+| `notepad.exe nothing`, neither present | string 2 for `nothing.txt` |
+| `notepad.exe y.log`, absent | string 2 for `y.log` (a name with an extension gets no `.txt`) |
+| `notepad.exe nf.txt`, from the folder, absent | string 2 for `nf.txt`, the name as typed |
+
+The answers to string 2: **Yes** creates the file, empty, and opens it (title `nofile.txt -
+Notepad`); **No** opens an empty `Untitled` window and creates nothing; **Cancel** ends Notepad,
+no window shown.
+
+### Open and Save As
+
+Both are Windows' file dialogs (in the app mode's colours: dark on the reference machine), 960 x
+540 with a 944 x 501 client area, with Notepad's `&Encoding:` label at 519,468 and its list at
+577,464, 150 x 23, left of the dialog's own `&Open` or `&Save` (739,463) and `Cancel`
+(839,463), all in px of the client area.
+
+| What | Open | Save As |
+| --- | --- | --- |
+| Encoding list | `Auto-Detect` (selected), `ANSI`, `UTF-16 LE`, `UTF-16 BE`, `UTF-8`, `UTF-8 with BOM` | `ANSI`, `UTF-16 LE`, `UTF-16 BE`, `UTF-8`, `UTF-8 with BOM`, set to the text's encoding |
+| Filters | `Text Documents (*.txt)` (selected), `All Files  (*.*)` | the same |
+| Name offered | | `*.txt` for `Untitled`; the file's name for a named text (`test.txt`); empty when Notepad was started on a path written with `/` |
+
+With the filter `Text Documents (*.txt)`, the name typed in Save As became:
+
+| Typed | Saved as |
+| --- | --- |
+| `n1` | `n1.txt` |
+| `n2.log`, `n5.TXT` | unchanged |
+| `n7.txt.bak` | `n7.txt.bak.txt` |
+| `n6.` | `n6..txt` |
+| `n8 ` (a space at the end) | `n8.txt` |
+
+A name keeps its extension when Windows knows it as a file type (`.log`, `.TXT`) and gets `.txt`
+when it does not (`.bak` on the reference machine). In ANSI, a text with `ă` and `ș` asks string
+27 (warning icon, `OK` default, `Cancel`); while it shows, the new file already exists, empty;
+Cancel deletes it, saves nothing, and then shows `The operation completed successfully.`.
+
+### Saving and opening errors
+
+| Case | Measured |
+| --- | --- |
+| Ctrl+S on a read-only file | Save As opens, offering the file's name, in the dialog's last folder (Documents for the copy); no message |
+| Ctrl+S on a file another process holds without sharing | Save As opens; no message |
+| Save As into a folder the user may not write | Windows' file dialog answers itself (`You don't have permission to save in this location ... Would you like to save in the Pictures folder instead?`, Yes, No) |
+| Opening a file the user may not read | string 26 |
+| Opening a file another process holds without sharing | Windows' text for it (see "Strings") |
+| Opening a file of 1 GiB (1,073,741,824 bytes) or more | string 8, at once; 1,073,741,823 bytes start loading (sparse files of zeros) |
+
+### The window
+
+| Case | Measured |
+| --- | --- |
+| New Window | a new process whose window opens at the place and size of the settings (`iWindowPosX` ...: 2035,58, 1760 x 957 on the reference machine), with the settings' Word Wrap and status bar, whatever the first window shows; the first window is unchanged |
+| Message boxes, the save prompt | centred on the monitor that shows the main window, not on the window |
 
 ## Dialogs
 
@@ -140,11 +447,25 @@ Sizes are in dialog units (DLU), as the templates give them: `x,y,w,h`. At 96 DP
 quarter of the font's average character width across and an eighth of its height down: for
 MS Shell Dlg 8 pt, 1 DLU = 1.5 px across and 1.625 px down; for Segoe UI 9 pt, 1.75 px and
 1.875 px. Check: the Font dialog, 243 x 234 DLU in Segoe UI 9 pt, measured 441 x 478 px with its
-frame and caption.
+frame and caption. Each dialog's measured window, client area and every control's rectangle in
+px are in its fixture, `tests/testdata/fixtures/notepad-<window>.json`.
 
 The templates in MS Shell Dlg do not ask for the shell font (`DS_FIXEDSYS`), so Windows draws
 them in the face `FontSubstitutes` gives for `MS Shell Dlg`: Microsoft Sans Serif on the
-reference machine (`MS Shell Dlg 2` is Tahoma there). A screenshot confirms it (To measure).
+reference machine (`MS Shell Dlg 2` is Tahoma there). Measured: Find's `Fi&nd what:` matches
+Microsoft Sans Serif 8 pt (11 px) with a mean difference of 0.12 per channel (Tahoma 12.8,
+Segoe UI 35.8). The status bar is Segoe UI 9 pt (12 px; 0.07), the menu bar Segoe UI 9 pt
+(3.98; Segoe UI 11 px 13.3).
+
+| Window | Window, client (px) |
+| --- | --- |
+| Find | 370 x 159, 354 x 120 |
+| Replace | 361 x 192, 345 x 153 |
+| Go To Line | 265 x 137, 249 x 98 |
+| Font | 441 x 478, 425 x 439 |
+| Page Setup | 550 x 358, 534 x 319 |
+| About Notepad | 474 x 430, 458 x 391 |
+| Save prompt | 366 x 162, 350 x 123 with a long path (two lines); 366 x 141, 350 x 102 for `Untitled` |
 
 ### Go To Line (notepad.exe, 166 x 60, MS Shell Dlg 8 pt)
 
@@ -157,8 +478,7 @@ reference machine (`MS Shell Dlg 2` is Tahoma there). A screenshot confirms it (
 
 ### Find (comdlg32 1540, 236 x 74, MS Shell Dlg 8 pt)
 
-Notepad hides `Match &whole word only` and `&Help`; whether the rows below move up when it does
-is to measure, from a screenshot.
+Notepad hides `Match &whole word only` and `&Help`; the rows below them do not move up.
 
 | Control | Text | Rect |
 | --- | --- | --- |
@@ -207,16 +527,38 @@ shown by default is Consolas, Regular, 11.
 | group box, hidden | `Effects` (Strikeout, Underline, Colour) | 7,97,98,76 |
 | group box | `Sample` | 114,97,120,43 |
 | sample text | `AaBbYyZz` | 116,106,117,33 |
-| label | (a line about the font, as `This is an OpenType font...`) | 7,178,227,20 |
+| label | (a line about the font, as `This is an OpenType font...`; empty for Consolas) | 7,178,227,20 |
 | label | `Sc&ript:` | 114,145,118,9 |
 | combo box | (scripts of the font, as `Western`) | 114,155,120,30 |
-| link button | `Show &more fonts` | 7,199,74,14 |
+| link button | `Show &more fonts` in the template; shown as the SysLink `<A>Show more fonts</A>`, no `&`, at 12,373, 397 x 17 px (`notepad-font.json`) | 7,199,74,14 |
 | button, hidden | `&Help` | 43,215,45,14 |
 | button, hidden | `&Apply` | 92,215,45,14 |
 | button, default | `OK` | 141,215,45,14 |
 | button | `Cancel` | 190,215,45,14 |
 
+Its lists on the reference machine (the whole Font list: `notepad-font-families.json`):
+
+| List | Measured |
+| --- | --- |
+| Font | 226 families, raster and Type 1 included, in the dialog's order |
+| Size, for a TrueType or OpenType font | 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72 (a raster font lists its own sizes: Courier 4) |
+| Font style, Consolas | Regular, Italic, Bold, Bold Italic |
+| Font style, Arial | Narrow, Narrow Italic, Italic, Regular, Narrow Bold, Narrow Bold Italic, Bold, Bold Italic, Black, Black Oblique |
+| Font style, Segoe UI | Light, Light Italic, Semilight, Semilight Italic, Regular, Italic, Semibold, Semibold Italic, Bold, Bold Italic, Black, Black Italic |
+| Script, Consolas | Western, Greek, Turkish, Baltic, Central European, Cyrillic, Vietnamese |
+| Script, Arial and Segoe UI | Western, Hebrew, Arabic, Greek, Turkish, Baltic, Central European, Cyrillic, Vietnamese |
+
+A typed size: a whole number is taken, any whole number (0, -3, 1, 1638, 5000, 99999 tried): 1
+to 5000 give that size (5000: 7,806 px a line); in Consolas, 0 gives a 19 px line, -3 a 4 px
+line and 99999 a 16 px line. `7.5`, `10.5` and `abc` show a message box captioned `Font`,
+`Size must be a number.`, information icon, `OK`, and the dialog stays open.
+
 ### Page Setup (notepad.exe 12, 356 x 196, MS Shell Dlg 8 pt)
+
+Measured with the default printer's A4 paper: Notepad hides `&Printer...` and moves `OK` and
+`Cancel` right, `OK` to where `Cancel` is in the template and `Cancel` to where `&Printer...` is
+(`OK` at 366,283 px, `Cancel` at 447,283 px). For a user with no Page Setup settings it shows
+the margins Left 20, Right 20, Top 25, Bottom 25 (millimetres) and the header and footer empty.
 
 | Control | Text | Rect |
 | --- | --- | --- |
@@ -233,9 +575,9 @@ shown by default is Consolas, Regular, 11.
 | label, edit | `&Header:` | 8,135,29,8 and 56,134,174,12 |
 | label, edit | `&Footer:` | 8,154,29,8 and 56,153,174,12 |
 | link | `Input Values` (opens Microsoft's page on the header and footer codes) | 56,170,121,8 |
-| button, default | `OK` | 190,174,50,14 |
-| button | `Cancel` | 244,174,50,14 |
-| button | `&Printer...` | 298,174,50,14 |
+| button, default | `OK` (moved: see above) | 190,174,50,14 |
+| button | `Cancel` (moved: see above) | 244,174,50,14 |
+| button, hidden | `&Printer...` | 298,174,50,14 |
 | group box | `Preview` (a drawing of the page, with its shadow) | 240,8,108,158 |
 
 ### Printing (notepad.exe 11, 200 x 64, MS Shell Dlg 8 pt), caption `Notepad`
@@ -249,18 +591,21 @@ shown by default is Consolas, Regular, 11.
 
 ### Encoding box of the Open and Save As dialogs (notepad.exe 15)
 
-A label `&Encoding:` and a drop-down list, added to Windows' file dialogs. Open lists
-`Auto-Detect`, `ANSI`, `UTF-16 LE`, `UTF-16 BE`, `UTF-8`, `UTF-8 with BOM`; Save As lists the
-same without `Auto-Detect` (to confirm by screenshot).
+A label `&Encoding:` and a drop-down list, added to Windows' file dialogs: see "Open and Save
+As".
 
 ### About (shell32 14352, 305 x 196, MS Shell Dlg 8 pt), caption `About %s`
 
-Windows draws a banner with the Windows 10 logo above the template. Below it:
+Windows draws a banner above the template: it adds 72 px to the window's height and moves every
+control of the template down by 72 px (the line at 10,7 DLU is at 15,83 px). The banner is the
+dialog's own background, `#F0F0F0`; on it, Windows' logo in `#0077C8`: the flag at x 81 to 138,
+y 12 to 69 (58 x 58 px), the wordmark `Windows 10` at x 156 to 393, y 22 to 59, in px of the
+458 x 391 client area. Below it:
 
 | Control | Text in Notepad | Rect |
 | --- | --- | --- |
 | line | | 10,7,285,1 |
-| icon | the program's icon | 7,17,21,20 |
+| icon | the program's icon (hidden on the reference machine) | 7,17,21,20 |
 | label | `Microsoft Windows` | 35,17,230,10 |
 | label | `Version 22H2 (OS Build 19045.7943)` | 35,27,265,10 |
 | label | `© Microsoft Corporation. All rights reserved.` | 35,37,240,10 |
@@ -274,15 +619,27 @@ Windows draws a banner with the Windows 10 logo above the template. Below it:
 ### The save prompt
 
 A Windows task dialog, caption `Notepad`, main instruction `Do you want to save changes to %1?`
-(`%1` the full path, or `Untitled`), buttons `Save`, `Don't Save`, `Cancel`.
+(`%1` the full path, or `Untitled`), buttons `Save` (default), `Don't Save`, `Cancel`, no icon.
+The buttons sit at the bottom right: `&Save` 72 x 23, `Do&n't Save` 92 x 23, `Cancel` 72 x 23,
+6 px apart; a long path wraps the instruction onto a second line and makes the window 21 px
+taller.
 
-### The text area's context menu (user32 menu 1)
+### Message boxes
 
-`&Undo` · ----- · `Cu&t` · `&Copy` · `&Paste` · `&Delete` · ----- · `Select &All` · ----- ·
-`&Right to left Reading order` · `&Show Unicode control characters` ·
-`&Insert Unicode control character` ▸ (17 marks: LRM, RLM, ZWJ, ZWNJ, LRE, RLE, LRO, RLO, PDF,
-NADS, NODS, ASS, ISS, AAFS, IAFS, RS, US). Windows adds `Open IME` and `Reconversion` when an
-input method is installed; whether Notepad adds `Search with Bing...` here is to measure.
+Windows' message boxes, the text in Segoe UI 9 pt. Sizes in px; the sound is the one Windows
+plays for the icon (not heard: the workstation was locked).
+
+| Box | Icon | Buttons (default first) | Window, client | Text area |
+| --- | --- | --- | --- | --- |
+| String 2, short name (`nf.txt`) | warning | `&Yes`, `&No`, `Cancel` | 300 x 166, 284 x 127 | 62,23,192,41 |
+| String 2, long path | warning | `&Yes`, `&No`, `Cancel` | 424 x 192, 408 x 153 | 62,23,318,67 (the path wraps inside the line) |
+| String 6 (`zzz`) | information | `OK` | 196 x 159, 180 x 120 | 62,33,90,15 |
+| String 8 | warning | `OK` | 424 x 192, 408 x 153 | 62,23,318,67 |
+| String 26 | warning | `OK` | 424 x 179, 408 x 140 | 62,23,318,54 |
+| String 27 | warning | `OK`, `Cancel` | 424 x 218, 408 x 179 | 62,23,318,93 |
+| String 31, captioned `Notepad - Goto Line` | none | `OK` | 327 x 140, 311 x 101 | 11,23,270,15 |
+| Sharing violation (Windows' text) | warning | `OK` | 427 x 159, 411 x 120 | 62,26,321,28 |
+| `Size must be a number.`, captioned `Font` | information | `OK` | 228 x 159, 212 x 120 | 62,33,120,15 |
 
 ## Settings
 
@@ -302,6 +659,20 @@ the default.
 | Word Wrap | off (`fWrap` 0) |
 | Status Bar | shown (release notes of 1809) |
 | Zoom | 100 %, not saved |
+| Page setup | margins 20, 20, 25, 25 mm (left, right, top, bottom); header and footer empty (measured: the owner's key holds none of these) |
+
+Changing Word Wrap or the status bar wrote nothing to the key while Notepad ran. What it writes
+when it closes was not measured (Notepad was killed; see "To measure").
+
+## Reference screenshots
+
+`PrintWindow` captures at 100 %, kept out of git (they show Microsoft's program and, for the file
+dialogs, the owner's folders) in `tests/testdata/large/notepad-reference/`, each listed in
+`tests/testdata/manifest.json` with its hash: the main window empty and with the test text, with
+each menu open (`main-menu-<menu>.png` with `menu-<menu>.png`), the context menu in three states,
+each dialog and message box of the fixtures, the selection with and without the focus, the
+status bar at 800 to 200 px wide, the scroll bars, Word Wrap, a tab in Arial 11, the zoom at
+10 %, and strings 54 and 55 in the status bar.
 
 ## Where Notepad appears in Explorer
 
@@ -343,37 +714,43 @@ Extensions with `PerceivedType` `text` on that machine include `.txt`, `.ini`, `
 
 ## To measure
 
-Facts Notepad Dark needs and this file does not hold yet; the plan measures each before the
-stage that builds it, and adds it above.
+Facts Notepad Dark needs and this file does not hold yet; the stage named measures each before
+it builds it, and adds it above.
 
-- The zoom range and step (Ctrl+Plus and Ctrl+Minus from 100 %), and whether Ctrl+mouse wheel
-  zooms by the same step. A script reading Notepad's status bar from another process was
-  blocked by Windows Defender on 2026-12-18; a screenshot of the status bar is the other way.
-- The status bar: its parts' widths and what the first part shows (strings 54 and 55).
-- How Find and Replace look with `Match whole word only` hidden; what Replace All does with the
-  caret and with Wrap around; whether Find prefills the selection, and its limit.
-- How Notepad detects encodings without a byte order mark, and line ends in a file that mixes
-  them; what Enter inserts there.
-- The command line: a name without an extension, a quoted and an unquoted path with spaces,
-  `/p` and `/pt`.
-- The time and date format of Time/Date (the example of R-039 assumes the short time, a space,
-  the short date).
-- Where Search with Bing sends the text (the address and its parameters).
-- What Notepad saves when the window is closed maximised or minimised, and where a new window
-  opens with New Window.
-- Screenshots of the main window and of each dialog at 100 % scaling, the reference for R-006,
-  and the face the dialogs are drawn in (Microsoft Sans Serif expected, see "Dialogs").
-- With Word Wrap on, whether `Ln` and `Col` count rows on screen or lines of the file (R-043).
-- The text area's context menu: which items Notepad greys and when (Select All with the whole
-  text selected), and whether it holds `Search with Bing...` (R-012).
-- Tab stops in a proportional font (R-041).
-- The Font dialog: the sizes it lists, and the smallest and largest it accepts typed (R-044).
-- Page Setup: the header and footer codes and what each prints, the default margins in
-  millimetres, and the address `Input Values` opens (R-048, R-071).
-- What each answer to string 2 does: Yes, No and Cancel, from the command line (R-023).
-- Which printing error shows which of strings 11, 12, 25 and 28 (R-049).
-- The Encoding list of Save As, `Auto-Detect` expected absent (R-025).
-- Go To Line with 0 and with an empty box (R-038).
-- For every message box Notepad shows: its icon, its buttons and its default button (R-006,
-  R-015).
-- The About window's banner: its size, and the size and colour of the text in it (R-047).
+- Stage 18, printing (a printer): the header and footer codes and what each prints; the
+  address `Input Values` opens (`notepad.exe` holds two links, `https://go.microsoft.com/fwlink/?LinkId=834783`
+  and `https://go.microsoft.com/fwlink/p/?linkid=838060`, one of them View Help's); which
+  printing error shows which of strings 11, 12, 25 and 28; what `/p` and `/pt` show and do.
+- Stage 22, Explorer (the virtual machine): how Explorer builds the context menu from the verbs
+  above.
+- For the owner, at the screen (they need real input or closing Notepad):
+  - Drag and drop (R-024), stage 09: start Notepad on a scratch file; drag one `.txt` file from
+    Explorer onto its text area, then two at once; note what opens and any message.
+  - What Notepad saves when it closes maximised or minimised, and its saved place (R-051),
+    stage 10: this writes the owner's Notepad settings, so only the owner decides to do it.
+    Note `iWindowPosX`, `iWindowPosY`, `iWindowPosDX`, `iWindowPosDY` under
+    `HKCU\Software\Microsoft\Notepad`; open Notepad, maximise it, close it, read the four values;
+    open it again (it opens maximised or not), restore it, minimise it from the taskbar, close it
+    from the taskbar's window menu, and read them again.
+  - F3 with no saved search text (R-036), stage 13: this empties `searchString` under the same
+    key, which writes the owner's Notepad settings. Note whether F3 in a new window opens Find
+    or does nothing.
+- Stage 13, Find and Replace: what Find Next, Find Previous, Replace and Replace All do with a
+  search text the comparison ignores whole, as a lone soft hyphen (U+00AD).
+- Stage 16, the Font dialog: the largest typed size Notepad draws as typed (5000 drew a 7,806 px
+  line, 99999 a 16 px line), and what the text area draws when the zoom brings a size under
+  1 px (1 pt at 10 %).
+- Stage 03, the text model: the rule by which `Auto-Detect` takes a file without a byte order
+  mark for UTF-16 LE (fact 19 asked only for ASCII text in UTF-16 LE and BE); try, besides
+  ASCII, non-Latin text (Cyrillic `3F 04 40 04 ...`), an odd number of bytes, a file of 2
+  bytes, and text in UTF-16 LE that mixes the two, and compare with what Windows'
+  `IsTextUnicode` answers.
+- Not provoked on 2026-12-18, for the stage that builds the case: string 1 (a disk not ready),
+  string 7 (memory running out; its box's icon and buttons, for stage 08's `Messages`),
+  string 13, string 14 (a save that fails after the dialog accepted the name: a full disk, a
+  folder removed meanwhile) and string 15 (stage 14 or 15, with a file large enough); the
+  escaping of spaces and symbols in the Search with Bing address (stage 07; two tries, the
+  browser's launcher exited before its command line was read); which names get `.txt` with the
+  filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input); what
+  one Undo reverts after Cut, Paste and a single Replace (stage 04: the clipboard could not be
+  opened while the workstation was locked).

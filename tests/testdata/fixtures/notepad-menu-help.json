@@ -1,0 +1,78 @@
+{
+  "window": "help menu, open",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened from the keyboard (WM_SYSCOMMAND SC_KEYMENU), so its first item is highlighted and access keys are underlined; item rectangles relative to the menu's client area; grey and checked as with the test text, nothing selected, clipboard without text; windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    265,
+    150,
+    172,
+    79
+  ],
+  "clientOrigin": [
+    268,
+    153
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": 64,
+      "text": "View &Help",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        0,
+        166,
+        22
+      ]
+    },
+    {
+      "index": 1,
+      "id": 66,
+      "text": "Send &Feedback",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        22,
+        166,
+        22
+      ]
+    },
+    {
+      "index": 2,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        44,
+        166,
+        7
+      ]
+    },
+    {
+      "index": 3,
+      "id": 65,
+      "text": "&About Notepad",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        51,
+        166,
+        22
+      ]
+    }
+  ]
+}

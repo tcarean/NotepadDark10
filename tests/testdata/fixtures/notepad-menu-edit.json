@@ -1,0 +1,258 @@
+{
+  "window": "edit menu, open",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened from the keyboard (WM_SYSCOMMAND SC_KEYMENU), so its first item is highlighted and access keys are underlined; item rectangles relative to the menu's client area; grey and checked as with the test text, nothing selected, clipboard without text; windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    140,
+    150,
+    231,
+    313
+  ],
+  "clientOrigin": [
+    143,
+    153
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": 16,
+      "text": "&Undo\tCtrl+Z",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        0,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 1,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        22,
+        225,
+        7
+      ]
+    },
+    {
+      "index": 2,
+      "id": 768,
+      "text": "Cu&t\tCtrl+X",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        29,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 3,
+      "id": 769,
+      "text": "&Copy\tCtrl+C",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        51,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 4,
+      "id": 770,
+      "text": "&Paste\tCtrl+V",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        73,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 5,
+      "id": 771,
+      "text": "De&lete\tDel",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        95,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 6,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        117,
+        225,
+        7
+      ]
+    },
+    {
+      "index": 7,
+      "id": 28,
+      "text": "&Search with Bing...\tCtrl+E",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        124,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 8,
+      "id": 21,
+      "text": "&Find...\tCtrl+F",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        146,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 9,
+      "id": 22,
+      "text": "Find &Next\tF3",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        168,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 10,
+      "id": 29,
+      "text": "Find Pre&vious\tShift+F3",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        190,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 11,
+      "id": 23,
+      "text": "&Replace...\tCtrl+H",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        212,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 12,
+      "id": 24,
+      "text": "&Go To...\tCtrl+G",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        234,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 13,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        256,
+        225,
+        7
+      ]
+    },
+    {
+      "index": 14,
+      "id": 25,
+      "text": "Select &All\tCtrl+A",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        263,
+        225,
+        22
+      ]
+    },
+    {
+      "index": 15,
+      "id": 26,
+      "text": "Time/&Date\tF5",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        285,
+        225,
+        22
+      ]
+    }
+  ]
+}

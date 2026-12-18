@@ -1,0 +1,117 @@
+{
+  "window": "message box, string 6",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Find what zzz in the test text",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad",
+  "windowRect": [
+    196,
+    159
+  ],
+  "visibleFrame": [
+    182,
+    152
+  ],
+  "clientSize": [
+    180,
+    120
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C801C5",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        90,
+        88,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 20,
+      "class": "Static",
+      "type": "Image",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        21,
+        23,
+        32,
+        32
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020003"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "Cannot find \"zzz\"",
+      "uiaName": "Cannot find \"zzz\"",
+      "rect": [
+        62,
+        33,
+        90,
+        15
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50022080"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        180,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        147,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

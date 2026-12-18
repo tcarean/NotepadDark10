@@ -24,7 +24,7 @@ public partial class RepoInvariantTests
     /// <summary>
     /// Every fixture in the repository is in the manifest and is copied next to the tests. The
     /// repository's folder is read, not the copy, so a broken copy cannot make the check pass
-    /// empty. There is no fixtures/ folder until the first fixture (ADR 0038).
+    /// empty.
     /// </summary>
     [Fact]
     public void Manifest_ListsEveryFixtureInRepo()

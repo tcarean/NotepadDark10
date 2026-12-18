@@ -1,4 +1,667 @@
 {
-  "$comment": "Every test data file, in repo or outside it. 'location' is 'repo' (under fixtures/) or 'large' (under tests/testdata/large/, git-ignored, fetched or copied by hand). scripts/check-testdata.ps1 verifies presence and SHA-256 of every entry; a 'large' entry that is missing is a warning locally and an error in CI only when 'requiredInCi' is true. NotepadDark10 has no test data yet (ADR 0038): the list is empty until the first fixture. -Update rewrites this file with PowerShell's JSON layout; reformat by hand if you care.",
-  "files": []
+  "$comment": "Every test data file, in repo or outside it. 'location' is 'repo' (under fixtures/) or 'large' (under tests/testdata/large/, git-ignored, fetched or copied by hand). scripts/check-testdata.ps1 verifies presence and SHA-256 of every entry; a 'large' entry that is missing is a warning locally and an error in CI only when 'requiredInCi' is true. The notepad-* fixtures and the notepad-reference/ screenshots are Windows 10 Notepad as measured in stage 01 (docs/notepad-reference.md). -Update rewrites this file with PowerShell's JSON layout; reformat by hand if you care.",
+  "files": [
+    {
+      "name": "notepad-about.json",
+      "location": "repo",
+      "sha256": "f053d83171153ef84d01a75421cde698154248e346579fd60f5048f4c8cf7bb2",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-047"
+    },
+    {
+      "name": "notepad-context-menu-all-selected.json",
+      "location": "repo",
+      "sha256": "d26ef6275f7ceba1b9d64e98ac02b098bbb9efc20189e742234d77498549a0d3",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-context-menu-alpha-selected.json",
+      "location": "repo",
+      "sha256": "98804c80d7413b2b7f3d295e0073d8acf0c9fbc628c989e513af9b47ee1cb63a",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-context-menu-nothing-selected.json",
+      "location": "repo",
+      "sha256": "a8aa0f1b088b0d44c6c2339aa203904f80afca97ce9d756f8509e173a4aeae58",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-find.json",
+      "location": "repo",
+      "sha256": "df3ad81a4a271569ea85e479fd5c88ad3e78ebe909823736e9bda24a5b0c06ec",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-035"
+    },
+    {
+      "name": "notepad-font-families.json",
+      "location": "repo",
+      "sha256": "ba9333f8f0dad90d03c6c6e989b6c23ae2a4434527b85bbbee0fa09fa340e356",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-044"
+    },
+    {
+      "name": "notepad-font.json",
+      "location": "repo",
+      "sha256": "652918e9919a32b98cfbda0155c22bebb13273a10b1ced6ab1a64a40e06c9bab",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-044"
+    },
+    {
+      "name": "notepad-goto.json",
+      "location": "repo",
+      "sha256": "0422140e4be0841b4f542e90f7b414a9fbe1f8acb4de74877568c3a1f0c81c8e",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-038"
+    },
+    {
+      "name": "notepad-main-empty.json",
+      "location": "repo",
+      "sha256": "c6954eac0d6b7ad011c61aa1450443caac82e8d0e5c90c524708f13a6f4c8644",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-046"
+    },
+    {
+      "name": "notepad-main-text.json",
+      "location": "repo",
+      "sha256": "f1083d25462533590c823ac4f3367885729fccf426a755f1c7e8c6fedb9f8926",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-046"
+    },
+    {
+      "name": "notepad-menu-bar.json",
+      "location": "repo",
+      "sha256": "18f6da7658f958ea664eb8bad4e4698e0801faab1bb145059b2c48452b56fae2",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-menu-edit.json",
+      "location": "repo",
+      "sha256": "f8ca8128c445bfbf28706272f0c466b89d5b6b92f4bd56354502f71f424f225c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-menu-file.json",
+      "location": "repo",
+      "sha256": "c6b86770e60381a7267f3c5334c347c1d317c540d32b4720d0c49de929243a36",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-menu-format.json",
+      "location": "repo",
+      "sha256": "029d2b08f575040b79e724cf21c5ad475d5ce69b44aed8ff9647fe7279c4ce8c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-menu-help.json",
+      "location": "repo",
+      "sha256": "d4b186b31807df494e8b907ff609896181da41272fd271b7d4e6e972da55f2d4",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-009 (the items Notepad Dark leaves out)"
+    },
+    {
+      "name": "notepad-menu-view.json",
+      "location": "repo",
+      "sha256": "9ac49f1a3b15612cb3650f3821d4dc31bd9ec31e661241ac5dd3b16592ca5089",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-menu-zoom.json",
+      "location": "repo",
+      "sha256": "05864c1d843678090f13babe29a605e45ba8071687885e9092add07144143a5e",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008, R-011"
+    },
+    {
+      "name": "notepad-msg-2-long-path.json",
+      "location": "repo",
+      "sha256": "7eef0733baf8e05f289a93114143327f644f4b0f046e7b6115b6f18f60dcda94",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-023"
+    },
+    {
+      "name": "notepad-msg-2-short-path.json",
+      "location": "repo",
+      "sha256": "f39323f7716b4b8605d8d8a18acaa48a37b8f9d909f5c8c113f83bf4f7c96bf7",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-023"
+    },
+    {
+      "name": "notepad-msg-26.json",
+      "location": "repo",
+      "sha256": "e816d702f6267ab53e9d56e2f98e7ff1081f1948e62a6483895185e199596dee",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-030"
+    },
+    {
+      "name": "notepad-msg-27.json",
+      "location": "repo",
+      "sha256": "eaa58894ea9bb74c24241ce9aeb3b437a48f8149f8b0a211c23df4d41a2bf82c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-025"
+    },
+    {
+      "name": "notepad-msg-31.json",
+      "location": "repo",
+      "sha256": "d2507fa46e76b5047bd510c267321dc72f0c4f37c0c9c0777011d5f2945ca2fc",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-038"
+    },
+    {
+      "name": "notepad-msg-6.json",
+      "location": "repo",
+      "sha256": "2e43362059bbdc75751d83957dc109ce9320b81aedbe3598b8dd48a1f43a29c9",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-035"
+    },
+    {
+      "name": "notepad-msg-8.json",
+      "location": "repo",
+      "sha256": "464a0330e55c02a02db3583b56c9af236f156907db35e520b07b4a347e3b7598",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-052"
+    },
+    {
+      "name": "notepad-msg-after-27-cancel.json",
+      "location": "repo",
+      "sha256": "66c70134d0c0de14873888339e921676bbdba6ba69a77e8e7102b5eeef4dc6e2",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-073 (the box Notepad shows and Notepad Dark does not)"
+    },
+    {
+      "name": "notepad-msg-font-size.json",
+      "location": "repo",
+      "sha256": "2d71730dc7243fdf4511acfbd69dd6456a96ffa43a5167ad2830f4a9b29c4ae1",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-044"
+    },
+    {
+      "name": "notepad-msg-invalid-name.json",
+      "location": "repo",
+      "sha256": "fa4be5af7c43fa56c499b7ec53b6e9cb91a582aec1322a494159c6478a4f4b92",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-023"
+    },
+    {
+      "name": "notepad-msg-sharing-violation.json",
+      "location": "repo",
+      "sha256": "6d1f7a42e9a4823fe9f0e1656a518ce148109ad419c4173ca619de25e5756c5c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-030"
+    },
+    {
+      "name": "notepad-open.json",
+      "location": "repo",
+      "sha256": "0beca7eb7724e60da61bbedfa2776e2e9dc75698dd54f27d54a5335acbc8ae5c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-022"
+    },
+    {
+      "name": "notepad-page-setup.json",
+      "location": "repo",
+      "sha256": "df2776c0248ab7d81a8bbbf45e5dbb371e294ef46fa92c434fb7b72f8200ce0b",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-048"
+    },
+    {
+      "name": "notepad-replace.json",
+      "location": "repo",
+      "sha256": "cfc8ed94b7a261be11ad183d0322d71d8cc89ef2db50f6d4dadbeab313628a7d",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-037"
+    },
+    {
+      "name": "notepad-save-as.json",
+      "location": "repo",
+      "sha256": "ccaa9a836331930d8e1dba61d2c17b1030f47a31f2d15aa65e6e0660abd07de1",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-025"
+    },
+    {
+      "name": "notepad-save-prompt-untitled.json",
+      "location": "repo",
+      "sha256": "c362b5bb382280cebf71627fdc5394511c2b0cd61311dde676d48acb77bc716e",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-026"
+    },
+    {
+      "name": "notepad-save-prompt.json",
+      "location": "repo",
+      "sha256": "1b819691207f30676a4fc707815baef5fccd68a974e75e06877ecf7b4eb4206c",
+      "source": "Measured from Notepad 10.0.19041.4522 on 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-026"
+    },
+    {
+      "name": "notepad-reference/about.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "ca82c4e3a9b3e23a68ec291b2e614d1697dd3b3641cf5210269e27a04ad07502",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-047"
+    },
+    {
+      "name": "notepad-reference/context-menu-all-selected.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "7b3006c440ab990c6a7cc10b8a23f36500cdf7f24dcbaeba6ad11eeb3f0cc64f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-reference/context-menu-alpha-selected.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "17956df8755eba5259c4ac5a0a10f23f57030e69cd0486a4497bdd1a1f8e9b7a",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-reference/context-menu-nothing-selected.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "87caca964d4bdfa989e4cbc8a59db4b51cb99538b57ccf7651e820896c0d5eea",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-012"
+    },
+    {
+      "name": "notepad-reference/find.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "2815eee3f402220b4b49fbd2ad6c0669eb94a4df7a7f5314522db917bc2cd53e",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-035"
+    },
+    {
+      "name": "notepad-reference/font.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "bab435b9b319a622a70c2be0919d5d6977c1f4044f6965420e94f64e6bdc251d",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-044"
+    },
+    {
+      "name": "notepad-reference/found-next-from-the-bottom.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "c39408bd51579e9adb0b1f9592dbb74e3aa3a0dec665fc7483a8ac404ed21927",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-035, R-046"
+    },
+    {
+      "name": "notepad-reference/found-next-from-the-top.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "3c08d06203627c296d50e5abaa0b5dd832a420a1d0d2c239fc195fd753c734a5",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-035, R-046"
+    },
+    {
+      "name": "notepad-reference/goto.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "1e4f2b338e8b59812f12b1485b3996e2c98b88a596b4ef1d4f2a590e1bf09a2c",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-038"
+    },
+    {
+      "name": "notepad-reference/main-empty.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "773e671b95dc14c0fc8db44987b3098902aa96a651d27ad820932cd51d4b3da7",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-edit.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "f058a77026d05999d2d7bc61234ce5668ff7fdb08e69c2f0a9fb0868ba30206d",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-file.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "9df5cc3675e1f0093b9f545a6ca84fe6cafa91074ae51447f7c64d0385ef2a8c",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-format.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "718daa024b06be9df03f1bd7a3d0ad2642c744a7dd0e869ec8936635d432c6e8",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-help.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "139f9e05451dac87425165b2da3eef2e54dfa0cd395a2d7fd9ae6fec95204e87",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-view.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "117e6f952ed9bfcadc611b1e2bb2c1213891bcdf8cea506f046879b4662ded9f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-menu-zoom.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "117e6f952ed9bfcadc611b1e2bb2c1213891bcdf8cea506f046879b4662ded9f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/main-text.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "b07473c3249d398038cec6a77b81382496c06ad5a94fc22c68a3180f3162c96f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/menu-edit.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "f5dc619cf250e9fb4024c32aa104ed2091b476e68dd2a966c857b73ce757c53f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/menu-file.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "55b19d170efabc3814a8924f2ed6c0bccd88c2312347d944ac02c26f50599a77",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/menu-format.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "c59c4c3f2b45bdec4c45e922b05a9247f5e428a7800b4e9a4a96efb431a76e86",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/menu-help.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "4d6a0a94a874c5dbc436c2f2e7b12dbf0d44a56e5e27579314ee9641b03fa41e",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-009 (the items Notepad Dark leaves out)"
+    },
+    {
+      "name": "notepad-reference/menu-view.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "deb3a81426609b39ef81c1d3e6a0a2ecafb286f1ecba0386b0876927790216b8",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/menu-zoom.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "0121c618a59dded194c228749dfcd2f57679df42148e10e8cf799458de2b65d4",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-008"
+    },
+    {
+      "name": "notepad-reference/msg-2-long-path.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "7253fa8429d4c829d8e6bbf590526a192bf89b2e9a976aa483d36a52a5416b65",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-2-short-path.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "452e75f3efc74f421c426c936ce2abe77342bf64f86ab722972e25fbe632d283",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-26.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "6b63b6225fef6f4d7c7f7ebb828d413b9e1c08f54a0d9ef2b200f707fd51e006",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-27.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "518c35c969c2b41e6e52c828e02c2451b87912a38c7656f59304ea9d2e10cbe3",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-31.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "08327f5ddac6bee61195ac2de00722d7932ce43a15f4252ce91c712fb40a76b0",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-6.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "f21f44edfa2aa90729ba725773dfdc86d09586c03964f36b035325c2577902b2",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-8.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "ffb8e35f40db8ced0ded96d3824a755d9b2160a7aed35ae8756d087f725631a5",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-after-27-cancel.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "e78ce9d84b92a154ec68a0de8506123cfcbf0f2a4b539c52fa16ad4f5e602a8d",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-073 (the box Notepad shows and Notepad Dark does not)"
+    },
+    {
+      "name": "notepad-reference/msg-font-size.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "2588917381476d7908a36ef26f98e4f936eb1363e8091cffdc43d466d55dabba",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-invalid-name.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "91df60c88575872b4b8901e3ae2672ad3348b8824faebfb7e59f228aa6a6272f",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/msg-sharing-violation.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "43d2050957d904f180a5f0a19d88cd2976ac210df8c6c6e141d3648cf7581ab8",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-015"
+    },
+    {
+      "name": "notepad-reference/open.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "beea80f004eca02ec8dea4f7360d700e3b0f72a1a0e61c32a398e6fc904522c1",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-022"
+    },
+    {
+      "name": "notepad-reference/page-setup.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "25af346d53fa611d44fd376d2b391f28580a70cf75efd50653e6009ddfeda151",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-048"
+    },
+    {
+      "name": "notepad-reference/replace.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "be63d9fa52014dd40a2cef752b97ab70e2a8cb92fc4649e904ddea0a5eec7cf9",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-037"
+    },
+    {
+      "name": "notepad-reference/save-as.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "11a2aa15d6678b1010d8176b9b31c888fa8ddf73efd5e81286dd4ef6677a80ac",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-025"
+    },
+    {
+      "name": "notepad-reference/save-prompt-untitled.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "58104e2cf89b67839a4a30c0490fd7e81c2a8f6d2c210387f256751df6d6153d",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-026"
+    },
+    {
+      "name": "notepad-reference/save-prompt.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "c32a098232196ee6a864c2caa69f5b881087d73fcfbd83485412b0dee06e9333",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-026"
+    },
+    {
+      "name": "notepad-reference/scroll-wide-line.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "06f83e0944a3dbb9eb380bac4eb309c40d7a06e2c6e7bd9970476d512f25200b",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-014"
+    },
+    {
+      "name": "notepad-reference/scroll-word-wrap-text-fits.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "e1b15562187d555b73e3820b907004a4adcaa1daf129b1a3124e83fb9ba297b5",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-014"
+    },
+    {
+      "name": "notepad-reference/selection-find-has-focus.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "917fc0e1a5304906121afa01c4e48a7ef22b5e4892004e8df333a0d41ba0c92b",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-014"
+    },
+    {
+      "name": "notepad-reference/selection-focused.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "a3a57065698f6f4f9bb1ba34046dbb9b909a8e97bf13a836989adf416dc85398",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-006, R-014"
+    },
+    {
+      "name": "notepad-reference/status-bar-200.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "6bb8eac23c3eff9eb7d734d3a056466c75ed9ba797f5566b3f702452aea69722",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/status-bar-300.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "1cf31be6c0317829021c6cf01ad4417116355769bcfe7669e0fb42c718a3c80d",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/status-bar-400.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "0952a83991299998b8b9d0bd16d8688d03058d2aa1e55624390d190f6b99ed69",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/status-bar-500.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "40ec542119bd21f4dd3f3eb8d9668885c6713fd9ee12cf7227e60dbf7ecbed06",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/status-bar-600.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "cef2489ce4ed2a481952dd9ec542b905a9f33f9000be298b888a2bbd96ee844a",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/status-bar-800.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "1d83872d69419c39e8672d1ce97ab0948a2a390f018f96dee737df15e87c8dee",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-046"
+    },
+    {
+      "name": "notepad-reference/tab-arial-11.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "688c878d4ddec9bb3454c34dc23f693bfb6bd6bdb2545a4def425d83a2a0df9a",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-041"
+    },
+    {
+      "name": "notepad-reference/word-wrap.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "6ec4829d73ab238d367fa13487a57ba169ae8c99eeb320b874875751daad9506",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-043"
+    },
+    {
+      "name": "notepad-reference/zoom-10.png",
+      "location": "large",
+      "requiredInCi": false,
+      "sha256": "855ede1c5eb4459ced85f6701881c707d3469c711bfad98fbe6fb9b1e80bd9a4",
+      "source": "PrintWindow screenshot of Notepad 10.0.19041.4522 at 100 %, 2026-12-18 (stage 01)",
+      "demonstrates": "R-045"
+    }
+  ]
 }

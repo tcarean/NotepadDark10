@@ -1,9 +1,10 @@
 # 2026-12-18 Notepad Dark, stage 09: Open and Save As with the Encoding list
 
 Branch: `feature/Add-the-Encoding-list-to-Open-and-Save-As`. Needs: 08. Closes: R-021, R-022,
-R-024, R-025, R-028; builds toward R-023.
-Read first: R-021 to R-025, R-028; in `docs/notepad-reference.md`: "Encoding box of the Open
-and Save As dialogs" and stage 01's facts 19, 21, 22, 23 and 25; `docs/design/window-model.md`.
+R-024, R-025, R-028, R-072, R-073, R-074; builds toward R-023.
+Read first: R-021 to R-025, R-028, R-072 to R-074; in `docs/notepad-reference.md`: "Encoding
+box of the Open and Save As dialogs" and stage 01's facts 19, 21, 22, 23 and 25;
+`docs/design/window-model.md`.
 
 ## Goal
 
@@ -67,7 +68,10 @@ Core, `NotepadDark10.Core.Shell`:
    as `ro` in UTF-8 writes `ro.txt`, 6 bytes, and in ANSI asks string 27 first); `R028_` each
    mark and R-028's two examples through Open with `Auto-Detect`, and a forced kind;
    `R021_` the shell asked once, the window's document untouched; `R024_` `OpenPath` after the
-   prompt, for each answer.
+   prompt, for each answer; `R072_` R-072's example, with `/a` and with `/w`; `R073_` R-073's
+   example, nothing shown after Cancel and no file written, and the same over an existing
+   `ro.txt`, whose bytes, size and times stay; `R074_` R-074's example, the NUL
+   written back as `00`.
 2. In-process UI tests, red: a `Drop` event carrying one file reaches `OpenPath`.
 3. The interop, `ShellFileDialogs`, the drop, the startup.
 4. `Category=Desktop`, driving the real dialogs through UI Automation: Open with `ANSI` chosen
@@ -83,7 +87,7 @@ Core, `NotepadDark10.Core.Shell`:
 - The gate green; red runs pasted. `Category=Desktop` green, pasted.
 - By hand, beside Notepad: Open and Save As side by side; the Encoding list in the same place
   with the same items.
-- The five requirements set to `implemented`.
+- The eight requirements set to `implemented`.
 
 ## What deviated
 
