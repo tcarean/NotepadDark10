@@ -1,0 +1,133 @@
+{
+  "window": "message box, string 27",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Save As in ANSI of a text holding \\u0103 and \\u0219",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad",
+  "windowRect": [
+    424,
+    218
+  ],
+  "visibleFrame": [
+    410,
+    211
+  ],
+  "clientSize": [
+    408,
+    179
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C801C5",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        236,
+        146,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        318,
+        146,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 20,
+      "class": "Static",
+      "type": "Image",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        21,
+        23,
+        32,
+        32
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020003"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\522601452940\\scratchpad\\files\\sa\\ro27.txt\n This file contains characters in Unicode format which will be lost if you save this file as an ANSI encoded text file. To keep the Unicode information, click Cancel below and then select one of the Unicode options from the Encoding drop down list. Do you want to continue?",
+      "uiaName": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\522601452940\\scratchpad\\files\\sa\\ro27.txt\n This file contains characters in Unicode format which will be lost if you save this file as an ANSI encoded text file. To keep the Unicode information, click Cancel below and then select one of the Unicode options from the Encoding drop down list. Do you want to continue?",
+      "rect": [
+        62,
+        23,
+        318,
+        93
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50022080"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        408,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        375,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "window": "Replace",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Find what emptied before the capture",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Replace",
+  "windowRect": [
+    361,
+    192
+  ],
+  "visibleFrame": [
+    347,
+    185
+  ],
+  "clientSize": [
+    345,
+    153
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "Fi&nd what:",
+      "uiaName": "Find what:",
+      "rect": [
+        6,
+        15,
+        72,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1152,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Find what:",
+      "rect": [
+        81,
+        11,
+        171,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030080"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "Re&place with:",
+      "uiaName": "Replace with:",
+      "rect": [
+        6,
+        42,
+        72,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1153,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Replace with:",
+      "rect": [
+        81,
+        39,
+        171,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030080"
+    },
+    {
+      "id": 1040,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Match &whole word only",
+      "uiaName": "Match whole word only",
+      "rect": [
+        6,
+        75,
+        156,
+        20
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48030003"
+    },
+    {
+      "id": 1041,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Match &case",
+      "uiaName": "Match case",
+      "rect": [
+        6,
+        101,
+        89,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010003"
+    },
+    {
+      "id": 1042,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Wrap ar&ound",
+      "uiaName": "Wrap around",
+      "rect": [
+        6,
+        127,
+        96,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010003"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Find Next",
+      "uiaName": "Find Next",
+      "rect": [
+        261,
+        7,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": false,
+      "style": "0x58030001"
+    },
+    {
+      "id": 1024,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Replace",
+      "uiaName": "Replace",
+      "rect": [
+        261,
+        34,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": false,
+      "style": "0x58010000"
+    },
+    {
+      "id": 1025,
+      "class": "Button",
+      "type": "Button",
+      "text": "Replace &All",
+      "uiaName": "Replace All",
+      "rect": [
+        261,
+        62,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": false,
+      "style": "0x58010000"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        261,
+        89,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 1038,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Help",
+      "uiaName": "Help",
+      "rect": [
+        261,
+        122,
+        75,
+        23
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48010000"
+    },
+    {
+      "id": 1088,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        6,
+        124,
+        2,
+        2
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40020000"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Replace",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        345,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        312,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

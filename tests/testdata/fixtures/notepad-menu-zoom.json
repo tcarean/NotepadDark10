@@ -1,0 +1,63 @@
+{
+  "window": "zoom menu, open",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened from the keyboard (WM_SYSCOMMAND SC_KEYMENU), so its first item is highlighted and access keys are underlined; item rectangles relative to the menu's client area; grey and checked as with the test text, nothing selected, clipboard without text; windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    362,
+    150,
+    265,
+    72
+  ],
+  "clientOrigin": [
+    365,
+    153
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": 34,
+      "text": "Zoom &In\tCtrl+Plus",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        0,
+        259,
+        22
+      ]
+    },
+    {
+      "index": 1,
+      "id": 35,
+      "text": "Zoom &Out\tCtrl+Minus",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        22,
+        259,
+        22
+      ]
+    },
+    {
+      "index": 2,
+      "id": 36,
+      "text": "&Restore Default Zoom\tCtrl+0",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        44,
+        259,
+        22
+      ]
+    }
+  ]
+}

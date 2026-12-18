@@ -1,0 +1,243 @@
+{
+  "window": "text area context menu, nothing selected",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "right-click at client 300,200 of the text area of test.txt; Open IME and Reconversion are Windows' own (an input method is installed); windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    144,
+    351,
+    264,
+    276
+  ],
+  "clientOrigin": [
+    147,
+    354
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": 772,
+      "text": "&Undo",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        0,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 1,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        22,
+        258,
+        7
+      ]
+    },
+    {
+      "index": 2,
+      "id": 768,
+      "text": "Cu&t",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        29,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 3,
+      "id": 769,
+      "text": "&Copy",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        51,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 4,
+      "id": 770,
+      "text": "&Paste",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        73,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 5,
+      "id": 771,
+      "text": "&Delete",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        95,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 6,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        117,
+        258,
+        7
+      ]
+    },
+    {
+      "index": 7,
+      "id": 177,
+      "text": "Select &All",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        124,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 8,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        146,
+        258,
+        7
+      ]
+    },
+    {
+      "index": 9,
+      "id": 32768,
+      "text": "&Right to left Reading order",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        153,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 10,
+      "id": 32769,
+      "text": "&Show Unicode control characters",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        175,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 11,
+      "id": -1,
+      "text": "&Insert Unicode control character",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        0,
+        197,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 12,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        219,
+        258,
+        7
+      ]
+    },
+    {
+      "index": 13,
+      "id": 10001,
+      "text": "&Open IME",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        226,
+        258,
+        22
+      ]
+    },
+    {
+      "index": 14,
+      "id": 10003,
+      "text": "&Reconversion",
+      "separator": false,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        248,
+        258,
+        22
+      ]
+    }
+  ]
+}

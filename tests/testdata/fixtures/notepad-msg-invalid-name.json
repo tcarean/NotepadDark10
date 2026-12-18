@@ -1,0 +1,117 @@
+{
+  "window": "message box for a name with a character Windows forbids",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "notepad.exe \"<scratch>\\a|b.txt\"; Windows' error text, not string 13",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad",
+  "windowRect": [
+    390,
+    159
+  ],
+  "visibleFrame": [
+    376,
+    152
+  ],
+  "clientSize": [
+    374,
+    120
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C801C5",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        284,
+        88,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 20,
+      "class": "Static",
+      "type": "Image",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        21,
+        23,
+        32,
+        32
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020003"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "The filename, directory name, or volume label syntax is incorrect.\r\n",
+      "uiaName": "The filename, directory name, or volume label syntax is incorrect.\r\n",
+      "rect": [
+        62,
+        26,
+        284,
+        28
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50022080"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        374,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        341,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "window": "Save As (Windows' file dialog with Notepad's Encoding list)",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "as Open: only Notepad's part and the boxes and buttons; the File name box was empty in this capture, and what Notepad offers there is in docs/notepad-reference.md, Open and Save As",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Save As",
+  "windowRect": [
+    960,
+    540
+  ],
+  "visibleFrame": [
+    946,
+    533
+  ],
+  "clientSize": [
+    944,
+    501
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x96CC02C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 0,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "",
+      "uiaName": "File name:",
+      "rect": [
+        125,
+        395,
+        814,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010242"
+    },
+    {
+      "id": 0,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "Text Documents (*.txt)",
+      "uiaName": "Save as type:",
+      "rect": [
+        125,
+        420,
+        814,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030203"
+    },
+    {
+      "id": 0,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Encoding:",
+      "uiaName": "Encoding:",
+      "rect": [
+        519,
+        468,
+        53,
+        15
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x5000C002"
+    },
+    {
+      "id": 0,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "UTF-8",
+      "uiaName": "Encoding:",
+      "rect": [
+        577,
+        464,
+        150,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030203"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Save",
+      "uiaName": "Save",
+      "rect": [
+        739,
+        463,
+        88,
+        26
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        839,
+        463,
+        88,
+        26
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    }
+  ]
+}

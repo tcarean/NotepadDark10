@@ -1,0 +1,273 @@
+{
+  "window": "About Notepad",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "the licensee lines show the Windows registered owner, User, and an empty organisation",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "About Notepad",
+  "windowRect": [
+    474,
+    430
+  ],
+  "visibleFrame": [
+    460,
+    423
+  ],
+  "clientSize": [
+    458,
+    391
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800CC",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 13095,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        15,
+        83,
+        426,
+        2
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000010"
+    },
+    {
+      "id": 12297,
+      "class": "Static",
+      "type": "Image",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        11,
+        100,
+        32,
+        33
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40000043"
+    },
+    {
+      "id": 13568,
+      "class": "Static",
+      "type": "Text",
+      "text": "Microsoft Windows",
+      "uiaName": "Microsoft Windows",
+      "rect": [
+        53,
+        100,
+        345,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x5000008C"
+    },
+    {
+      "id": 13579,
+      "class": "Static",
+      "type": "Text",
+      "text": "Version 22H2 (OS Build 19045.7943)",
+      "uiaName": "Version 22H2 (OS Build 19045.7943)",
+      "rect": [
+        53,
+        116,
+        398,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x5000008C"
+    },
+    {
+      "id": 13578,
+      "class": "Static",
+      "type": "Text",
+      "text": "© Microsoft Corporation. All rights reserved.",
+      "uiaName": "© Microsoft Corporation. All rights reserved.",
+      "rect": [
+        53,
+        132,
+        360,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000080"
+    },
+    {
+      "id": 51715,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "© Microsoft Corporation. All rights reserved.",
+      "rect": [
+        53,
+        148,
+        360,
+        16
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40000080"
+    },
+    {
+      "id": 13587,
+      "class": "Static",
+      "type": "Text",
+      "text": "The Windows 10 Home operating system and its user interface are protected by trademark and other pending or existing intellectual property rights in the United States and other countries/regions.",
+      "uiaName": "The Windows 10 Home operating system and its user interface are protected by trademark and other pending or existing intellectual property rights in the United States and other countries/regions.",
+      "rect": [
+        53,
+        165,
+        360,
+        65
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000080"
+    },
+    {
+      "id": 13581,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "The Windows 10 Home operating system and its user interface are protected by trademark and other pending or existing intellectual property rights in the United States and other countries/regions.",
+      "rect": [
+        53,
+        230,
+        315,
+        33
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40000080"
+    },
+    {
+      "id": 13586,
+      "class": "SysLink",
+      "type": "Hyperlink",
+      "text": "This product is licensed under the <A>Microsoft Software Licence Terms</A> to:",
+      "uiaName": "This product is licensed under the Microsoft Software Licence Terms to:",
+      "rect": [
+        53,
+        262,
+        315,
+        33
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 13575,
+      "class": "Static",
+      "type": "Text",
+      "text": "User",
+      "uiaName": "User",
+      "rect": [
+        68,
+        295,
+        315,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000080"
+    },
+    {
+      "id": 13576,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "User",
+      "rect": [
+        68,
+        311,
+        315,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000080"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        375,
+        358,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010001"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "Hyperlink",
+      "name": "",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        53,
+        262,
+        315,
+        33
+      ]
+    },
+    {
+      "type": "TitleBar",
+      "name": "About Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        458,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        425,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

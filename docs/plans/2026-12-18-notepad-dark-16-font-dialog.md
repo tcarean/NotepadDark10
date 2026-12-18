@@ -14,7 +14,9 @@ text in the chosen font and saves it.
 1. In Notepad's Font dialog: the line under the lists for an OpenType and for a TrueType font;
    what typing in each of the three boxes does to its list; the messages for a font name that
    is not in the list and for a size that is not a number or is out of range, with their
-   captions; what `Show more fonts` opens.
+   captions; what `Show more fonts` opens; the largest typed size Notepad draws as typed, and
+   what the text area draws when the zoom brings a size under 1 px (1 pt at 10 %), for the
+   owner's decision on the sizes outside 1 to 5000 (R-044).
 2. A scratch program that lists the fonts through GDI's `EnumFontFamiliesEx` (every character
    set), keeps the TrueType and OpenType ones and drops the vertical `@` names: compare the
    families with the fixture `notepad-font-families.json`. Report the names on one side only;

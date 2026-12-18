@@ -1,7 +1,7 @@
 # 0042. Notepad Dark copies Windows 10 Notepad as measured, and departs from it only where listed
 
 Date: 2026-12-18
-Status: accepted 2026-12-18
+Status: accepted 2026-12-18; the list of departures superseded by 0045
 
 ## Context
 
@@ -71,6 +71,11 @@ every recommendation put to them.
     only ones the program opens (R-048, R-071).
 
 ## Alternatives rejected
+
+(Corrected 2026-12-18, on the Decision above: "for the printer dialog of Page Setup" names a
+dialog Notepad does not open: stage 01 measured that its Page Setup hides `&Printer...`
+(`docs/notepad-reference.md`, R-048), so Windows' own dialogs that stay are those of Open, Save
+As and Print.)
 
 - **Windows' common dialogs for Find, Replace, Font and Page Setup.** They stay light in a dark
   theme on Windows 10.

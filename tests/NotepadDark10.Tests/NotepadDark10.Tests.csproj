@@ -19,7 +19,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Small fixtures and the acceptance figures travel with the test binaries, so a test
-         never depends on the working directory. There is no fixture and no figure yet. -->
+         never depends on the working directory. The fixtures are the Notepad reference of
+         stage 01 (tests/testdata/README.md); there is no figure yet. -->
     <Content Include="..\testdata\fixtures\**" LinkBase="testdata\fixtures" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\testdata\manifest.json" Link="testdata\manifest.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\docs\validation.json" Link="docs\validation.json" CopyToOutputDirectory="PreserveNewest" />

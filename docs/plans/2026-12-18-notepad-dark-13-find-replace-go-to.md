@@ -1,10 +1,10 @@
 # 2026-12-18 Notepad Dark, stage 13: Find, Replace and Go To
 
-Branch: `feature/Add-Find-Replace-and-Go-To`. Needs: 12. Closes: R-035, R-036, R-037, R-038;
-builds toward R-006, R-015 and R-055.
-Read first: R-035 to R-038, R-055; in `docs/notepad-reference.md`: the templates "Go To Line",
-"Find", "Replace" and stage 01's facts 14 to 17; `docs/design/text-model.md`,
-`docs/design/window-model.md`, `docs/design/app-windows.md`.
+Branch: `feature/Add-Find-Replace-and-Go-To`. Needs: 12. Closes: R-035, R-036, R-037, R-038,
+R-046; builds toward R-006, R-015 and R-055.
+Read first: R-035 to R-038, R-046, R-055; in `docs/notepad-reference.md`: the templates "Go To
+Line", "Find", "Replace", "Find, Replace and Go To", "Status bar" and stage 01's facts 14 to
+17; `docs/design/text-model.md`, `docs/design/window-model.md`, `docs/design/app-windows.md`.
 
 ## Goal
 
@@ -15,7 +15,9 @@ draws from the reference's templates, and they stay quick on a 1 GiB text.
 
 1. In Notepad, what stage 01 did not need: what a letter typed into `Line number` shows;
    whether Replace opens while Find is open and what happens to Find; whether the dialog moves
-   when it covers the match; what Enter and Esc do in each dialog.
+   when it covers the match; what Enter and Esc do in each dialog; what Find Next, Find
+   Previous, Replace and Replace All do with a search text the comparison ignores whole (a
+   lone soft hyphen).
 2. On `big-1g.txt`, with the search below: `zzz` not found (R-055's 5 s) and the 1,000,000
    `needle` replaced (20 s), warm, without and with Match case. If the plain way (decode a
    window, search it) misses a figure, try searching the raw bytes for the encoded text when
@@ -75,7 +77,10 @@ App:
 2. Core tests first, red: `R035_` R-035's example, step by step, with and without Wrap around,
    up and down; `R036_` F3 and Shift+F3 after `Alpha` without Match case, and with no search
    yet; `R037_` R-037's example, its Undo, Replace on a matching and on a non-matching
-   selection; `R038_` R-038's example, the message's caption, 0 and empty; the pairs of fact
+   selection; `R038_` R-038's example, the message's caption, 0 and empty; `R046_` string 55
+   after a Find Next that wrapped and string 54 after a Find Previous that did, in the status
+   bar's first part, kept while typing and cleared by the next search that does not wrap,
+   as the reference's "Status bar" says; the pairs of fact
    15; a hit across two pieces, across two windows, after a multi-byte character, after an
    invalid sequence, in UTF-16 BE; `ReplaceAll` against a naive string on seeded random texts,
    with the summaries of the new tree checked; the busy state during a long search.
@@ -96,7 +101,7 @@ App:
 - The gate green; red runs pasted. `Category=Desktop` green, pasted.
 - V-001 to V-006 within their limits, pasted.
 - By hand, beside Notepad: the three dialogs side by side in Light; Find in two dark themes.
-- The four requirements set to `implemented`.
+- The five requirements set to `implemented`.
 
 ## What deviated
 

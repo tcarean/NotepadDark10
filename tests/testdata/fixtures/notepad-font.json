@@ -1,0 +1,3741 @@
+{
+  "window": "Font",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened with the default font, Consolas Regular 11",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Font",
+  "windowRect": [
+    441,
+    478
+  ],
+  "visibleFrame": [
+    427,
+    471
+  ],
+  "clientSize": [
+    425,
+    439
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 1088,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Font:",
+      "uiaName": "Font:",
+      "rect": [
+        12,
+        13,
+        172,
+        17
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1136,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "Consolas",
+      "uiaName": "Font:",
+      "rect": [
+        12,
+        30,
+        172,
+        140
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010B51"
+    },
+    {
+      "id": 1000,
+      "class": "ComboLBox",
+      "type": "List",
+      "text": "",
+      "uiaName": "Font:",
+      "rect": [
+        12,
+        52,
+        172,
+        118
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x54209053"
+    },
+    {
+      "id": 1001,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Font:",
+      "rect": [
+        15,
+        33,
+        166,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000380"
+    },
+    {
+      "id": 1089,
+      "class": "Static",
+      "type": "Text",
+      "text": "Font st&yle:",
+      "uiaName": "Font style:",
+      "rect": [
+        200,
+        13,
+        130,
+        17
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1137,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "Regular",
+      "uiaName": "Font style:",
+      "rect": [
+        200,
+        30,
+        130,
+        143
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010A51"
+    },
+    {
+      "id": 1000,
+      "class": "ComboLBox",
+      "type": "List",
+      "text": "",
+      "uiaName": "Font style:",
+      "rect": [
+        200,
+        52,
+        130,
+        118
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x54209051"
+    },
+    {
+      "id": 1001,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Font style:",
+      "rect": [
+        203,
+        33,
+        124,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000380"
+    },
+    {
+      "id": 1090,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Size:",
+      "uiaName": "Size:",
+      "rect": [
+        347,
+        13,
+        63,
+        17
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1138,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "11",
+      "uiaName": "Size:",
+      "rect": [
+        347,
+        30,
+        63,
+        131
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010B51"
+    },
+    {
+      "id": 1000,
+      "class": "ComboLBox",
+      "type": "List",
+      "text": "",
+      "uiaName": "Size:",
+      "rect": [
+        347,
+        52,
+        63,
+        109
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x54209053"
+    },
+    {
+      "id": 1001,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Size:",
+      "rect": [
+        350,
+        33,
+        57,
+        16
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000380"
+    },
+    {
+      "id": 1072,
+      "class": "Button",
+      "type": "Group",
+      "text": "Effects",
+      "uiaName": "Effects",
+      "rect": [
+        12,
+        182,
+        172,
+        143
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48020007"
+    },
+    {
+      "id": 1040,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Stri&keout",
+      "uiaName": "Strikeout",
+      "rect": [
+        23,
+        208,
+        158,
+        19
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48010003"
+    },
+    {
+      "id": 1041,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "&Underline",
+      "uiaName": "Underline",
+      "rect": [
+        23,
+        238,
+        158,
+        19
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48010003"
+    },
+    {
+      "id": 1091,
+      "class": "Static",
+      "type": "Text",
+      "text": "&Colour:",
+      "uiaName": "Colour:",
+      "rect": [
+        23,
+        270,
+        156,
+        17
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48020000"
+    },
+    {
+      "id": 1139,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "",
+      "uiaName": "Colour:",
+      "rect": [
+        23,
+        291,
+        149,
+        22
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48010253"
+    },
+    {
+      "id": 1073,
+      "class": "Button",
+      "type": "Group",
+      "text": "Sample",
+      "uiaName": "Sample",
+      "rect": [
+        200,
+        182,
+        210,
+        81
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020007"
+    },
+    {
+      "id": 1092,
+      "class": "Static",
+      "type": "Text",
+      "text": "AaBbYyZz",
+      "uiaName": "AaBbYyZz",
+      "rect": [
+        203,
+        199,
+        205,
+        62
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40020081"
+    },
+    {
+      "id": 1093,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "AaBbYyZz",
+      "rect": [
+        12,
+        334,
+        397,
+        38
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000080"
+    },
+    {
+      "id": 1094,
+      "class": "Static",
+      "type": "Text",
+      "text": "Sc&ript:",
+      "uiaName": "Script:",
+      "rect": [
+        200,
+        272,
+        207,
+        17
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1140,
+      "class": "ComboBox",
+      "type": "ComboBox",
+      "text": "Western",
+      "uiaName": "Script:",
+      "rect": [
+        200,
+        291,
+        210,
+        22
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010253"
+    },
+    {
+      "id": 1592,
+      "class": "SysLink",
+      "type": "Hyperlink",
+      "text": "<A>Show more fonts</A>",
+      "uiaName": "Show more fonts",
+      "rect": [
+        12,
+        373,
+        397,
+        17
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "OK",
+      "uiaName": "OK",
+      "rect": [
+        247,
+        403,
+        79,
+        26
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        333,
+        403,
+        79,
+        26
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030000"
+    },
+    {
+      "id": 1026,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Apply",
+      "uiaName": "Apply",
+      "rect": [
+        161,
+        403,
+        79,
+        26
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48030000"
+    },
+    {
+      "id": 1038,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Help",
+      "uiaName": "Help",
+      "rect": [
+        75,
+        403,
+        79,
+        26
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48030000"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "ScrollBar",
+      "name": "Vertical Scroll Bar",
+      "automationId": "Vertical ScrollBar",
+      "enabled": true,
+      "rect": [
+        165,
+        54,
+        17,
+        114
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by small amount",
+      "automationId": "SmallDecrement",
+      "enabled": true,
+      "rect": [
+        165,
+        54,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by large amount",
+      "automationId": "LargeDecrement",
+      "enabled": true,
+      "rect": [
+        165,
+        71,
+        17,
+        18
+      ]
+    },
+    {
+      "type": "Thumb",
+      "name": "Thumb",
+      "automationId": "Thumb",
+      "enabled": true,
+      "rect": [
+        165,
+        89,
+        17,
+        8
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by large amount",
+      "automationId": "LargeIncrement",
+      "enabled": true,
+      "rect": [
+        165,
+        97,
+        17,
+        54
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by small amount",
+      "automationId": "SmallIncrement",
+      "enabled": true,
+      "rect": [
+        165,
+        151,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Agency FB",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -972,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusDisp",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -953,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusDisp2",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -934,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusFCU",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -915,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusISIS",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -896,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusMCDUa",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -877,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusMCDUb",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -858,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusPFD",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -839,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AirbusPFD2",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -820,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Alef",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -801,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Algerian",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -782,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Amiri",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -763,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Amiri Quran",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -744,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AR PL UKai CN",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -725,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AR PL UKai HK",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -706,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AR PL UKai TW",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -687,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "AR PL UKai TW MBE",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -668,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Arial",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -649,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Arial Rounded MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -630,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Arial Unicode MS",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -611,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bahnschrift",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -592,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Baskerville Old Face",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -573,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bauhaus 93",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -554,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bell MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -535,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Berlin Sans FB",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -516,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bernard MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -497,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Blackadder ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -478,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bodoni MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -459,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bodoni MT Poster",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -440,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Book Antiqua",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -421,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bookman Old Style",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -402,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bookshelf Symbol 7",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -383,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bradley Hand ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -364,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Britannic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -345,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Broadway",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -326,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Brush Script MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -307,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Caladea",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -288,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Calibri",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -269,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Californian FB",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -250,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Calisto MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -231,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cambria",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -212,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cambria Math",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -193,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Candara",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -174,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Carlito",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -155,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cascadia Code",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -136,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cascadia Mono",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -117,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Castellar",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -98,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Centaur",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -79,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Century",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -60,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Century Gothic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -41,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Century Schoolbook",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -22,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Chiller",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        -3,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Colonna MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        16,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Comic Sans MS",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        35,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Consolas",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        54,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Constantia",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        73,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cooper",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        92,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Copperplate Gothic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        111,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Corbel",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        130,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Courier",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        149,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Courier New",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        168,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Curlz MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        187,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "David CLM",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        206,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "David Libre",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        225,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "DejaVu Math TeX Gyre",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        244,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "DejaVu Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        263,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "DejaVu Sans Mono",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        282,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "DejaVu Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        301,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "ECAMa",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        320,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Edwardian Script ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        339,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Elephant",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        358,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Engravers MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        377,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Eras ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        396,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Felix Titling",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        415,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Fixedsys",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        434,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Footlight MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        453,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Forte",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        472,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Frank Ruehl CLM",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        491,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Frank Ruhl Hofshi",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        510,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Franklin Gothic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        529,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Franklin Gothic Book",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        548,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Freestyle Script",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        567,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "French Script MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        586,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Gabriola",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        605,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Garamond",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        624,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Georgia",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        643,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Gigi",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        662,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Gill Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        681,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Gill Sans MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        700,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Gloucester MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        719,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Goudy Old Style",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        738,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Goudy Stout",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        757,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Haettenschweiler",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        776,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Harlow Solid",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        795,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Harrington",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        814,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "High Tower Text",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        833,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "HoloLens MDL2 Assets",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        852,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "HP Simplified",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        871,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Impact",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        890,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Imprint MT Shadow",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        909,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Informal Roman",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        928,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Ink Free",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        947,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Jokerman",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        966,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Juice ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        985,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Kristen ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1004,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Kunstler Script",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1023,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Latin",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1042,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lato",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1061,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Liberation Mono",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1080,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Liberation Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1099,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Liberation Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1118,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Linux Biolinum G",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1137,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Linux Libertine Display G",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1156,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Linux Libertine G",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1175,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Bright",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1194,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Calligraphy",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1213,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Console",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1232,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Fax",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1251,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Handwriting",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1270,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1289,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Sans Typewriter",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1308,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Lucida Sans Unicode",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1327,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Magneto",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1346,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Maiandra GD",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1365,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Matura MT Script Capitals",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1384,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Microsoft Sans Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1403,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Miriam CLM",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1422,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Miriam Libre",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1441,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Miriam Mono CLM",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1460,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Mistral",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1479,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Modern",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1498,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Modern No. 20",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1517,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Monotype Corsiva",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1536,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MS Outlook",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1555,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MS Reference Sans Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1574,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MS Reference Specialty",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1593,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MS Sans Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1612,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MS Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1631,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "MT Extra",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1650,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Nachlieli CLM",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1669,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Niagara Engraved",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1688,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Niagara Solid",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1707,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Kufi Arabic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1726,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Naskh Arabic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1745,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1764,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Arabic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1783,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Armenian",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1802,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Georgian",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1821,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Hebrew",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1840,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Lao",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1859,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Sans Lisu",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1878,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Serif",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1897,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Serif Armenian",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1916,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Serif Georgian",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1935,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Serif Hebrew",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1954,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Noto Serif Lao",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1973,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "OCR A",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        1992,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Old English Text MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2011,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Onyx",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2030,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "OpenSymbol",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2049,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Palace Script MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2068,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Palatino Linotype",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2087,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Papyrus",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2106,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Parchment",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2125,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Perpetua",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2144,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Perpetua Titling MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2163,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Playbill",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2182,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Poor Richard",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2201,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Pristina",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2220,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "PT Sans",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2239,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Rage",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2258,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Ravie",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2277,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Reem Kufi",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2296,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Rockwell",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2315,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Roman",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2334,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Rubik",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2353,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Samsung SVD_JP",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2372,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUI",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2391,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUIKorean",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2410,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUILatin 500",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2429,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUILatin 500C",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2448,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUILatin 700",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2467,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUILatin 700C",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2486,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUISCN 450",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2505,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SamsungOneUISCN 600",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2524,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Scheherazade",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2543,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Script",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2562,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Script MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2581,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe MDL2 Assets",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2600,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe Print",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2619,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe Script",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2638,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe UI",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2657,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe UI Emoji",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2676,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe UI Historic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2695,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Segoe UI Symbol",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2714,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SeoulNamsan vert",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2733,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Shell",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2752,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Showcard Gothic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2771,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "SimSun-ExtG",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2790,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Banner",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2809,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Display",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2828,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Heading",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2847,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Small",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2866,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Subheading",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2885,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Sitka Text",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2904,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Small Fonts",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2923,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Snap ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2942,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Stencil",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2961,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Symbol",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2980,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "System",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        2999,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Tahoma",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3018,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Tempus Sans ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3037,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Terminal",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3056,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Times New Roman",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3075,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Trebuchet MS",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3094,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Tw Cen MT",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3113,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Unispace",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3132,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Verdana",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3151,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Viner Hand ITC",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3170,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Vivaldi",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3189,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Vladimir Script",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3208,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Webdings",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3227,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Wingdings",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3246,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Wingdings 2",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3265,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Wingdings 3",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3284,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Yu Gothic UI",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        14,
+        3303,
+        151,
+        19
+      ]
+    },
+    {
+      "type": "ScrollBar",
+      "name": "Vertical Scroll Bar",
+      "automationId": "Vertical ScrollBar",
+      "enabled": false,
+      "rect": [
+        311,
+        54,
+        17,
+        114
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by small amount",
+      "automationId": "SmallDecrement",
+      "enabled": false,
+      "rect": [
+        311,
+        54,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by small amount",
+      "automationId": "SmallIncrement",
+      "enabled": false,
+      "rect": [
+        311,
+        151,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Regular",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        202,
+        54,
+        109,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Italic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        202,
+        73,
+        109,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bold",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        202,
+        92,
+        109,
+        19
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Bold Italic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        202,
+        111,
+        109,
+        19
+      ]
+    },
+    {
+      "type": "ScrollBar",
+      "name": "Vertical Scroll Bar",
+      "automationId": "Vertical ScrollBar",
+      "enabled": true,
+      "rect": [
+        391,
+        54,
+        17,
+        105
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by small amount",
+      "automationId": "SmallDecrement",
+      "enabled": true,
+      "rect": [
+        391,
+        54,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by large amount",
+      "automationId": "LargeDecrement",
+      "enabled": true,
+      "rect": [
+        391,
+        71,
+        17,
+        13
+      ]
+    },
+    {
+      "type": "Thumb",
+      "name": "Thumb",
+      "automationId": "Thumb",
+      "enabled": true,
+      "rect": [
+        391,
+        84,
+        17,
+        31
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by large amount",
+      "automationId": "LargeIncrement",
+      "enabled": true,
+      "rect": [
+        391,
+        115,
+        17,
+        27
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by small amount",
+      "automationId": "SmallIncrement",
+      "enabled": true,
+      "rect": [
+        391,
+        142,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "8",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        9,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "9",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        24,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "10",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        39,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "11",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        54,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "12",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        69,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "14",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        84,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "16",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        99,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "18",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        114,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "20",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        129,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "22",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        144,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "24",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        159,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "26",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        174,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "28",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        189,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "36",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        204,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "48",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        219,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "72",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        349,
+        234,
+        42,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Western",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -260,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Greek",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -245,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Turkish",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -230,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Baltic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -215,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Central European",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -200,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Cyrillic",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -185,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "ListItem",
+      "name": "Vietnamese",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        -138,
+        -170,
+        208,
+        15
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Drop Down Button",
+      "automationId": "DropDown",
+      "enabled": true,
+      "rect": [
+        394,
+        292,
+        15,
+        20
+      ]
+    },
+    {
+      "type": "Hyperlink",
+      "name": "",
+      "automationId": "",
+      "enabled": true,
+      "rect": [
+        12,
+        373,
+        397,
+        17
+      ]
+    },
+    {
+      "type": "TitleBar",
+      "name": "Font",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        425,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        392,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

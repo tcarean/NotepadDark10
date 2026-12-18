@@ -153,4 +153,58 @@ About and Font:
 
 ## What deviated
 
-(filled at wrap-up)
+- **A copy of Notepad.** The owner's Windhawk loads a mod, `notepad-dark-mode`, into every
+  `notepad.exe` and redraws it dark, so the windows and colours were measured on a byte-identical
+  copy run from the scratch folder under another name. The copy differs in one case found:
+  Search with Bing starts nothing, so its address was read from `System32\notepad.exe`; the
+  checks repeated on both agreed.
+- **No `SendInput`.** The workstation was locked for the whole run, so every key, click and
+  menu went to Notepad as posted window messages (`docs/notepad-reference.md` says how); the
+  desktop was never taken. Hover, pressed and dragged colours, which need a real mouse, were
+  drawn from the same visual style with `DrawThemeBackground` instead of sampled from Notepad.
+- **Not measured** (in "To measure", each with the stage that needs it): drag and drop (fact 23)
+  and what Notepad saves when it closes (fact 25), both for the owner; strings 1, 13, 14 and 15,
+  which no case tried provoked; the escaping of the Bing address; which names get `.txt` with
+  `All Files`. Printing and Explorer wait for stages 18 and 22, as planned.
+- **Facts that contradict the requirements or this plan:** a file held without sharing shows
+  Windows' own text, not string 1, and Ctrl+S on a file that cannot be written opens Save As,
+  not string 14 (R-030, stage 08); Page Setup hides `&Printer...` and starts with an empty
+  header and footer, not `&f` and `Page &p` (R-048, R-049, stage 18); Notepad refuses files of
+  1 GiB and more (string 8), while R-052 keeps 4 GiB for Notepad Dark; Find matches by Windows'
+  locale comparison (`ß` finds `ss`), more than letter case (R-036, stage 13); the context menu
+  greys Select All when all is selected and has no Search with Bing (R-012, stage 07).
+- **New behaviour, put to the owner as draft rows:** `/a` and `/w` (R-072), the box Notepad
+  shows after Cancel in string 27 (R-073), and NUL bytes written back as spaces (R-074). The
+  owner took the recommendations on 2026-12-18: all three accepted, R-073 and R-074 as
+  departures from Notepad (ADR 0045).
+- **After the code review:** R-022's filter text took Notepad's two spaces; R-030's string 14
+  and R-034's escaping, unmeasured, carry "(to measure)" for stages 08 and 07, so the grep of
+  "Verification" finds them too; the matching rules with Match case on were measured; and the
+  input method items of the context menu went to the owner as draft R-075 (recommended: leave
+  them out).
+- **After the review loop:** the menu bar was read again, since `GetMenuState` gives a
+  submenu's item count in its high byte and File's 10 items had read as a separator; `/W` was
+  measured (as `/w`); fact 19 asked for no rule of UTF-16 LE without a mark, so R-028 says the
+  check comes first and leaves the rule "(to measure)" for stage 03, as R-024, R-025's
+  `All Files` and R-032's cut, paste and replace now do for theirs; string 37 shows after one
+  more space; the Font dialog's link has no access key; R-025 offers no name for a path written
+  with `/`, as Notepad; the main window fixtures mark the text area's text as not read.
+- **After the second review loop:** the context menu's items in order are back under their own
+  heading, which stage 07 reads; string 7's box went to "To measure"; Home had been measured
+  with the owner's Word Wrap on, so it was measured again with Word Wrap off, and Home and End
+  on wrapped rows (a middle row, a line's last row, a line of one row, Home after End) were
+  measured for R-043; R-015 no longer names a printer dialog Page Setup
+  does not have, and ADR 0042 carries a dated note on it; the after-Cancel box's fixture
+  demonstrates R-073; the overview's Progress row names the later plans the facts contradict
+  (stages 03, 04, 05, 07, 08, 09, 10, 13, 14, 16 and 18).
+- **After the third review loop:** R-046 closes in stage 13, which shows strings 54 and 55, not
+  in stage 10; stages 07 and 09 close R-075 and R-072 to R-074 in their own files too; R-044
+  takes a typed size of 1 to 5000 as Notepad, and what a size outside that range does went to
+  the owner (overview, "The owner's part"), after stage 16 measures Notepad's largest size and
+  a size the zoom brings under 1 px, as did F3 with no saved search text (R-036), so R-036
+  (stage 13) and R-044 (stage 16) carry a "(to measure" note again, listed with the others in
+  the overview's Progress row; that row names stage 13's match lengths, windows and empty
+  hits, stage 03's `InUse`, stage 09's unknown extensions and stage 21's R-075; R-073 keeps a
+  file the save would have replaced, and R-074's example uses the measured bytes.
+- **Screenshots** are outside git, in `tests/testdata/large/notepad-reference/`, the default the
+  overview recommends, which the owner took (ADR 0045).

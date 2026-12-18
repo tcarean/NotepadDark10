@@ -58,7 +58,7 @@ In Claude Code: `/new-feature` for any new behaviour, `/wrap-up` at the end of e
 | `docs/decisions/` | one record per decision, one sequence, cited by number |
 | `docs/validation.md`, `docs/validation.json` | acceptance figures, read by the tests; none yet |
 | `docs/plans/`, `docs/design/` | approved plans; design notes, the only place that says how code works |
-| `tests/testdata/` | fixtures and their manifest with hashes; large files outside git; none yet |
+| `tests/testdata/` | fixtures and their manifest with hashes; large files outside git; for now the measured Notepad reference (`notepad-*` fixtures, screenshots outside git) |
 | `process.json` | what the scripts, skills and agent need to know about NotepadDark10 |
 | `scripts/verify.ps1` | the gate: test data manifest, decisions, design notes, restore, format, build with warnings as errors, tests |
 | `scripts/process-config.ps1` | reads `process.json` for the other scripts |

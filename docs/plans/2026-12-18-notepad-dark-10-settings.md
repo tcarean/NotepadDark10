@@ -1,7 +1,8 @@
 # 2026-12-18 Notepad Dark, stage 10: the settings
 
-Branch: `feature/Keep-the-settings`. Needs: 09. Closes: R-027, R-046, R-050, R-051; builds
-toward R-018, R-019, R-035, R-043, R-044 and R-048.
+Branch: `feature/Keep-the-settings`. Needs: 09. Closes: R-027, R-050, R-051; builds toward
+R-018, R-019, R-035, R-043, R-044, R-046 (closed in stage 13, which shows strings 54 and 55)
+and R-048.
 Read first: R-019, R-027, R-046, R-050, R-051; in `docs/notepad-reference.md`: "Settings" and
 stage 01's fact 25; `docs/design/window-model.md`, `docs/design/ui-tests.md`.
 
@@ -82,7 +83,7 @@ App:
 - The gate green; red runs pasted. `Category=Desktop` green, pasted.
 - The owner's `%APPDATA%\NotepadDark10\` untouched by the test run (its listing before and
   after, pasted, or "does not exist" twice).
-- The four requirements set to `implemented`.
+- The three requirements set to `implemented`.
 
 ## What deviated
 

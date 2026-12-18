@@ -1,0 +1,261 @@
+{
+  "window": "Find",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Find what emptied before the capture (it held the owner's last search)",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Find",
+  "windowRect": [
+    370,
+    159
+  ],
+  "visibleFrame": [
+    356,
+    152
+  ],
+  "clientSize": [
+    354,
+    120
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C800C4",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "Fi&nd what:",
+      "uiaName": "Find what:",
+      "rect": [
+        6,
+        13,
+        63,
+        13
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020000"
+    },
+    {
+      "id": 1152,
+      "class": "Edit",
+      "type": "Edit",
+      "text": "",
+      "uiaName": "Find what:",
+      "rect": [
+        71,
+        11,
+        192,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030080"
+    },
+    {
+      "id": 1040,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Match &whole word only",
+      "uiaName": "Match whole word only",
+      "rect": [
+        6,
+        42,
+        150,
+        20
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48030003"
+    },
+    {
+      "id": 1041,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "Match &case",
+      "uiaName": "Match case",
+      "rect": [
+        6,
+        68,
+        96,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010003"
+    },
+    {
+      "id": 1042,
+      "class": "Button",
+      "type": "CheckBox",
+      "text": "W&rap around",
+      "uiaName": "Wrap around",
+      "rect": [
+        6,
+        94,
+        96,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010003"
+    },
+    {
+      "id": 1072,
+      "class": "Button",
+      "type": "Group",
+      "text": "Direction",
+      "uiaName": "Direction",
+      "rect": [
+        161,
+        42,
+        102,
+        46
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020007"
+    },
+    {
+      "id": 1056,
+      "class": "Button",
+      "type": "RadioButton",
+      "text": "&Up",
+      "uiaName": "Up",
+      "rect": [
+        167,
+        62,
+        38,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020009"
+    },
+    {
+      "id": 1057,
+      "class": "Button",
+      "type": "RadioButton",
+      "text": "&Down",
+      "uiaName": "Down",
+      "rect": [
+        207,
+        62,
+        53,
+        20
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010009"
+    },
+    {
+      "id": 1,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Find Next",
+      "uiaName": "Find Next",
+      "rect": [
+        273,
+        8,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": false,
+      "style": "0x58030001"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        273,
+        37,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 1038,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Help",
+      "uiaName": "Help",
+      "rect": [
+        273,
+        73,
+        75,
+        23
+      ],
+      "visible": false,
+      "enabled": false,
+      "style": "0x48010000"
+    },
+    {
+      "id": 1088,
+      "class": "Static",
+      "type": "Text",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        6,
+        91,
+        2,
+        2
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x40020000"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Find",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        354,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        321,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

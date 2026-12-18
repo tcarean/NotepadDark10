@@ -1,0 +1,351 @@
+{
+  "window": "main window, Untitled, empty",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "800 x 600 window at 100,100; Word Wrap off, status bar shown (the defaults of a user with no settings); the text area's text was not read (null)",
+  "dpi": 96,
+  "class": "Notepad",
+  "title": "Untitled - Notepad",
+  "windowRect": [
+    800,
+    600
+  ],
+  "visibleFrame": [
+    786,
+    593
+  ],
+  "clientSize": [
+    784,
+    541
+  ],
+  "clientOffsetInWindow": [
+    8,
+    51
+  ],
+  "style": "0x14CF0000",
+  "exStyle": "0x00000110",
+  "controls": [
+    {
+      "id": 1025,
+      "class": "msctls_statusbar32",
+      "type": "StatusBar",
+      "text": "",
+      "uiaName": "Status Bar",
+      "rect": [
+        0,
+        518,
+        784,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x54000000"
+    },
+    {
+      "id": 15,
+      "class": "Edit",
+      "type": "Document",
+      "text": null,
+      "uiaName": "Text Editor",
+      "rect": [
+        0,
+        0,
+        784,
+        518
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50300104"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "Edit",
+      "name": "",
+      "automationId": "StatusBar.Pane0",
+      "enabled": true,
+      "rect": [
+        0,
+        520,
+        354,
+        21
+      ]
+    },
+    {
+      "type": "Edit",
+      "name": "  Ln 1, Col 1",
+      "automationId": "StatusBar.Pane1",
+      "enabled": true,
+      "rect": [
+        356,
+        520,
+        138,
+        21
+      ]
+    },
+    {
+      "type": "Edit",
+      "name": " 100%",
+      "automationId": "StatusBar.Pane2",
+      "enabled": true,
+      "rect": [
+        496,
+        520,
+        48,
+        21
+      ]
+    },
+    {
+      "type": "Edit",
+      "name": " Windows (CRLF)",
+      "automationId": "StatusBar.Pane3",
+      "enabled": true,
+      "rect": [
+        546,
+        520,
+        118,
+        21
+      ]
+    },
+    {
+      "type": "Edit",
+      "name": " UTF-8",
+      "automationId": "StatusBar.Pane4",
+      "enabled": true,
+      "rect": [
+        666,
+        520,
+        102,
+        21
+      ]
+    },
+    {
+      "type": "Custom",
+      "name": "",
+      "automationId": "StatusBar.Grip",
+      "enabled": true,
+      "rect": [
+        768,
+        525,
+        16,
+        16
+      ]
+    },
+    {
+      "type": "ScrollBar",
+      "name": "Horizontal Scroll Bar",
+      "automationId": "Horizontal ScrollBar",
+      "enabled": false,
+      "rect": [
+        0,
+        501,
+        767,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by small amount",
+      "automationId": "SmallDecrement",
+      "enabled": false,
+      "rect": [
+        0,
+        501,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by small amount",
+      "automationId": "SmallIncrement",
+      "enabled": false,
+      "rect": [
+        750,
+        501,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "ScrollBar",
+      "name": "Vertical Scroll Bar",
+      "automationId": "Vertical ScrollBar",
+      "enabled": false,
+      "rect": [
+        767,
+        0,
+        17,
+        501
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Back by small amount",
+      "automationId": "SmallDecrement",
+      "enabled": false,
+      "rect": [
+        767,
+        0,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Forward by small amount",
+      "automationId": "SmallIncrement",
+      "enabled": false,
+      "rect": [
+        767,
+        484,
+        17,
+        17
+      ]
+    },
+    {
+      "type": "TitleBar",
+      "name": "Untitled - Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -43,
+        784,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -43,
+        22,
+        22
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": [
+        0,
+        -43,
+        22,
+        22
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Minimize",
+      "automationId": "Minimize",
+      "enabled": true,
+      "rect": [
+        645,
+        -50,
+        47,
+        30
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Maximize",
+      "automationId": "Maximize",
+      "enabled": true,
+      "rect": [
+        692,
+        -50,
+        46,
+        30
+      ]
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        738,
+        -50,
+        47,
+        30
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "Application",
+      "automationId": "MenuBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -20,
+        784,
+        19
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "File",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": [
+        0,
+        -20,
+        32,
+        19
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "Edit",
+      "automationId": "Item 2",
+      "enabled": true,
+      "rect": [
+        32,
+        -20,
+        34,
+        19
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "Format",
+      "automationId": "Item 3",
+      "enabled": true,
+      "rect": [
+        66,
+        -20,
+        52,
+        19
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "View",
+      "automationId": "Item 4",
+      "enabled": true,
+      "rect": [
+        118,
+        -20,
+        39,
+        19
+      ]
+    },
+    {
+      "type": "MenuItem",
+      "name": "Help",
+      "automationId": "Item 5",
+      "enabled": true,
+      "rect": [
+        157,
+        -20,
+        39,
+        19
+      ]
+    }
+  ]
+}

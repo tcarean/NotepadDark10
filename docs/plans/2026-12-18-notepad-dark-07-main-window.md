@@ -1,7 +1,8 @@
 # 2026-12-18 Notepad Dark, stage 07: the main window
 
 Branch: `feature/Build-the-main-window`. Needs: 06. Closes: R-009, R-012, R-032, R-033, R-034,
-R-039, R-045; builds toward R-003, R-006, R-008, R-010, R-011, R-046 and R-071.
+R-039, R-045, R-075 (a draft the owner decides first); builds toward R-003, R-006, R-008,
+R-010, R-011, R-046 and R-071.
 Read first: those rows; in `docs/notepad-reference.md`: "Menus", "Accelerators", "Enabled and
 checked", "Strings", "The text area's context menu", and stage 01's facts on the status bar,
 zoom, Time/Date, the context menu, Search with Bing and the colours of Light;
@@ -74,7 +75,8 @@ App:
    `R008_` each menu of the reference, item by item (R-008's example: Edit holds 13 items in 4
    groups, the 7th `&Find...` with `Ctrl+F`); `R009_` Help holds one item, F1 maps to nothing;
    `R010_` every row of the accelerator table reaches its command; `R011_` the whole "Enabled
-   and checked" table, with R-011's three examples; `R012_` the context menu and its states;
+   and checked" table, with R-011's three examples; `R012_` the context menu and its states
+   (`R075_` its input method items left out, if the owner accepts R-075);
    `R032_`, `R033_` through commands; `R034_` the address for `weather Cluj`, and nothing
    opened without a selection; `R039_` 18 December 2026, 14:05, en-GB; `R045_` every zoom step
    up and down, Ctrl+0, a new model at 100 %; `R046_` the four parts for R-046's example and
@@ -99,7 +101,7 @@ App:
 - `Category=Desktop` green, pasted; the differences `R006_` found and how each was settled.
 - By hand, beside Notepad at the same size, Light: the menu bar, each open menu, the context
   menu and the status bar look the same; list what does not.
-- The seven requirements set to `implemented`.
+- The eight requirements set to `implemented` (seven if the owner drops R-075).
 
 ## What deviated
 

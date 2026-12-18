@@ -1,0 +1,392 @@
+{
+  "window": "save prompt, Untitled",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "Untitled changed, then File > New",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad",
+  "windowRect": [
+    366,
+    141
+  ],
+  "visibleFrame": [
+    352,
+    134
+  ],
+  "clientSize": [
+    350,
+    102
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x96C80284",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 0,
+      "class": "DirectUIHWND",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "Notepad",
+      "rect": [
+        0,
+        0,
+        350,
+        102
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x56000000"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "ScrollBar",
+      "type": "ScrollBar",
+      "text": "",
+      "uiaName": "Vertical",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000001"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "ScrollBar",
+      "type": "ScrollBar",
+      "text": "",
+      "uiaName": "Horizontal",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000000"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "ScrollBar",
+      "type": "ScrollBar",
+      "text": "",
+      "uiaName": "Vertical",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000001"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "ScrollBar",
+      "type": "ScrollBar",
+      "text": "",
+      "uiaName": "Horizontal",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000000"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "SysLink",
+      "type": "Hyperlink",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        46,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000001"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        56,
+        0,
+        0
+      ],
+      "visible": false,
+      "enabled": true,
+      "style": "0x46000000"
+    },
+    {
+      "id": 0,
+      "class": "SysLink",
+      "type": "Hyperlink",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        10,
+        56,
+        0,
+        0
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000001"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        92,
+        70,
+        72,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x56000000"
+    },
+    {
+      "id": 0,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Save",
+      "uiaName": "Save",
+      "rect": [
+        92,
+        70,
+        72,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000001"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        170,
+        70,
+        92,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x56000000"
+    },
+    {
+      "id": 0,
+      "class": "Button",
+      "type": "Button",
+      "text": "Do&n't Save",
+      "uiaName": "Don't Save",
+      "rect": [
+        170,
+        70,
+        92,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000000"
+    },
+    {
+      "id": 0,
+      "class": "CtrlNotifySink",
+      "type": "Pane",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        268,
+        70,
+        72,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x56000000"
+    },
+    {
+      "id": 0,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        268,
+        70,
+        72,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50000000"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "Text",
+      "name": "Do you want to save changes to Untitled?",
+      "automationId": "MainInstruction",
+      "enabled": true,
+      "rect": [
+        10,
+        10,
+        286,
+        21
+      ]
+    },
+    {
+      "type": "Text",
+      "name": "",
+      "automationId": "ContentText",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "TitleBar",
+      "name": "Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        350,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        317,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

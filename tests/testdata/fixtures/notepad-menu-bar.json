@@ -1,0 +1,93 @@
+{
+  "window": "menu bar",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "items' rectangles relative to the main window's client area; windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    100,
+    100,
+    800,
+    600
+  ],
+  "clientOrigin": [
+    108,
+    151
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": -1,
+      "text": "&File",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        0,
+        -20,
+        32,
+        19
+      ]
+    },
+    {
+      "index": 1,
+      "id": -1,
+      "text": "&Edit",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        32,
+        -20,
+        34,
+        19
+      ]
+    },
+    {
+      "index": 2,
+      "id": -1,
+      "text": "F&ormat",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        66,
+        -20,
+        52,
+        19
+      ]
+    },
+    {
+      "index": 3,
+      "id": -1,
+      "text": "&View",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        118,
+        -20,
+        39,
+        19
+      ]
+    },
+    {
+      "index": 4,
+      "id": -1,
+      "text": "&Help",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": true,
+      "rect": [
+        157,
+        -20,
+        39,
+        19
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "window": "message box, string 2, long path",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "notepad.exe <scratch>\\files\\nofile.txt",
+  "dpi": 96,
+  "class": "#32770",
+  "title": "Notepad",
+  "windowRect": [
+    424,
+    192
+  ],
+  "visibleFrame": [
+    410,
+    185
+  ],
+  "clientSize": [
+    408,
+    153
+  ],
+  "clientOffsetInWindow": [
+    8,
+    31
+  ],
+  "style": "0x94C801C5",
+  "exStyle": "0x00010101",
+  "controls": [
+    {
+      "id": 6,
+      "class": "Button",
+      "type": "Button",
+      "text": "&Yes",
+      "uiaName": "Yes",
+      "rect": [
+        152,
+        120,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50030001"
+    },
+    {
+      "id": 7,
+      "class": "Button",
+      "type": "Button",
+      "text": "&No",
+      "uiaName": "No",
+      "rect": [
+        236,
+        120,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 2,
+      "class": "Button",
+      "type": "Button",
+      "text": "Cancel",
+      "uiaName": "Cancel",
+      "rect": [
+        318,
+        120,
+        75,
+        23
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50010000"
+    },
+    {
+      "id": 20,
+      "class": "Static",
+      "type": "Image",
+      "text": "",
+      "uiaName": "",
+      "rect": [
+        21,
+        23,
+        32,
+        32
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50020003"
+    },
+    {
+      "id": 65535,
+      "class": "Static",
+      "type": "Text",
+      "text": "Cannot find the C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\522601452940\\scratchpad\\files\\nofile.txt file.\n\nDo you want to create a new file?",
+      "uiaName": "Cannot find the C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\522601452940\\scratchpad\\files\\nofile.txt file.\n\nDo you want to create a new file?",
+      "rect": [
+        62,
+        23,
+        318,
+        67
+      ],
+      "visible": true,
+      "enabled": true,
+      "style": "0x50022080"
+    }
+  ],
+  "uiaElements": [
+    {
+      "type": "TitleBar",
+      "name": "Notepad",
+      "automationId": "TitleBar",
+      "enabled": true,
+      "rect": [
+        0,
+        -23,
+        408,
+        23
+      ]
+    },
+    {
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "automationId": "SystemMenuBar",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "MenuItem",
+      "name": "System",
+      "automationId": "Item 1",
+      "enabled": true,
+      "rect": null
+    },
+    {
+      "type": "Button",
+      "name": "Close",
+      "automationId": "Close",
+      "enabled": true,
+      "rect": [
+        375,
+        -30,
+        34,
+        30
+      ]
+    }
+  ]
+}

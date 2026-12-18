@@ -1,0 +1,168 @@
+{
+  "window": "file menu, open",
+  "measured": "2026-12-18",
+  "source": "notepad.exe 10.0.19041.4522 (a byte-identical copy run from a scratch folder), Windows 10 22H2 build 19045, 96 DPI, theme Aero with Windows' default colours; read through Win32 and UI Automation by a scratch tool, see docs/notepad-reference.md",
+  "note": "opened from the keyboard (WM_SYSCOMMAND SC_KEYMENU), so its first item is highlighted and access keys are underlined; item rectangles relative to the menu's client area; grey and checked as with the test text, nothing selected, clipboard without text; windowRect and clientOrigin are on the screen; the main window's client area began at 108,151",
+  "windowRect": [
+    108,
+    150,
+    229,
+    196
+  ],
+  "clientOrigin": [
+    111,
+    153
+  ],
+  "items": [
+    {
+      "index": 0,
+      "id": 1,
+      "text": "&New\tCtrl+N",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        0,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 1,
+      "id": 8,
+      "text": "New &Window\tCtrl+Shift+N",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        22,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 2,
+      "id": 2,
+      "text": "&Open...\tCtrl+O",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        44,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 3,
+      "id": 3,
+      "text": "&Save\tCtrl+S",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        66,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 4,
+      "id": 4,
+      "text": "Save &As...\tCtrl+Shift+S",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        88,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 5,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        110,
+        223,
+        7
+      ]
+    },
+    {
+      "index": 6,
+      "id": 5,
+      "text": "Page Set&up...",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        117,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 7,
+      "id": 6,
+      "text": "&Print...\tCtrl+P",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        139,
+        223,
+        22
+      ]
+    },
+    {
+      "index": 8,
+      "id": 0,
+      "text": "",
+      "separator": true,
+      "grey": true,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        161,
+        223,
+        7
+      ]
+    },
+    {
+      "index": 9,
+      "id": 7,
+      "text": "E&xit",
+      "separator": false,
+      "grey": false,
+      "checked": false,
+      "submenu": false,
+      "rect": [
+        0,
+        168,
+        223,
+        22
+      ]
+    }
+  ]
+}
