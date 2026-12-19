@@ -1,15 +1,16 @@
 # NotepadDark10
 
-NotepadDark10 is, for now, a completely empty console application: what it will do is not written
-yet. Run with or without arguments, `notepaddark10` writes nothing and exits with code 0 (R-001 in
-`docs/requirements.md`).
+Notepad Dark for Windows 10 is to be a copy of the Notepad of Windows 10 with dark themes, as
+`docs/requirements.md` specifies it. For now it is a WPF application that shows one empty window
+titled `Untitled - Notepad Dark for Windows 10`; the plan
+`docs/plans/2026-12-18-notepad-dark-00-overview.md` builds the rest, stage by stage.
 
 ## Requirements
 
-- To run: the .NET 8 runtime.
-- To build and test: the .NET SDK 9.0.3xx pinned in `global.json` (it builds .NET 8), the .NET 8
-  runtime as well (the tests run on it and do not roll forward to a newer one), Windows
-  PowerShell 5.1 or `pwsh`, and git.
+- To run: x64 Windows 10 version 22H2 and the .NET 10 Desktop Runtime. The installer, once there
+  is one, brings what the program needs (R-002).
+- To build and test: Windows, the .NET SDK 10.0.4xx pinned in `global.json`, which brings the
+  .NET 10 runtimes the program and the tests run on, Windows PowerShell 5.1 or `pwsh`, and git.
 
 ## Build and run
 
@@ -18,11 +19,11 @@ dotnet build NotepadDark10.sln -c Release --nologo
 ```
 
 ```bash
-dotnet run --project src/NotepadDark10.Cli -- one --two 3
+dotnet run --project src/NotepadDark10.App
 ```
 
-A release (`scripts/release.ps1`, see below) publishes `notepaddark10.exe`, framework-dependent, into
-`artifacts/X.Y.Z/`.
+A release (`scripts/release.ps1`, see below) publishes `NotepadDark10.exe` for x64 Windows,
+framework-dependent (it needs the .NET 10 Desktop Runtime), into `artifacts/X.Y.Z/`.
 
 ## Development
 
@@ -69,7 +70,10 @@ In Claude Code: `/new-feature` for any new behaviour, `/wrap-up` at the end of e
 | `scripts/mutate.ps1`, `.config/dotnet-tools.json` | mutation testing of Core with Stryker.NET, on demand, never in the gate |
 | `.claude/settings.json` | permissions and hooks, versioned; `settings.local.json` stays on its machine |
 | `.claude/skills/`, `.claude/agents/` | the six skills and the `docs-auditor` agent |
-| `tests/NotepadDark10.Tests/` | acceptance tests named after the requirements, repository rules |
+| `src/NotepadDark10.Core/` | the logic: everything decided without a window |
+| `src/NotepadDark10.App/` | the WPF application, `NotepadDark10.exe`: the windows and what Windows provides |
+| `tests/NotepadDark10.Tests/` | Core's unit tests, acceptance tests named after the requirements, repository rules, the licence notice |
+| `tests/NotepadDark10.UiTests/` | the tests that need WPF; those that start the program on the desktop run outside the gate |
 | `tests/NotepadDark10.ProcessTests/` | the tests of the scripts; the gate runs them when the scripts change |
 
 ### What is enforced, not just written
@@ -92,7 +96,10 @@ In Claude Code: `/new-feature` for any new behaviour, `/wrap-up` at the end of e
 - An `implemented` requirement without a test named `R###_...`, or a test named after an ID that
   does not exist; a decision cited that has no record; a rule cited by its number in `CLAUDE.md`,
   the rules, the skills, the agent or the scripts; a path named in this README that does not
-  exist: `RepoInvariantTests` fails.
+  exist: `RepoInvariantTests` fails. It reads the `R###_` names of `tests/NotepadDark10.UiTests/`
+  from their sources.
+- A `.cs` or `.xaml` file under `src/` or `tests/` that does not start with the licence notice,
+  or a `LICENSE` that is not the GPL's text: `LicenceNoticeTests` fails (ADR 0043).
 - A decision record whose header is out of format, a number used twice, a supersession written
   on one side only: `scripts/check-decisions.ps1` fails the gate (ADR 0024).
 - A design note missing from its index, without a `Covers:` sentence, or covering a path git

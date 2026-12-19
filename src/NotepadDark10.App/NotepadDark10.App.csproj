@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The WPF application, NotepadDark10.exe: the windows and dialogs, their controls and
+       templates, the Win32 and COM interop, and the services NotepadDark10.Core asks for. What the
+       program does is decided in Core; this project shows it (ADR 0041, ADR 0044). The runtime
+       and the platform, win-x64 and x64, come from Directory.Build.props (ADR 0034). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>NotepadDark10</AssemblyName>
+    <RootNamespace>NotepadDark10.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NotepadDark10.Core\NotepadDark10.Core.csproj" />
+    <InternalsVisibleTo Include="NotepadDark10.UiTests" />
+  </ItemGroup>
+</Project>

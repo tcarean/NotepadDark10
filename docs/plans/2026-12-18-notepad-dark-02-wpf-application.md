@@ -100,4 +100,47 @@ later stage relies on. No behaviour beyond the window.
 
 ## What deviated
 
-(filled at wrap-up)
+Done on 2026-12-19.
+
+- **The licence notice holds no program name.** FlatCheck's notice, the top of its source files
+  and its `LicenseHeaderTests`, is the SPDX line, the copyright and the three paragraphs of the
+  GNU "How to apply", with no line naming the program, as ADR 0043 describes it; there was no
+  name to replace, so the notice is FlatCheck's as it is. `LicenceNoticeTests` reads the
+  copyright line from `<Copyright>` in `Directory.Build.props`.
+- **The runtime's condition reads `EndsWith('Tests')`, not ADR 0034's `EndsWith('.Tests')`:**
+  `NotepadDark10.UiTests` and `NotepadDark10.ProcessTests` do not end in `.Tests`, and the plan
+  asks for the runtime and `PlatformTarget` on every project that is not a test project. Core
+  and the App are x64; the test projects, AnyCPU, reference them without a warning (MSB3270
+  did not appear in the build with `-warnaserror`).
+- **`TitleFormatter.Format` takes the file's path or its name** and shows the name
+  (`Path.GetFileName`), so the test passes R-004's own example, `C:\Notes\list.txt`. `Strings`
+  has two members beside the plan's two: `TitleFormat` (string 5) and `ModifiedMark` (the `*`,
+  which Notepad's code supplies, not its string table). The format is a cached
+  `CompositeFormat`, which the analyzer CA1863 asks for.
+- **The collection is `OnStaThread`, not `UiCollection`**: the analyzer CA1711 refuses a type
+  name ending in `Collection`. `Ui.Run(() => ...)` is as planned.
+- **More files named the console program than step 6 listed:** `.claude/skills/release/SKILL.md`
+  (what the release publishes), `.claude/skills/mutate/SKILL.md` (Core "holds no code yet") and
+  the example path in `docs/design/README.md`; the requirements' example test name was
+  `R001_...`. `CLAUDE.md` also gained the rule "Licence notice" and the command for the desktop
+  tests, and `README.md` a line under "What is enforced".
+
+Measured, as the stage expected:
+
+- `dotnet --list-sdks`: 9.0.321, 10.0.405 and 11.0.101 (and an old 1.0 preview); `global.json`
+  takes 10.0.405 with `latestPatch`, and `dotnet --version` in the worktree prints `10.0.405`.
+- `scripts/release.ps1 -Version 0.1.0 -PublishOnly`: 10 files, 0.2 MB, into `artifacts/0.1.0/`
+  (`NotepadDark10.exe` 163,328 bytes, framework-dependent); the hashes of the five lock files
+  and the lines of `git status --short` were the same before and after the publish. The publish
+  also ships the `.pdb` and `.xml` documentation files of Core and the App.
+- `scripts/mutate.ps1`: Stryker 4.16.0 runs under the 10.0 SDK (it says 5.2.0 exists; no change
+  needed): 6 mutants of `TitleFormatter.cs` and `Strings.cs`, 6 killed, score 100 %, in 67 s.
+- The gate: green in 385 s, the process tests run (their files gained the notice), the line
+  `test filter: (Category!=Desktop&Category!=Validation&Category!=Assets&Category!=Installer)`;
+  21 tests in `NotepadDark10.Tests`, 1 in `NotepadDark10.UiTests`, 119 process tests.
+- `Category=Desktop`: 1 test, `R004_TheStartedProgramShowsTheUntitledTitle`, passed in 3 s, no
+  `NotepadDark10` process left. `dotnet run --project src/NotepadDark10.App`: the window showed
+  titled `Untitled - Notepad Dark for Windows 10`; after `CloseMainWindow` the process ended,
+  `Get-Process NotepadDark10` found none, and `dotnet run` exited with code 0.
+- `core.hooksPath` was still unset in the main checkout on 2026-12-19, so git's own hooks did
+  not run there (the owner's part for this stage).

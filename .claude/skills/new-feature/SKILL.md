@@ -11,11 +11,12 @@ Follow the order. Do not write implementation code before step 4 is approved.
    status `draft`: observable behaviour, one concrete example with numbers, error behaviour,
    the exit code when there is one. Show the draft to the user and wait for it to be accepted
    before going on.
-2. **Acceptance test.** Write the black-box test(s) named after the requirement IDs
-   (`R###_...`), in `tests/NotepadDark10.Tests`: `AcceptanceTests` drives `Program.Run(args, stdout,
-   stderr)` and compares the text and the exit code; a rule of `NotepadDark10.Core` gets its own unit
-   tests beside it. A change to a script gets its test in `tests/NotepadDark10.ProcessTests` instead
-   (the rule "Process files"). If the feature has measurable output, add a case to
+2. **Acceptance test.** Write the test(s) named after the requirement IDs (`R###_...`), in
+   `tests/NotepadDark10.Tests`: they drive Core's models (the window's model with fake services
+   for what Windows provides) and compare what the requirement shows, titles, texts, states and
+   files; a rule of `NotepadDark10.Core` gets its own unit tests beside them. What needs WPF goes
+   to `tests/NotepadDark10.UiTests` (`docs/design/ui-tests.md`). A change to a script gets its test
+   in `tests/NotepadDark10.ProcessTests` instead (the rule "Process files"). If the feature has measurable output, add a case to
    `docs/validation.json` with `expected` left as `null` and a note in `docs/validation.md`
    saying it is unmeasured. The tests must fail now. Run them and paste the failing output.
 3. **Decision.** If the feature needs a design choice with more than one reasonable answer,
@@ -28,9 +29,9 @@ Follow the order. Do not write implementation code before step 4 is approved.
 4. **Plan.** Enter plan mode. List the files to touch, the order, and how each step is verified.
    After approval save the plan to `docs/plans/YYYY-MM-DD-slug.md`.
 5. **Code.** Implement in `NotepadDark10.Core` first (the compile boundary CLAUDE.md names), then
-   `NotepadDark10.Cli`, which only calls it. Keep `scripts/verify.ps1 -SkipTests` green while
-   editing; run the full gate before claiming done (on a branch that changes `scripts/` or the
-   process tests, several minutes: give it a 10-minute timeout).
+   `NotepadDark10.App`, which shows what Core decides. Keep `scripts/verify.ps1 -SkipTests` green
+   while editing; run the full gate before claiming done (on a branch that changes `scripts/` or
+   the process tests, several minutes: give it a 10-minute timeout).
 6. **Figures and golden files.** There is no validation case and no golden file yet (ADR 0038):
    skip, unless the feature measures something; then the first case is written here, with
    `tests/NotepadDark10.Tests/ValidationTests.cs` as `docs/validation.md` describes, and `/validate`

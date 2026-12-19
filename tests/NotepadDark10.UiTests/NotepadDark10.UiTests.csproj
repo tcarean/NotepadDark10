@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests that need WPF (ADR 0044). Those without a category build WPF objects on one STA
+       thread, never shown, and run in the gate; the categories Desktop, Validation, Assets and
+       Installer, which process.json's testFilter leaves out of the gate, start the real program
+       or run on purpose. docs/design/ui-tests.md says how. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>NotepadDark10.UiTests</RootNamespace>
+    <!-- CA1707: underscores in test names are the convention here, not a defect. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NotepadDark10.Core\NotepadDark10.Core.csproj" />
+    <ProjectReference Include="..\..\src\NotepadDark10.App\NotepadDark10.App.csproj" />
+  </ItemGroup>
+
+  <!-- AppProcess starts the NotepadDark10.exe this build made, in the App's own output folder.
+       Its path is written into this assembly as the metadata NotepadDark10Exe, so no test
+       searches for it. The App's resolved reference is NotepadDark10.dll; the program is the
+       .exe beside it. -->
+  <Target Name="NameTheProgramToStart" AfterTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <_NotepadDark10Dll Include="@(_ResolvedProjectReferencePaths->WithMetadataValue('Filename', 'NotepadDark10'))" />
+      <AssemblyMetadata Include="NotepadDark10Exe" Value="@(_NotepadDark10Dll->'%(RootDir)%(Directory)%(Filename).exe')" />
+    </ItemGroup>
+  </Target>
+</Project>

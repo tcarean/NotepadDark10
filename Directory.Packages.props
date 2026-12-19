@@ -3,7 +3,8 @@
        The rule "Packages": no new package without asking, and every package gets a one-line
        "why" comment. Removing a package is a change worth a CHANGELOG line. -->
   <ItemGroup>
-    <!-- Test host and runner, for NotepadDark10.Tests and NotepadDark10.ProcessTests. -->
+    <!-- Test host and runner, for NotepadDark10.Tests, NotepadDark10.UiTests and
+         NotepadDark10.ProcessTests. -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />

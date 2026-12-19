@@ -15,8 +15,8 @@ session unless the task needs it.
 
 Every note says, above its first section, which files it describes, in a sentence that starts
 with **Covers:** (or **Covers**:), in a quote block or not. For example: **Covers:** in full,
-`Parser.cs` and the `Parse` it exports; by pointer, `src/NotepadDark10.Cli/Program.cs`. A section may
-have a Covers sentence of its own; it is checked the same way.
+`Parser.cs` and the `Parse` it exports; by pointer, `src/NotepadDark10.App/App.xaml.cs`. A section
+may have a Covers sentence of its own; it is checked the same way.
 
 - Every Covers sentence names its files as paths in backticks. A class or a method alone names
   no file: `/wrap-up` finds the notes a change touches through the paths only.
@@ -55,4 +55,4 @@ read against the change. Run where the branch is `main` itself, it is an error, 
 
 | Area | Note | Read before editing |
 | --- | --- | --- |
-| (none yet) | | |
+| The tests that need WPF: the STA thread, the started program, the categories | `ui-tests.md` | the support files of `tests/NotepadDark10.UiTests/`, or a test of a new category |
