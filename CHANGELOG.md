@@ -17,6 +17,12 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   `docs-auditor` agent; decision records 0001 to 0038; and the tests of the scripts,
   `tests/NotepadDark10.ProcessTests`, which the gate runs when the scripts change, in CI and at a
   release.
+- The text model, `NotepadDark10.Core.Text`, not yet shown by a window: files of up to 4 GiB in
+  ANSI, UTF-8 and UTF-16, their encoding detected as Notepad does (Windows' `IsTextUnicode` with
+  Notepad's own rule, ADR 0046), invalid UTF-8 shown with as many `�` as Windows gives, typed text
+  in a piece tree, and lines and characters counted by a background scan (R-028, R-029, R-052,
+  R-053, R-059 in part). The first validation cases, V-001 and V-002, measure the scan of
+  `big-1g.txt` (1.65 s) and `one-line-100m.txt` (0.17 s) on a warm cache.
 
 ### Changed
 

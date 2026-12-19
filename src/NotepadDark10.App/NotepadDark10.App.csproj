@@ -10,6 +10,8 @@
     <AssemblyName>NotepadDark10</AssemblyName>
     <RootNamespace>NotepadDark10.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Interop/ declares its functions with LibraryImport, whose generated code is unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NotepadDark10.Core\NotepadDark10.Core.csproj" />

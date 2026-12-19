@@ -356,15 +356,79 @@ Invalid UTF-8 after a byte order mark (`UTF-8 with BOM`) shows `�` (U+FFFD): o
 continuation byte (`80`), one for a sequence cut short after 1, 2 or 3 bytes (`C3`; `E2 82`;
 `F0 9F 98`, each followed by `b`), two for `C3 C3`, two for an encoded surrogate (`ED A0 80`).
 
+How many `�` an invalid sequence gives (stage 03, 2026-12-19). Notepad decodes UTF-8 and ANSI
+with Windows' `MultiByteToWideChar` (its code calls it with `CP_UTF8` and
+`MB_ERR_INVALID_CHARS` to test UTF-8, read from the disassembly of `notepad.exe`). Windows'
+UTF-8 decoder differs from .NET's (`Encoding.UTF8`) in one case: after a lead byte `E0`, `ED`,
+`F0` or `F4`, a second byte in `80`-`BF` but outside the lead's own range (`A0`-`BF` after `E0`,
+`80`-`9F` after `ED`, `90`-`BF` after `F0`, `80`-`8F` after `F4`) makes the two bytes one `�`,
+where .NET gives one for each. Every other byte gives one `�` when it cannot start a character
+(`80`-`C1`, `F5`-`FF`) or when the continuation bytes after it stop short, all the bytes read
+so far making that one `�`. In Notepad: `ED A0 80 b` shows `� � b` (.NET: three `�`),
+`E0 80 80 b` `� � b`, `F4 90 80 80 b` `� � � b`, `C0 80 b` `� � b`, `F5 80 b` `� � b`. A decoder
+written to that rule gave what `MultiByteToWideChar(CP_UTF8, 0, ...)` gives for every sequence
+of 1 to 4 bytes over 26 telling byte values (509,704 sequences) and for 200,000 random
+sequences of 1 to 23 bytes: `0 of 509704 sequences differ`, `random: 0 of 200000 differ`.
+
+Code page 1252 (`ANSI` on the reference machine): `MultiByteToWideChar(1252, 0, ...)` and .NET's
+`Encoding.GetEncoding(1252)` (`CodePagesEncodingProvider`) agree on all 256 bytes
+(`1252: 0 of 256 bytes differ`); the five bytes 1252 leaves undefined show as the control
+characters of the same number (`81 8D 8F 90 9D` shows U+0081 U+008D U+008F U+0090 U+009D).
+
+The double-byte code pages (932, 936, 949, 950), measured on `MultiByteToWideChar` alone, since
+the reference machine's `ANSI` is 1252 (stage 03 review, 2026-12-19): a lead byte takes the byte
+after it whatever that byte is, a CR or an LF included, and the two make one character. In 932,
+`41 82 0A 62` gives U+0041 U+30FB U+0062 (no LF), `41 82 0D 0A 62` U+0041 U+30FB U+000A U+0062,
+`41 E9 0A 62`, `41 82 20 62` and `41 82 3F 62` U+0041 U+30FB U+0062; in 936, 949 and 950,
+`41 B0 0A 62` and `41 B0 0D 62` give U+0041 U+003F U+0062. A CR or LF after a lead byte is
+therefore no line break.
+
+UTF-16 after a byte order mark: an odd last byte shows nothing (`FF FE 61 00 62` shows `a`;
+`FE FF 00 61 00` shows `a`); a lone surrogate is kept (`FF FE 61 00 3D D8 62 00` shows U+0061
+U+D83D U+0062).
+
 With a byte order mark: `EF BB BF` `UTF-8 with BOM`, `FF FE` `UTF-16 LE`, `FE FF` `UTF-16 BE`.
 
 The command-line switches `/a` and `/A` open the file as `ANSI`, `/w` and `/W` as `UTF-16 LE`,
 whatever its bytes (a UTF-8 `aé` shows `aÃ©` with `/a`; `61 C3 A9 62` shows U+C361 U+62A9 with
 `/w` and with `/W`).
 
-Which file without a byte order mark Notepad takes for UTF-16 LE is not measured beyond the
-table's two UTF-16 rows (see "To measure"); the row of `68 00 65 00 ...`, valid UTF-8 as well,
-shows that this check comes before the UTF-8 one.
+Which file without a byte order mark Notepad takes for UTF-16 LE (stage 03, 2026-12-19): one
+for which Windows' `IsTextUnicode`, asked for every test (`-1`), answers true, unless the tests
+it reports passed are `IS_TEXT_UNICODE_STATISTICS` (`0x0002`) alone and the file is under 100
+bytes. This check comes before the UTF-8 one. Read from the disassembly of `notepad.exe`
+(10.0.19041.4522): both calls of `IsTextUnicode` are preceded by `or dword ptr [rsp+40h],
+0FFFFFFFFh` and followed by `cmp dword ptr [rsp+40h],2` / `cmp ebx,64h` / `cmovl eax,esi`; and
+measured on the copy, the encoding read from the status bar and the text through `WM_GETTEXT`,
+beside `IsTextUnicode`'s answer and flags:
+
+| Bytes | Size | `IsTextUnicode`, flags | Opens as |
+| --- | --- | --- | --- |
+| `hello world` in UTF-16 LE | 22 | true, `0x1006` | `UTF-16 LE` |
+| `привет мир` in UTF-16 LE (`3F 04 40 04 ...`) | 20 | true, `0x1006` | `UTF-16 LE` |
+| `привет` in UTF-16 LE, no space | 12 | true, `0x0002` | `UTF-8`, `3F 04 ...` as `?`, U+0004, ... |
+| `приветa` in UTF-16 LE | 14 | true, `0x0002` | `UTF-8` |
+| `п` 49 times in UTF-16 LE | 98 | true, `0x0002` | `UTF-8` |
+| `п` 50 times in UTF-16 LE | 100 | true, `0x0002` | `UTF-16 LE` |
+| `Bush hid the facts` (ASCII) | 18 | true, `0x0002` | `UTF-8` |
+| `Bush hid the facts ` 6 times (ASCII) | 114 | false, `0x0000` | `UTF-8` |
+| `中文测试文本` in UTF-16 LE | 12 | false, `0x0000` | `ANSI` |
+| `abcdefgh中` in UTF-16 LE | 18 | true, `0x1000` | `UTF-16 LE` |
+| `hello привет`, and `line one` CRLF `строка два` CRLF, in UTF-16 LE | 24, 44 | true, `0x1006` | `UTF-16 LE` |
+| `ab` in UTF-16 LE (`61 00 62 00`) | 4 | true, `0x0003` | `UTF-16 LE` |
+| `h` in UTF-16 LE (`68 00`) | 2 | false, `0x0005` | `UTF-8`, `h` and a space |
+| `п` in UTF-16 LE (`3F 04`) | 2 | true, `0x0002` | `UTF-8` |
+| `hello world` in UTF-16 LE and `!` (an odd size) | 23 | false, `0x1206` | `UTF-8` |
+| `hello`, `00 00`, `world` in UTF-16 LE (U+0000) | 22 | false, `0x1102` | `UTF-8` |
+| `x` in UTF-16 LE, U+0000 at byte 254, 256 or 300 | 356 to 402 | false, `0x1102` | `UTF-8` |
+| `x` in UTF-16 LE, U+0000 at byte 5,000, 70,000 or 2 MiB | 5,102 to 2,097,254 | true, `0x1003` | `UTF-16 LE` |
+| `x` in UTF-16 LE, 2 MiB, and `!` (an odd size) | 2,097,153 | false, `0x1203` | `UTF-8` |
+| `hello world` in UTF-16 BE; `привет мир` in UTF-16 BE | 22, 20 | false | `UTF-8` |
+
+`IsTextUnicode` reads the first 512 bytes and the size alone: U+0000 at byte 510 was seen and
+at byte 512 was not, and replacing every byte after the 512th with random bytes changed none of
+1,000 answers on random texts of 600 to 40,000 bytes (`tail after 512 bytes replaced: 0 of 1000
+answers changed`); an odd size answers false at any size (3; 1,001; 1 MiB + 1; 64 MiB + 1).
 
 ### Line ends
 
@@ -740,11 +804,6 @@ it builds it, and adds it above.
 - Stage 16, the Font dialog: the largest typed size Notepad draws as typed (5000 drew a 7,806 px
   line, 99999 a 16 px line), and what the text area draws when the zoom brings a size under
   1 px (1 pt at 10 %).
-- Stage 03, the text model: the rule by which `Auto-Detect` takes a file without a byte order
-  mark for UTF-16 LE (fact 19 asked only for ASCII text in UTF-16 LE and BE); try, besides
-  ASCII, non-Latin text (Cyrillic `3F 04 40 04 ...`), an odd number of bytes, a file of 2
-  bytes, and text in UTF-16 LE that mixes the two, and compare with what Windows'
-  `IsTextUnicode` answers.
 - Not provoked on 2026-12-18, for the stage that builds the case: string 1 (a disk not ready),
   string 7 (memory running out; its box's icon and buttons, for stage 08's `Messages`),
   string 13, string 14 (a save that fails after the dialog accepted the name: a full disk, a

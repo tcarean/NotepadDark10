@@ -8,21 +8,30 @@ dated line below saying old value, new value and why.
 
 | ID | Fixture | Measured on | What it guards |
 | --- | --- | --- | --- |
+| V-001 | `big-1g.txt` | 2026-12-19, warm cache | R-053: from `FileOpener.Open` until the line index is complete and counts 13,421,773 lines, within 10 s |
+| V-002 | `one-line-100m.txt` | 2026-12-19, warm cache | R-058: from `FileOpener.Open` until the file is indexed and counts 104,857,600 characters on 1 line, within 2.0 s |
 
-None yet: NotepadDark10 shows an empty window and computes no figure, so there is nothing to
-measure (ADR 0038).
-`RepoInvariantTests` keeps `validation.json` well formed and its IDs unique until then.
+Each case in `validation.json` carries its requirement, the large file it reads, what it
+measures and in which unit, the requirement's `limit`, and, once measured, the `expected` value
+and the `tolerance` above it that counts as drift, with `measuredOn`. A figure is a time: lower is
+better, so only a rise is drift.
 
-## The first case
+The large files are generated, never committed: `LargeFiles` in the tests' support code writes
+them byte for byte as `docs/requirements.md` ("How the figures are measured") defines them, into
+`tests/testdata/large/` (or the folder `NOTEPADDARK10_TESTDATA_LARGE` names) when they are absent
+or of the wrong size; the manifest lists their hashes. The first run on a machine writes 1.1 GB
+and takes some seconds more.
 
-The first feature with a measurable output adds, in the same task (`/new-feature`, step 6):
+`tests/NotepadDark10.Tests/ValidationTests.cs` is a theory over the cases of `validation.json`,
+with the trait `Category=Validation`, which `/validate` selects and `process.json`'s `testFilter`
+keeps out of the gate (ADR 0044). For each case it prints a line
+`V-NNN measured X s (limit L s, expected E s +/- T)` and fails when the figure passes the limit,
+or the recorded value by more than the tolerance. `RepoInvariantTests` keeps `validation.json`
+well formed and its IDs unique.
 
-- an entry in `validation.json`: `id` (`V-001`), the fixture or large file it reads, `measuredOn`,
-  `expected` and `tolerance`, the expected figures left `null` until they are measured;
-- a row in the table above;
-- `tests/NotepadDark10.Tests/ValidationTests.cs`, a theory over the cases of `validation.json`, with
-  the trait `Category=Validation`, which `/validate` selects and `process.json`'s `testFilter`
-  keeps out of the gate, every case of it (ADR 0044).
+The figures so far are on a warm cache: the file had just been written or read. R-053 and R-058
+hold on a cold cache ("How the figures are measured"), which needs a restart or RAMMap run as
+administrator; stage 15 of the plan measures them so (the owner's part).
 
 ## How to re-measure
 
@@ -30,9 +39,12 @@ The first feature with a measurable output adds, in the same task (`/new-feature
 dotnet test NotepadDark10.sln -c Release --filter "Category=Validation"
 ```
 
-Or `/validate` in Claude Code, which prints expected versus measured for every case and stops on
-drift instead of editing the figures.
+Add `--logger "console;verbosity=detailed"` to see the measured lines. Or `/validate` in Claude
+Code, which prints expected versus measured for every case and stops on drift instead of editing
+the figures.
 
 ## History
 
-None yet.
+- 2026-12-19: V-001 and V-002 added and measured on the text model of stage 03, four runs each on
+  a warm cache: V-001 1.707, 1.621, 1.676, 1.530 s (recorded 1.65 s, tolerance 0.5 s); V-002
+  0.197, 0.178, 0.138, 0.157 s (recorded 0.17 s, tolerance 0.1 s).

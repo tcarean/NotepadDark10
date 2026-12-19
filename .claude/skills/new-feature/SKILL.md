@@ -32,10 +32,10 @@ Follow the order. Do not write implementation code before step 4 is approved.
    `NotepadDark10.App`, which shows what Core decides. Keep `scripts/verify.ps1 -SkipTests` green
    while editing; run the full gate before claiming done (on a branch that changes `scripts/` or
    the process tests, several minutes: give it a 10-minute timeout).
-6. **Figures and golden files.** There is no validation case and no golden file yet (ADR 0038):
-   skip, unless the feature measures something; then the first case is written here, with
-   `tests/NotepadDark10.Tests/ValidationTests.cs` as `docs/validation.md` describes, and `/validate`
-   runs it. If the change touched numeric code, run `/validate` and paste its drift table. A
+6. **Figures and golden files.** There is no golden file yet (ADR 0038). A feature that measures
+   something adds its case here: an entry in `docs/validation.json` and its measurement in
+   `tests/NotepadDark10.Tests/ValidationTests.cs`, as `docs/validation.md` describes, which
+   `/validate` runs. If the change touched numeric code, run `/validate` and paste its drift table. A
    golden file, once there is one, is regenerated only for an intended change of its output:
    read its whole diff and carry each changed line, with the change the task meant to make, into
    the wrap-up report. A line the task did not mean to change, or any changed line of a golden

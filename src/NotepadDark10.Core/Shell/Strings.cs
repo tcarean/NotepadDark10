@@ -42,4 +42,19 @@ public static class Strings
     /// not its string table.
     /// </summary>
     public const string ModifiedMark = "*";
+
+    /// <summary>String 32: the encoding of the Windows ANSI code page.</summary>
+    public const string EncodingAnsi = "ANSI";
+
+    /// <summary>String 33: UTF-16, little-endian.</summary>
+    public const string EncodingUtf16LE = "UTF-16 LE";
+
+    /// <summary>String 34: UTF-16, big-endian.</summary>
+    public const string EncodingUtf16BE = "UTF-16 BE";
+
+    /// <summary>String 35: UTF-8 without a byte order mark.</summary>
+    public const string EncodingUtf8 = "UTF-8";
+
+    /// <summary>String 58: UTF-8 with a byte order mark.</summary>
+    public const string EncodingUtf8Bom = "UTF-8 with BOM";
 }

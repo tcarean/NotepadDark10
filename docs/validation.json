@@ -1,4 +1,27 @@
 {
-  "$comment": "Acceptance figures, machine-readable. docs/validation.md explains each entry; ValidationTests, which comes with the first case, reads this file. There is no case yet (ADR 0038). Change a number here only after re-measuring and recording why in validation.md and CHANGELOG.md.",
-  "cases": []
+  "$comment": "Acceptance figures, machine-readable. docs/validation.md explains each entry; ValidationTests (Category=Validation) reads this file. limit is the requirement's figure; expected is the value last measured and tolerance how far above it a new measurement may go before it is drift; measuredOn says when and how. Change a number here only after re-measuring and recording why in validation.md and CHANGELOG.md.",
+  "cases": [
+    {
+      "id": "V-001",
+      "requirement": "R-053",
+      "file": "big-1g.txt",
+      "measures": "seconds from FileOpener.Open until the line index is complete and counts 13,421,773 lines",
+      "unit": "s",
+      "limit": 10.0,
+      "expected": 1.65,
+      "tolerance": 0.5,
+      "measuredOn": "2026-12-19, reference machine, warm cache (four runs: 1.707, 1.621, 1.676, 1.530 s)"
+    },
+    {
+      "id": "V-002",
+      "requirement": "R-058",
+      "file": "one-line-100m.txt",
+      "measures": "seconds from FileOpener.Open until the file is indexed and counts 104,857,600 characters on 1 line",
+      "unit": "s",
+      "limit": 2.0,
+      "expected": 0.17,
+      "tolerance": 0.1,
+      "measuredOn": "2026-12-19, reference machine, warm cache (four runs: 0.197, 0.178, 0.138, 0.157 s)"
+    }
+  ]
 }
