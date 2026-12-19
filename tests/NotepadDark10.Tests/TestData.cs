@@ -30,11 +30,17 @@ internal static class TestData
     /// </summary>
     public static string? Large(string name)
     {
-        string dir = Environment.GetEnvironmentVariable("NOTEPADDARK10_TESTDATA_LARGE")
-                     ?? Path.Combine(FindRepoRoot(), "tests", "testdata", "large");
-        string path = Path.Combine(dir, name);
+        string path = Path.Combine(LargeFolder, name);
         return File.Exists(path) ? path : null;
     }
+
+    /// <summary>
+    /// The folder of the large files: NOTEPADDARK10_TESTDATA_LARGE when it is set, else
+    /// tests/testdata/large/ of the checkout the tests were built in.
+    /// </summary>
+    public static string LargeFolder =>
+        Environment.GetEnvironmentVariable("NOTEPADDARK10_TESTDATA_LARGE")
+        ?? Path.Combine(FindRepoRoot(), "tests", "testdata", "large");
 
     /// <summary>The folder holding NotepadDark10.sln; the build output folder when there is none.</summary>
     public static string FindRepoRoot()

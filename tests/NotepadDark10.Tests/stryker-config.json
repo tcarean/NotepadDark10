@@ -5,6 +5,7 @@
     "reporters": ["html", "progress", "json"],
     "thresholds": { "high": 90, "low": 80, "break": 0 },
     "ignore-methods": ["ToString", "GetHashCode"],
+    "test-case-filter": "Category!=Validation",
     "concurrency": 4
   }
 }

@@ -40,6 +40,13 @@ owner's Windhawk dark-mode mod did not load into it, was driven with posted wind
 read through Win32 and UI Automation by a measuring program kept outside the repository. They
 change only with a new measurement of Notepad, never to make a test pass.
 
+## The files of the figures
+
+`large/big-1g.txt` and `large/one-line-100m.txt`, the files of "How the figures are measured" in
+`docs/requirements.md`, are never copied: `LargeFiles` in the tests' support code writes them
+byte for byte as defined there when a validation case finds them absent or of the wrong size,
+and the manifest holds their hashes (`docs/validation.md`).
+
 After changing a fixture on purpose:
 
 ```bash

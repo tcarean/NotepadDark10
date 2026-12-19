@@ -146,4 +146,73 @@ The document:
 
 ## What deviated
 
-(filled at wrap-up)
+Filled at wrap-up, 2026-12-19.
+
+- **Measure first, as expected.** Reading by handle beat a mapped view (0.54 to 0.69 s against
+  0.70 to 0.83 s for 1 GiB, about 10 MB private bytes either way), so the handle is kept;
+  counting both figures in one pass took 0.59 to 0.69 s; `Utf8.IsValid` took 6 to 22 ms on 64 MiB
+  and 27 to 73 ms on 256 MiB. The figures are in `docs/design/text-model.md`.
+- **The UTF-16 rule, measured: Windows' own function.** Notepad asks `IsTextUnicode` with every
+  test and rejects its yes only for the statistical test alone in a file under 100 bytes (read
+  from its disassembly, confirmed on 49 files; `docs/notepad-reference.md`). The statistics are
+  undocumented, so Core does not copy them: `EncodingDetector` applies Notepad's rule to the
+  answer of an `ITextUnicodeTest` that the App implements (`Services/WindowsTextUnicodeTest.cs`,
+  `Interop/Advapi32.cs`), and `FileOpenOptions` carries it beside the code page. ADR 0046, accepted
+  on 2026-12-19, records it; an in-process test of `NotepadDark10.UiTests` runs the real function
+  over the measured table. This added a type the design did not name; it changes no other part.
+- **UTF-8 decoded by Windows' rule.** Windows' `MultiByteToWideChar`, which Notepad uses, gives
+  fewer `�` than .NET for 25,128 of 509,704 short sequences (`ED A0 80`: two, .NET three); the
+  codec follows Windows', checked against it on every sequence. Also measured: an odd last byte
+  in UTF-16 shows nothing, a lone surrogate is kept, and .NET's code page 1252 equals Windows'.
+- **`IByteSource` is not `IDisposable`.** Only `FileByteSource` holds something to release; with
+  `Dispose` on the interface the add buffer would own a disposable it never releases (CA1001).
+- **The index keeps where each block's first character starts** (0 to 3 bytes after the block
+  start) in place of the planned flags "first unit LF, last unit CR" and "starts on a boundary":
+  the flags are read from the bytes when needed, and the offset serves UTF-8, UTF-16 and the
+  double-byte code pages alike.
+- **`TextDocument` has `Replace` and `Dispose`.** `Replace` puts text in the add buffer and the
+  tree, which the tests needed to build texts of several pieces; stage 04's `Editor` builds on
+  it. `Dispose` releases the file for every snapshot of the text (R-059).
+- **Lines are numbered from 1** in `TryGetLineNumber` and `TryGetLineStart`, as the status bar
+  shows them.
+- **Caret stops are text elements** (`StringInfo`): they give the three stops stage 01 measured;
+  stops Notepad makes in other scripts were not measured.
+- **An encoding given** (the Open dialog's list, `/a`, `/w`) skips a byte order mark only when it
+  is that encoding's own; what Notepad does there was not measured.
+- **The figures are on a warm cache**: V-001 1.53 to 1.71 s, V-002 0.14 to 0.20 s. The cold
+  cache needs a restart or RAMMap (stage 15, the owner's part). The two generated files are in
+  the manifest with their hashes.
+- **The typed text's UTF-8 size** counts a surrogate pair appended in two calls (as `WM_CHAR`
+  delivers it) as two lone surrogates, 6 bytes instead of 4; the figure serves only R-052's
+  4 GiB limit.
+- **Two rules settled in the review** (2026-12-19), both as Windows reads the text. In a
+  double-byte code page a CR or LF after a lead byte is its trail byte, so no line break
+  (measured, `docs/notepad-reference.md`). The odd last byte of a UTF-16 file is seen through: a
+  CR before it and an LF typed after it are one break. `docs/design/text-model.md` says how.
+- **Three fixes of `FileOpener` have no test**, by the owner's decision of 2026-12-19, an
+  exception to the rule "Test before fix": the write time read from the handle before the
+  content; the length and write time of a file over 256 MiB read from the handle that stays open;
+  that handle released when reading them fails. Each needs the file replaced, or the disk
+  failing, between two calls, which a test could only do through a hook made for it.
+- **The figures after the review**, four runs alternating with the code before it, on a warm
+  cache: V-001 0.91 to 1.02 s (before 0.94 to 1.03 s), V-002 0.08 to 0.11 s (before 0.09 to
+  0.11 s, and 0.41 s in its first run). The fixes cost no time; the recorded values stay.
+- **Mutation testing** (`scripts/mutate.ps1`, 2026-12-19; `tests/NotepadDark10.Tests/stryker-config.json`
+  now leaves `Category=Validation` out, as the gate does: under Stryker's instrumentation the
+  two cases rescan 1 GiB, and the first run had not finished its coverage pass after 30
+  minutes). `**/Text/PieceTree.cs`: 77.8 % (257 mutants: 163 killed, 37 timeouts, 8 survived,
+  49 not covered), 63 minutes. `**/Text/SourceIndex.cs`: 60.7 % (280: 111 killed, 59 timeouts,
+  79 survived, 31 not covered), 72 minutes. No survivor shows a bug; they are proposed tests,
+  not changes here:
+  - the lookups by line break and by UTF-16 unit through inner nodes (`FindBreak`, `FindUnits`
+    on a tree of several levels) and in a piece that is not the first of its leaf or does not
+    start at 0 (`found - p.Start`, `remaining -= fewer`), and on an empty text;
+  - a text that starts with LF (`FindLineBreak`'s first `crBefore`), and `PiecesBefore` on an
+    empty text and at a position where a piece starts;
+  - `SourceIndex.FindLineBreak` and `FindUtf16` on the add buffer (2 bytes a position) from a
+    start above 0, from the scanned length exactly, with an LF first whose CR is in the range
+    before (`adjust`), with a CR ending a 64 KiB read and its LF starting the next, and with
+    the n-th break a CR whose LF is the range's last unit;
+  - the bisection over block starts in both lookups: its mutants survive because the forward
+    scan from an earlier block finds the same answer, only later; a test can catch them only
+    through the number of bytes read.

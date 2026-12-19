@@ -12,9 +12,10 @@ does not apply.
    ten lines: they say whether the process tests ran. On a branch that changes `scripts/` or
    the process tests it takes several minutes: give the command a 10-minute timeout. If it is
    red, fix it or stop and report; never continue with a red gate.
-2. Figures and golden files. There is no validation case and no golden file yet (ADR 0038): say
-   so. If the session added a case or touched numeric code, run `/validate` and paste its drift
-   table; a figure that moved is a finding, not something to re-measure into place. Once the
+2. Figures and golden files. There is no golden file yet (ADR 0038): say so. The validation
+   cases are in `docs/validation.json`. If the session added a case or touched numeric code,
+   run `/validate` and paste its drift table; a figure that moved is a finding, not something to
+   re-measure into place. Once the
    project has golden files, they are checked whatever the session touched: paste which of them
    the task changed (`git diff --stat $(git merge-base main HEAD)` and `git status --short`,
    both limited to the golden folder `CLAUDE.md` names), read each listed file line by line and

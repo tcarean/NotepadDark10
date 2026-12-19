@@ -66,8 +66,8 @@ public partial class RepoInvariantTests
     }
 
     /// <summary>
-    /// docs/validation.json lists no case yet (ADR 0038), and the skills read it: it stays well
-    /// formed, and its case IDs unique, for the day the first case arrives.
+    /// docs/validation.json is read by ValidationTests and the skills: it stays well formed, and
+    /// its case IDs unique.
     /// </summary>
     [Fact]
     public void ValidationCases_ParseAndHaveUniqueIds()

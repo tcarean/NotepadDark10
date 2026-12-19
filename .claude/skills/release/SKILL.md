@@ -23,8 +23,8 @@ one.
    `Fixed` and `Internal` means patch. State the reasoning in one line and ask the owner to
    confirm or override the number. The script refuses a version that is not above the newest
    released heading, is below `<Version>`, or is already tagged.
-3. **Figures.** `docs/validation.json` has no case yet (ADR 0038): skip. Once it has cases, ask
-   whether to run `/validate` first; a release is the moment a stale figure gets noticed.
+3. **Figures.** Ask whether to run `/validate` first, on the cases of `docs/validation.json`; a
+   release is the moment a stale figure gets noticed.
 4. **Dry run.** `scripts/release.ps1 -Version X.Y.Z -WhatIf` and paste its output: tag name,
    Unreleased content and what would change. The tag is `vX.Y.Z` (ADR 0010, ADR 0037).
 5. **Run it.** `scripts/release.ps1 -Version X.Y.Z`, with a 10-minute timeout: it runs verify
