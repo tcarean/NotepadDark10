@@ -50,12 +50,14 @@ does not apply.
    already on `main` is. A new ADR takes the next number of the one sequence (ADR 0037).
 7. `docs/plans/`: if a plan was followed, note at its end what deviated and why.
 8. `docs/validation.md`: if figures were re-measured, the date and the output are recorded.
-9. `README.md` is the user documentation: if the change is user-visible (a command, an option,
-   an output, an exit code), the text there describes it, and the change was run once with
-   `dotnet run --project src/NotepadDark10.Cli -- <arguments>`. If the change touched `CLAUDE.md`,
-   `.claude/rules/`, `process.json`, `.claude/settings.json`, `scripts/`, `.claude/skills/` or
-   `.claude/agents/`, quote what `README.md` says about the touched piece and fix what no longer
-   holds, in this task (ADR 0011).
+9. `README.md` is the user documentation: if the change is user-visible (a window, a menu, a
+   key, a text the program shows, a file it writes), the text there describes it, and the change
+   was run once with `dotnet run --project src/NotepadDark10.App`: say so first (the window takes
+   the focus), start it in the background, since it returns only when the window closes, then
+   close the window and check with `Get-Process NotepadDark10` that none is left. If the change
+   touched `CLAUDE.md`, `.claude/rules/`, `process.json`, `.claude/settings.json`, `scripts/`,
+   `.claude/skills/` or `.claude/agents/`, quote what `README.md` says about the touched piece
+   and fix what no longer holds, in this task (ADR 0011).
 10. `docs/design/`: in the project folder of the task's worktree, not the main checkout, run
     `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-design.ps1 -Since main`.
     It lists the notes whose `Covers:` sentences name a code or test file this branch changed

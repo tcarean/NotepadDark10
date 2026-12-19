@@ -7,8 +7,9 @@
     <Copyright>Copyright (C) 2026 Tudor Carean</Copyright>
     <Authors>Tudor Carean</Authors>
 
-    <!-- .NET 8, the owner's choice; C# 12 is its own language version (ADR 0038). -->
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- .NET 10, and C# 14, its own language version (ADR 0041). The WPF projects, the App and
+         its tests, set net10.0-windows in their own project files. -->
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
@@ -33,5 +34,16 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- The release publishes the App for win-x64 (process.json), so every project but the test
+       projects declares that runtime: every restore then writes its section into the lock
+       files, and the publish changes none (ADR 0034). The program is built for x64 alone
+       (ADR 0041). The test projects are never published; their names end in "Tests"
+       (NotepadDark10.Tests, .UiTests, .ProcessTests), not all in ".Tests" as ADR 0034's
+       condition reads. -->
+  <PropertyGroup Condition="!$(MSBuildProjectName.EndsWith('Tests'))">
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 </Project>

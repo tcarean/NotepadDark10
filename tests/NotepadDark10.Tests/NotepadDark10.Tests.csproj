@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The tests of NotepadDark10's code: acceptance tests named after the requirements, and the
-       repository's own invariants. The tests of scripts/ are in NotepadDark10.ProcessTests. -->
+  <!-- The tests of NotepadDark10.Core: its unit tests, the acceptance tests named after the
+       requirements, which drive Core's models, and the repository's own invariants. The tests
+       that need WPF are in NotepadDark10.UiTests, the tests of scripts/ in
+       NotepadDark10.ProcessTests. -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -15,7 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\NotepadDark10.Core\NotepadDark10.Core.csproj" />
-    <ProjectReference Include="..\..\src\NotepadDark10.Cli\NotepadDark10.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Small fixtures and the acceptance figures travel with the test binaries, so a test

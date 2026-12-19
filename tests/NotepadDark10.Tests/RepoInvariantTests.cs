@@ -1,3 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Copyright (C) 2026 Tudor Carean
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -214,15 +231,31 @@ public partial class RepoInvariantTests
         return result;
     }
 
-    /// <summary>Every test method in this assembly whose name starts with R### followed by an underscore.</summary>
+    /// <summary>
+    /// Every test method whose name starts with R### followed by an underscore: those of this
+    /// assembly, by reflection, and those of NotepadDark10.UiTests, from its .cs files, since an
+    /// assembly built for Windows' desktop cannot be loaded here (ADR 0044).
+    /// </summary>
     private static HashSet<string> TestMethodIds()
     {
-        return typeof(RepoInvariantTests).Assembly.GetTypes()
+        HashSet<string> ids = typeof(RepoInvariantTests).Assembly.GetTypes()
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .Select(m => TestName().Match(m.Name))
             .Where(m => m.Success)
             .Select(m => "R" + m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
+
+        string uiTests = Path.Combine(TestData.FindRepoRoot(), "tests", "NotepadDark10.UiTests");
+        Assert.True(Directory.Exists(uiTests), $"{uiTests} is missing: the R### names of the UI tests are read there");
+        IEnumerable<string> sources = Directory.EnumerateFiles(uiTests, "*.cs", SearchOption.AllDirectories)
+            .Where(file => !Path.GetRelativePath(uiTests, file).Split(Path.DirectorySeparatorChar)
+                .Any(folder => NotRepositoryFiles.Contains(folder)));
+        foreach (string file in sources)
+        {
+            ids.UnionWith(TestMethodDeclaration().Matches(File.ReadAllText(file)).Select(m => "R" + m.Groups[1].Value));
+        }
+
+        return ids;
     }
 
     /// <summary>First segments that make a code span a path relative to the repository root.</summary>
@@ -252,7 +285,8 @@ public partial class RepoInvariantTests
 
     private static readonly string[] TextExtensions =
     [
-        ".md", ".cs", ".ps1", ".json", ".props", ".yml", ".csproj", ".editorconfig", ".gitattributes", ".gitignore",
+        ".md", ".cs", ".xaml", ".manifest", ".ps1", ".json", ".props", ".yml", ".csproj", ".editorconfig", ".gitattributes",
+        ".gitignore",
     ];
 
     /// <summary>
@@ -349,6 +383,10 @@ public partial class RepoInvariantTests
 
     [GeneratedRegex(@"^R(\d{3})_")]
     private static partial Regex TestName();
+
+    /// <summary>"void R004_Name(" or "Task R004_Name(": a method named after a requirement, in C# source.</summary>
+    [GeneratedRegex(@"\b(?:void|Task)\s+R(\d{3})_\w*\s*\(")]
+    private static partial Regex TestMethodDeclaration();
 
     [GeneratedRegex(@"^[ \t]*```.*?^[ \t]*```[ \t]*$", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex FencedBlock();

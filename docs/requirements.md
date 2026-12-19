@@ -8,7 +8,7 @@ Rules for entries:
 - IDs are `R-NNN`, assigned once, never reused. A dropped requirement keeps its ID with status `dropped`.
 - Status is one of `draft`, `accepted`, `implemented`, `dropped`.
 - Describe observable behaviour, with one concrete example that includes numbers. No adjectives.
-- Tests carry the ID in their name: `R001_NoArguments_WritesNothing_Exit0`.
+- Tests carry the ID in their name: `R004_ANewWindow_IsTitledUntitled`.
 - Error behaviour is a requirement too.
 
 ## What NotepadDark10 becomes
@@ -42,12 +42,6 @@ reference") and is measured by a validation case before its requirement is `impl
   given on the command line, from the start of the process.
 - **Memory.** Memory is the process's private bytes, sampled every 100 ms from the action until
   10 s after it.
-
-## Now
-
-| ID | Status | Requirement |
-| --- | --- | --- |
-| R-001 | implemented | NotepadDark10 does nothing yet: run with or without arguments, it writes nothing to standard output or standard error and exits with code `0`. Example: `notepaddark10 one --two 3` prints `0` characters and exits `0`. Dropped when R-002 is implemented: the console entry point gives way to the window. |
 
 ## Product
 
@@ -243,4 +237,5 @@ links, selection (unfocused).
 
 | ID | Status | Requirement |
 | --- | --- | --- |
+| R-001 | dropped | NotepadDark10 did nothing yet: the console program `notepaddark10`, run with or without arguments, wrote nothing to standard output or standard error and exited with code `0`. Example: run with the arguments `one --two 3`, it printed `0` characters and exited `0`. Dropped on 2026-12-19, in stage 02 of the plan: the program became a WPF application on .NET 10 (ADR 0041), whose window took the place of the console entry point. |
 | R-007 | dropped | Behaviour this file does not specify is Notepad's: measured, recorded in `docs/notepad-reference.md`, then built. Dropped on 2026-12-18 at the review: it is a rule of the work, not a behaviour a test can carry; this file's introduction and ADR 0042 hold it. |

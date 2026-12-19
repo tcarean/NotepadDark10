@@ -30,9 +30,10 @@ one.
 5. **Run it.** `scripts/release.ps1 -Version X.Y.Z`, with a 10-minute timeout: it runs verify
    with every test (`-All`, several minutes), edits `Directory.Build.props` and `CHANGELOG.md`,
    publishes each entry of `release.publish` to a staging folder and merges it into
-   `artifacts/X.Y.Z/<output>/` with a hash check: here the CLI, framework-dependent, into
-   `artifacts/X.Y.Z/` itself (`dotnet publish -c Release` of `src/NotepadDark10.Cli`, no runtime,
-   ADR 0038). It writes `artifacts/X.Y.Z/release.json` (the version, the commit, and this
+   `artifacts/X.Y.Z/<output>/` with a hash check: here `NotepadDark10.exe`, for `win-x64` and
+   framework-dependent, into `artifacts/X.Y.Z/` itself (`dotnet publish -c Release -r win-x64
+   --self-contained false` of `src/NotepadDark10.App`, the runtime declared in
+   `Directory.Build.props`, ADR 0034, ADR 0041). It writes `artifacts/X.Y.Z/release.json` (the version, the commit, and this
    project's version, commit, unreleased flag and whether its folder was clean) and, when
    `process.json` sets `release.zip`, the zip in `artifacts/` with its `.sha256` beside it
    (ADR 0036). Paste the last lines. If it fails, report and stop; it changes nothing before

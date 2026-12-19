@@ -9,7 +9,8 @@ dated line below saying old value, new value and why.
 | ID | Fixture | Measured on | What it guards |
 | --- | --- | --- | --- |
 
-None yet: NotepadDark10 does nothing, so there is nothing to measure (ADR 0038).
+None yet: NotepadDark10 shows an empty window and computes no figure, so there is nothing to
+measure (ADR 0038).
 `RepoInvariantTests` keeps `validation.json` well formed and its IDs unique until then.
 
 ## The first case
@@ -20,8 +21,8 @@ The first feature with a measurable output adds, in the same task (`/new-feature
   `expected` and `tolerance`, the expected figures left `null` until they are measured;
 - a row in the table above;
 - `tests/NotepadDark10.Tests/ValidationTests.cs`, a theory over the cases of `validation.json`, with
-  the trait `Category=Validation`, which `/validate` selects; a case that reads large files is
-  kept out of the gate with `process.json`'s `testFilter`.
+  the trait `Category=Validation`, which `/validate` selects and `process.json`'s `testFilter`
+  keeps out of the gate, every case of it (ADR 0044).
 
 ## How to re-measure
 

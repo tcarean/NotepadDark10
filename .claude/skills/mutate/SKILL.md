@@ -7,8 +7,7 @@ description: Run mutation testing (Stryker.NET) on the core library, or one file
 
 Mutation testing measures the tests, not the code: Stryker changes the core in small plausible
 ways (a `+` to a `-`, a `<` to a `<=`, a constant, a condition), one mutant at a time, and runs
-the tests. A mutant that survives is a line no test really checks. `NotepadDark10.Core` holds no code
-yet (ADR 0038): while that holds, there is nothing to mutate; say so and stop.
+the tests. A mutant that survives is a line no test really checks.
 
 1. Ask which file or area, unless the user named one. A whole-core run is fine on a small test
    suite; on a large one always pass a file filter, because Stryker runs the whole suite once

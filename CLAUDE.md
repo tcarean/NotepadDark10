@@ -1,8 +1,9 @@
 # NotepadDark10
 
 One paragraph, written by the owner: what NotepadDark10 does, who uses it, what it is not. Not
-written yet: for now NotepadDark10 is a completely empty console application on .NET 8; it writes
-nothing and exits with code 0 (R-001, ADR 0038).
+written yet: for now NotepadDark10 is a WPF application on .NET 10 that shows one empty window
+titled `Untitled - Notepad Dark for Windows 10` (ADR 0041); the plan
+`docs/plans/2026-12-18-notepad-dark-00-overview.md` builds the rest, one stage per task (ADR 0044).
 
 ## Commands
 
@@ -14,11 +15,16 @@ nothing and exits with code 0 (R-001, ADR 0038).
   `process tests:` says which (ADR 0037).
 - Fast loop, no tests: `... scripts/verify.ps1 -SkipTests`
 - Build: `dotnet build NotepadDark10.sln -c Release --nologo`
-- Test: `dotnet test NotepadDark10.sln -c Release --nologo` (every test; without the process tests:
-  `--filter "Category!=Process"`)
-- One test: `dotnet test NotepadDark10.sln --filter "FullyQualifiedName~R001"`
+- Test: `dotnet test NotepadDark10.sln -c Release --nologo` (every test, those outside the gate
+  included, so the desktop tests below too: say so before running it; the gate leaves out the
+  categories `process.json`'s `testFilter` names, and the process tests as above)
+- The tests that start the program on the desktop, outside the gate (they take the keyboard
+  and the mouse: say so before running them):
+  `dotnet test NotepadDark10.sln -c Release --nologo --filter "Category=Desktop"`
+- One test: `dotnet test NotepadDark10.sln --filter "FullyQualifiedName~R004&Category!=Desktop"`
+  (without `&Category!=Desktop` it also starts that requirement's desktop tests)
 - Format: `dotnet format NotepadDark10.sln` (check only: `--verify-no-changes`)
-- Run: `dotnet run --project src/NotepadDark10.Cli -- <arguments>`
+- Run: `dotnet run --project src/NotepadDark10.App`
 - Test data hashes after an intentional fixture change: `scripts/check-testdata.ps1 -Update`
 - Design notes a branch touched (the index and Covers paths are a gate step):
   `scripts/check-design.ps1 -Since main`
@@ -31,16 +37,21 @@ nothing and exits with code 0 (R-001, ADR 0038).
 
 ## Layout
 
-- `src/NotepadDark10.Core` - all logic. No Console, no UI, no entry point. This is a compile
-  boundary, keep it one. No code yet.
-- `src/NotepadDark10.Cli` - thin entry point, binary `notepaddark10`. `Program.Run(args, stdout, stderr)`
-  is what tests drive.
-- `tests/NotepadDark10.Tests` - black-box acceptance (`AcceptanceTests`), repository rules
-  (`RepoInvariantTests`); unit tests of Core join it with the first logic.
+- `src/NotepadDark10.Core` - all logic, `net10.0`. No Console, no UI, no entry point. This is a
+  compile boundary, keep it one. Every text the program shows is a member of `Core.Shell.Strings`.
+- `src/NotepadDark10.App` - the WPF application, `NotepadDark10.exe`, `net10.0-windows`, x64: the
+  windows, controls and templates, the interop, the services Core asks for. It shows what Core
+  decides (ADR 0044).
+- `tests/NotepadDark10.Tests` - Core's unit tests, the acceptance tests named after the
+  requirements, which drive Core's models, and the repository rules (`RepoInvariantTests`,
+  `LicenceNoticeTests`).
+- `tests/NotepadDark10.UiTests` - the tests that need WPF: in-process ones on one STA thread, in
+  the gate; `Category=Desktop`, `Validation`, `Assets` and `Installer` outside it
+  (`docs/design/ui-tests.md`).
 - `tests/NotepadDark10.ProcessTests` - the tests of `scripts/`: they run the real scripts and git in
   throwaway folders under `%TEMP%` and reference no project (ADR 0037).
 - `tests/testdata/` - fixtures in repo, `manifest.json` with hashes; large files outside, see its
-  README. Empty for now.
+  README. For now the Notepad reference measured in stage 01 of the plan.
 - `docs/requirements.md` - the behaviour, with IDs. Source of truth. Code follows it, not the reverse.
 - `docs/notepad-reference.md` - Windows 10 Notepad as measured: what "as Notepad" means in the
   requirements, and the facts still to measure (ADR 0042).
@@ -62,6 +73,8 @@ own:
 
 - **Core has no UI.** `NotepadDark10.Core` never references Console, WPF, file dialogs or anything with
   a UI (ADR 0002).
+- **Licence notice.** Every `.cs` and `.xaml` file under `src/` and `tests/` starts with the
+  licence notice, as the existing files do; `LicenceNoticeTests` checks it (ADR 0043).
 
 ## Read before touching
 
