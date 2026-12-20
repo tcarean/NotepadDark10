@@ -330,6 +330,22 @@ public sealed class Editor
         Set(Document, step, start, WordStops.Next(reader, start), IsModified);
     }
 
+    /// <summary>
+    /// Selects whole words from one a double click selected to a position, as a drag after it
+    /// does: the word itself while the position is on it, else up to the far end of the word there.
+    /// </summary>
+    /// <param name="wordStart">The start of the word double-clicked.</param>
+    /// <param name="wordEnd">Its end, the spaces after it included.</param>
+    /// <param name="offset">The caret stop nearest the mouse.</param>
+    public void SelectWordsTo(long wordStart, long wordEnd, long offset)
+    {
+        bool stop = WordStops.IsStopAt(reader, offset);
+        (long anchor, long caret) = offset < wordStart
+            ? (wordEnd, stop ? offset : WordStops.Previous(reader, offset))
+            : (wordStart, offset <= wordEnd ? wordEnd : stop ? offset : WordStops.Next(reader, offset));
+        Set(Document, step, anchor, caret, IsModified);
+    }
+
     /// <summary>Selects the whole text, the caret at its end.</summary>
     public void SelectAll() => Set(Document, step, 0, Document.Length, IsModified);
 
@@ -488,7 +504,7 @@ public sealed class Editor
     /// <param name="reader">The text after the edit.</param>
     /// <param name="offset">The position.</param>
     /// <returns>The position, or the one after the LF.</returns>
-    private static long OutOfCrLf(DocumentReader reader, long offset)
+    internal static long OutOfCrLf(DocumentReader reader, long offset)
     {
         Span<char> one = stackalloc char[1];
         return reader.ReadCharsBack(offset, one, out _) == 1 && one[0] == '\r'

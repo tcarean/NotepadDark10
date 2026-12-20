@@ -1,9 +1,10 @@
 # NotepadDark10
 
 Notepad Dark for Windows 10 is to be a copy of the Notepad of Windows 10 with dark themes, as
-`docs/requirements.md` specifies it. For now it is a WPF application that shows one empty window
-titled `Untitled - Notepad Dark for Windows 10`; the plan
-`docs/plans/2026-12-18-notepad-dark-00-overview.md` builds the rest, stage by stage.
+`docs/requirements.md` specifies it. For now it is a WPF application that shows one window, titled
+`Untitled - Notepad Dark for Windows 10`, in which a text can be typed, selected, cut, copied,
+pasted and undone as in Notepad; it opens and saves no file yet, and closing it loses the text. The
+plan `docs/plans/2026-12-18-notepad-dark-00-overview.md` builds the rest, stage by stage.
 
 ## Requirements
 

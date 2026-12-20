@@ -1,7 +1,7 @@
 # 0050. A file that can be written but not replaced is not saved
 
 Date: 2026-12-20
-Status: accepted 2026-12-20
+Status: accepted 2026-12-20; the list of departures superseded by 0052
 Supersedes: 0049 in part (the list of departures)
 
 ## Context

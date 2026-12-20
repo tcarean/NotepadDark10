@@ -74,6 +74,13 @@ How each part was measured:
 - Saving a file that can be written but not replaced (stage 04, 2026-12-20): on the same renamed
   copy, minimised, a letter put in with `EM_REPLACESEL` and Save sent as `WM_COMMAND`, then the
   file and the process's windows read; an ordinary file beside it was saved.
+- Moving and scrolling the view, and the control characters (stage 05, 2026-12-20): on the same
+  renamed copy, Word Wrap switched off in it, the status bar hidden as the owner's settings have
+  it, by a scratch program that stayed attached to Notepad's thread (`AttachThreadInput`), so that
+  the Ctrl and Shift it set held while each `WM_KEYDOWN` was handled, and read `GetScrollInfo`,
+  `EM_GETFIRSTVISIBLELINE`, `EM_GETSEL` and `GetGUIThreadInfo` after each. A drag held outside the
+  window was also made with the real mouse (`SendInput`). Notepad was killed after each run and
+  its registry key read back unchanged.
 
 ## Menus
 
@@ -121,7 +128,8 @@ From the `GLOBALACC` and `MAINACC` tables; "Numpad" is the numeric keypad's key.
 The text area adds the keys of a Windows edit control: Shift+Delete cuts, Shift+Insert pastes,
 Ctrl+Backspace deletes the word before the caret, and the arrows, Home, End, Page Up and Page
 Down move the caret (with Ctrl by words and to the ends of the text, with Shift extending the
-selection).
+selection). What each does to the view, and the odder combinations, are in "Moving and scrolling
+the view".
 
 ## Enabled and checked
 
@@ -328,6 +336,45 @@ the rows of Undo but the last two on 2026-12-20).
 | Tab width | 8 average character widths, the average as Windows' dialog base unit: (width of `a`-`z` `A`-`Z` + 26) / 52, rounded down; Arial 11: (432 + 26) / 52 = 8, so 64 px |
 | Time/Date (F5) | the short time, a space, the short date: `14:25 18/12/2026` at 14:25:09 on 18 December 2026, in place of the selection, the caret after it |
 | Search with Bing | the default browser on `https://go.microsoft.com/fwlink/?linkid=873217&q=alpha&form=NPCTXT` for `alpha` selected (read from the command line of the browser process `System32\notepad.exe` started); the copy of `notepad.exe` started nothing |
+
+### Moving and scrolling the view
+
+Measured with Word Wrap off in Consolas 11, in a text area of 767 x 524 px (760 px of text, 29
+rows of 18 px), on 200 lines (2026-12-20). "Top" is the first line shown.
+
+| Case | Measured |
+| --- | --- |
+| Up, Down | to the character nearest the x the caret is drawn at now; the column it started from is not remembered: from column 41 down over a line of 10 characters, then one of 50, it is at column 11; after an empty line, at column 1. On the first or the last line nothing moves |
+| Page Down, Page Up | the view moves by a row less than it shows (28), or as far as there is text, and the caret by as many lines, staying on its row of the view: from line 172 with top 169, Page Down gives line 175 with top 172, the last top, and a second one changes nothing; the caret does not go to the last line. In a text that fits, neither moves anything |
+| Ctrl+Home, Ctrl+End | Ctrl+End shows the last line as the last row (top 172) |
+| A caret scrolled out of the view | Up and Down go to the row just outside the view on the caret's side, and the view moves by one: with top 100, from line 98 either goes to line 99, from line 130 either goes to line 129 (top 101). Page Down and Page Up move the view first and then count from that row: from line 100 with top 20, Page Down gives line 77 with top 49. Any other key, and typing, scrolls the caret's own line to the nearest edge of the view |
+| Scrolling across to the caret | when the caret is outside the 760 px, the view moves by what it is outside and a third of the text's width, rounded down to whole average characters, up to the end of the range: along a long line, at character 96 (x 768) from 0 to 256, at 128 to 512; back, at character 63 from 512 to 256. The same rule gives every jump measured at text widths of 660, 463, 369 and 260 px. In the proportional MS Shell Dlg the jumps are whole average characters too, up to 3 characters off the rule (not pursued) |
+| End, Home | End on a line of 300 characters scrolls to 1,888, on the longest line to the end of the range, the caret on the last pixel of the text's width; Home to 0 |
+| The horizontal range | from 0 to the longest line's width less the text's width, and a pixel; it does not shrink at once when that line does, so that deleting at its end moves nothing |
+| Ctrl+Up, Ctrl+Down | nothing |
+| Ctrl+Page Down | scrolls a page less an average character to the right (752 px); the caret stays |
+| Ctrl+Page Up | scrolls to the right end, whatever the place; the caret stays |
+| Shift+Delete with nothing selected | deletes the character after the caret, as Delete |
+| Ctrl+Shift+Delete, Ctrl+Shift+Backspace, Shift+Backspace, Shift+Enter, Ctrl+Enter, Shift+Tab | as without Shift, and Ctrl+Enter as Enter; Ctrl+Shift+Delete with text selected deletes it and cuts nothing |
+| Control characters typed | Ctrl+I a tab, Ctrl+J and Ctrl+M a line break; U+001E and U+001F (Ctrl+Shift+6 and Ctrl+Shift+- on a US keyboard) go in as they are; the others type nothing |
+| Click | the nearest character edge, the later one at exactly half a character; in the left margin, the line's start; below the last line, the nearest character of that line. On the rest of a row at the bottom that does not fit whole, the row it belongs to, which is then scrolled into view |
+| Drag outside the text area | each move of the mouse goes to the row just outside, at the mouse's x, and scrolls by one row, and across by the rule above. A mouse held still there scrolls nothing (1 scroll in 1.5 s, with posted messages and with the real mouse alike) |
+| Drag after a double click | selects whole words: nothing changes while the mouse is on the word, then the selection goes to the far end of the word under it |
+| Scroll bars | an arrow scrolls a line, or across an average character (8 px); beside the thumb, a page of 28 lines, or 759 px. The caret stays in the text and is not drawn outside the view. The last top shows the last line as the last row |
+| Wheel | a whole notch at a time: half a notch does nothing until the other half comes. Tilting it scrolls 3 average characters (24 px) a notch |
+| Select All | does not scroll |
+| A row that does not fit whole at the bottom | left blank |
+| Text scrolled across | cut at the margins: the 4 px at the left stay blank |
+
+What control characters and some others look like, between `a` and `b` in Consolas 11:
+
+| Characters | Shown |
+| --- | --- |
+| U+0000 | a space |
+| U+0001 to U+001B without the tab and line breaks, U+007F | a box 4 px wide; U+0002 a blank of 6 px, U+000C an arrow up of 10 px |
+| U+001C to U+001F, U+0080, U+0085 and U+009F (the others between them not tried), U+200B to U+200F, U+2029, U+202E, U+2060, U+FEFF | nothing, no width |
+| U+2028 | a dashed box with `L SEP`, 15 px |
+| U+00AD | a hyphen, 8 px |
 
 ## Find, Replace and Go To
 

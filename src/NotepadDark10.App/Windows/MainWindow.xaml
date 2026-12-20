@@ -18,4 +18,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 <Window x:Class="NotepadDark10.App.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" />
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:NotepadDark10.App.Controls"
+        UseLayoutRounding="True">
+    <controls:TextAreaHost x:Name="TextHost" />
+</Window>

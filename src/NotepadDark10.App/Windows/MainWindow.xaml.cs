@@ -16,11 +16,16 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Windows;
+using System.Windows.Input;
+using NotepadDark10.App.Interop;
+using NotepadDark10.App.Services;
+using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Shell;
+using NotepadDark10.Core.Text;
 
 namespace NotepadDark10.App.Windows;
 
-/// <summary>The main window. Empty for now: it shows the title of a new window (R-004).</summary>
+/// <summary>The main window: for now the text area on a new text, under the title of a new window (R-004).</summary>
 public partial class MainWindow : Window
 {
     /// <summary>Creates the window, titled as a new, untitled text with no changes.</summary>
@@ -28,5 +33,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Title = TitleFormatter.Format(modified: false, fileName: null);
+        TextHost.Attach(new Editor(TextDocument.CreateEmpty(Kernel32.GetAnsiCodePage())), new WpfClipboard());
+        FocusManager.SetFocusedElement(this, TextHost.TextArea);
     }
 }
