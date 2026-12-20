@@ -118,4 +118,31 @@ App:
 
 ## What deviated
 
-(filled at wrap-up)
+- **Up and Down remember no column.** The design kept "the x the column started from"; Notepad,
+  measured, takes the x the caret is drawn at now, so after a short line the caret stays at its
+  column. R-040 asks for Notepad's moves, so that is what is built and tested.
+- **No timer for a drag held outside.** Notepad scrolls a row for each move of the mouse and
+  nothing while it is still, with posted messages and with the real mouse.
+- **The spacing accents and Latin Extended-B are not simple.** Feasibility test 2 failed in
+  Consolas at 150 % for 1 of 1,000 texts, and in Calibri for about 50: `` ` ``, `¨` and `´` beside
+  Greek letters or each other. They combine, so by the design's own definition they are no simple
+  characters; left out, and with them Latin Extended-B for Courier New, no text failed. The layout
+  needed no other way, so the stage went on.
+- **The line height and the baseline are GDI's**, since WPF's line is up to 3 px higher in Arial
+  and 4 px in Times New Roman, of the sizes tried (8 to 36 pt, 100 to 200 %). No advance differs.
+- **Speed** (test 3): 60 rows of 200 characters take 4.6 ms in Consolas 11, 10.2 ms in Arial 11,
+  over the 5 ms meant; a typed character draws its row alone, 0.07 ms. The test in the gate allows
+  50 ms, R-054's figure, since a busy machine would fail a tighter one.
+- **More of Notepad was measured** than the plan's list, and built: what the keys do with the caret
+  out of the view, Ctrl+Page Up and Ctrl+Page Down, Shift+Delete with nothing selected, a drag
+  after a double click, control characters typed and shown.
+- **The horizontal range of a text over 1 Mi positions** is the widest row shown so far.
+- **The text area also takes Ctrl+A, C, V, X and Z**, as a Windows edit control does; stage 07's
+  commands have them too.
+- **The red runs** (2026-12-20): `Failed: 102, Passed: 0` for Core's layout on stubs;
+  `Failed: 57, Passed: 36` for the App's tests. The App's tests were written after the control, and
+  run red on a copy of it that took no input and drew nothing; the 36 test the measurer, the
+  palette and what is to be ignored.
+- **By hand**, in the started program: beside Notepad in Consolas 11, six of seven rows were
+  identical to the pixel; the row of Chinese and Japanese took its characters from another font.
+  With the Romanian (Standard) layout the two keys right of L typed `ș` and `ț`.

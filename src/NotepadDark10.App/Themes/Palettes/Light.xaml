@@ -1,0 +1,39 @@
+<!--
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Copyright (C) 2026 Tudor Carean
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!-- The theme Light: Windows' own colours, as Notepad takes them (R-014). The keys are those of
+     ThemeKeys. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:NotepadDark10.App.Themes">
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaBackground}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaText}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaCaret}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaSelection}"
+                     Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+    <!-- The same without the keyboard: Notepad's selection keeps its colour while Find has it. -->
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaInactiveSelection}"
+                     Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.TextAreaSelectedText}"
+                     Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarCorner}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
+</ResourceDictionary>

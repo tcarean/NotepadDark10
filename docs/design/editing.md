@@ -62,7 +62,9 @@ The tree taken out shares its nodes with the document, so a step over 1 GiB cost
 
 A blank is a tab or another character of `IsBlank`. A search reads 256 characters, then four
 times as many each time up to 16 Ki, so a long word costs its length. `SelectWordAt` takes a
-position at a word's start for the word before it, unless it starts the line.
+position at a word's start for the word before it, unless it starts the line. `SelectWordsTo` goes
+on from the word selected, as a drag after a double click: to the far end of the word at the mouse,
+the anchor at the word's other end.
 
 ## Limits
 

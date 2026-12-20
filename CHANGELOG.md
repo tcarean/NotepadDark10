@@ -32,11 +32,15 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   that names a stream of a file (ADR 0049), or whose file can be written but not replaced: the user
   may not delete it or add files to its folder, or another program holds it (ADR 0050). V-003
   measures the save of `big-1g.txt` after one edit (7.0 s).
+- The text area: the window shows an untitled text and edits it with the keyboard and the mouse as
+  Notepad does with Word Wrap off, in Consolas 11, with both scroll bars (R-040, R-041; R-006,
+  R-010, R-042 and R-054 in part). Nothing opens or saves a file yet. A line over 4,096 characters
+  is drawn from its start alone for now.
 
 ### Changed
 
 - NotepadDark10 is a WPF application on .NET 10 for x64 Windows (ADR 0041): `NotepadDark10.exe`
-  shows one empty window titled `Untitled - Notepad Dark for Windows 10` (R-004), and closing it
+  shows one window titled `Untitled - Notepad Dark for Windows 10` (R-004), and closing it
   ends the program. The release publishes it for `win-x64`, framework-dependent for now.
 
 ### Removed

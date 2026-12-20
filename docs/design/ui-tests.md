@@ -1,6 +1,7 @@
 # The tests that need WPF
 
 **Covers:** `tests/NotepadDark10.UiTests/StaThread.cs`, `tests/NotepadDark10.UiTests/AppProcess.cs`,
+`tests/NotepadDark10.UiTests/DesktopInput.cs`, `tests/NotepadDark10.UiTests/Controls/TextAreaStage.cs`,
 `tests/NotepadDark10.UiTests/AssemblyInfo.cs` and `tests/NotepadDark10.UiTests/NotepadDark10.UiTests.csproj`.
 
 `NotepadDark10.UiTests` holds the tests that cannot run without WPF or the desktop. Why they are a
@@ -60,3 +61,23 @@ program that ends first, or shows nothing in time, fails the test and is killed.
 Disposing closes the program as its close button would (`CloseMainWindow`, a `WM_CLOSE`), kills
 it and what it started if it is still running 5 s later (a save prompt, once there is one,
 would hold it), and deletes the `APPDATA` folder; a folder still held open is left to `%TEMP%`.
+
+## DesktopInput
+
+`DesktopInput.To(window)` brings the program's window to the front and sends it keys, characters
+and drags with `SendInput`. Before each it checks that the window is still in front and throws
+otherwise, so that nothing is typed into the owner's other programs. The keys from Page Up to
+Down, Insert and Delete are sent as extended keys: as the numeric keypad's, Windows lets go of
+Shift for them. A test that uses the clipboard puts the owner's text back, refuses to run when
+the clipboard holds anything but text, and empties it first, so that no failure prints it.
+
+## TextAreaStage
+
+A `TextArea` laid out at 767 x 524 units, the size Notepad's was measured in, and never shown. It
+gives each theme key a colour of its own, so that a pixel says what drew it (`Draw`), and sets the
+scaling with `VisualTreeHelper.SetRootDpi`, whatever the machine's. Keys and text are raised as
+WPF events from a `KeyboardDevice` of the stage's, whose Ctrl, Shift and Alt the test holds; the
+control therefore asks the event for the modifiers, never `Keyboard`. WPF lets no test place the
+mouse, so the stage's tests call `PointerDown`, `PointerMove`, `PointerUp` and `Wheel`, which the
+control's mouse events call; the real events are the desktop test's. The control says whether it
+has the keyboard through `IsActive`, which the stage overrides.
