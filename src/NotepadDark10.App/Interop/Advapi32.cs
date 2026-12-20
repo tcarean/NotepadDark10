@@ -16,6 +16,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace NotepadDark10.App.Interop;
 
@@ -24,6 +25,9 @@ internal static partial class Advapi32
 {
     /// <summary>Every test of <c>IsTextUnicode</c>: the value Notepad passes in its flags.</summary>
     public const int AllTests = -1;
+
+    /// <summary>DACL_SECURITY_INFORMATION: the list of who may do what.</summary>
+    public const uint AccessList = 4;
 
     /// <summary>
     /// Windows' <c>IsTextUnicode</c>: whether a buffer is likely UTF-16 LE. On input the flags name
@@ -36,4 +40,13 @@ internal static partial class Advapi32
     [LibraryImport("advapi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static unsafe partial bool IsTextUnicode(byte* buffer, int size, ref int flags);
+
+    /// <summary>Windows' <c>SetKernelObjectSecurity</c>: writes parts of an object's security descriptor as they are given.</summary>
+    /// <param name="handle">The object, opened with the rights the parts need.</param>
+    /// <param name="information">Which parts, as <see cref="AccessList"/>.</param>
+    /// <param name="descriptor">A self-relative security descriptor.</param>
+    /// <returns>Whether it wrote them.</returns>
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool SetKernelObjectSecurity(SafeFileHandle handle, uint information, ReadOnlySpan<byte> descriptor);
 }

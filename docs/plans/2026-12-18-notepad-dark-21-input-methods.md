@@ -1,7 +1,9 @@
 # 2026-12-18 Notepad Dark, stage 21: input methods
 
-Branch: `feature/Type-with-input-methods`. Needs: 19. Closes: R-042.
-Read first: R-042; ADR 0042 (the departure: composition in Windows' floating window; the
+Branch: `feature/Type-with-input-methods`. Needs: 19. Closes: R-042, R-076.
+Read first: R-042; R-076 (word stops at ideographs, added in stage 04: the App gives Core
+Windows' `ScriptBreak`, as it gives `IsTextUnicode`, and `WordStops` of `docs/design/editing.md`
+asks it); ADR 0042 (the departure: composition in Windows' floating window; the
 consequence: input methods through IMM32); `docs/design/text-area.md`.
 
 ## Goal

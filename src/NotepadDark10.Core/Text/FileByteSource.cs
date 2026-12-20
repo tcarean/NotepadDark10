@@ -33,8 +33,14 @@ public sealed class FileByteSource : IByteSource, IDisposable
     /// <summary>How many blocks are kept.</summary>
     private const int CachedBlocks = 8;
 
-    /// <summary>The open handle, which this source owns.</summary>
-    private readonly SafeFileHandle handle;
+    /// <summary>The path the file was opened by.</summary>
+    private readonly string path;
+
+    /// <summary>The open handle, which this source owns; a save puts another in its place for a while.</summary>
+    private SafeFileHandle handle;
+
+    /// <summary>Whether <see cref="handle"/> shares deletes; the file can then have lost its path to another one. The saving thread's alone.</summary>
+    private bool sharesDeletes;
 
     /// <summary>The blocks kept, most recently read last; guarded by itself.</summary>
     private readonly List<(long Index, byte[] Bytes)> cache = [];
@@ -42,9 +48,11 @@ public sealed class FileByteSource : IByteSource, IDisposable
     /// <summary>Takes an open handle and the length the file had when it was opened.</summary>
     /// <param name="handle">A handle opened for reading; the source closes it when disposed.</param>
     /// <param name="length">The file's length when it was opened.</param>
-    public FileByteSource(SafeFileHandle handle, long length)
+    /// <param name="path">The path it was opened by.</param>
+    public FileByteSource(SafeFileHandle handle, long length, string path)
     {
         this.handle = handle;
+        this.path = path;
         Length = length;
     }
 
@@ -68,6 +76,91 @@ public sealed class FileByteSource : IByteSource, IDisposable
 
     /// <summary>Closes the handle: from then on another program may delete or rename the file.</summary>
     public void Dispose() => handle.Dispose();
+
+    /// <summary>
+    /// Lets the file be replaced while its bytes stay readable: a handle that shares deletes
+    /// takes the place of the one that does not. The two overlap, so the file is held throughout.
+    /// Nothing changes when the handle shares them already, as after a save whose file could not be
+    /// opened again: the path then names that file, not the one read here.
+    /// </summary>
+    /// <exception cref="IOException">The file could not be opened a second time.</exception>
+    internal void AllowReplace()
+    {
+        if (!sharesDeletes)
+        {
+            TrySwap(FileShare.ReadWrite | FileShare.Delete);
+        }
+    }
+
+    /// <summary>
+    /// Holds the file against deletes again after a save that did not replace it. When the path
+    /// cannot be opened or names another file by now, the source goes on as it is.
+    /// </summary>
+    internal void ForbidReplace()
+    {
+        try
+        {
+            TrySwap(FileShare.ReadWrite);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The text stays readable through the handle it has.
+        }
+    }
+
+    /// <summary>
+    /// Opens the path again and reads through that handle from then on, unless the path names
+    /// another file than the one read. The old handle is closed once the reads under way are done.
+    /// </summary>
+    /// <param name="share">What the new handle shares.</param>
+    private void TrySwap(FileShare share)
+    {
+        SafeFileHandle other = File.OpenHandle(path, FileMode.Open, FileAccess.Read, share);
+        try
+        {
+            if (IsTheOneRead(other))
+            {
+                other = Interlocked.Exchange(ref handle, other);
+                sharesDeletes = share.HasFlag(FileShare.Delete);
+            }
+        }
+        finally
+        {
+            other.Dispose();
+        }
+    }
+
+    /// <summary>Whether a handle is of the file read here, by its length and times.</summary>
+    /// <param name="other">The handle.</param>
+    /// <returns>True when they are the same.</returns>
+    private bool IsTheOneRead(SafeFileHandle other) =>
+        RandomAccess.GetLength(other) == RandomAccess.GetLength(handle)
+        && File.GetLastWriteTimeUtc(other) == File.GetLastWriteTimeUtc(handle)
+        && File.GetCreationTimeUtc(other) == File.GetCreationTimeUtc(handle);
+
+    /// <summary>Whether the path names another file than the one read here, whose bytes other programs then no longer find there.</summary>
+    /// <returns>True when it does; false also when the path cannot be opened.</returns>
+    internal bool IsReplaced()
+    {
+        try
+        {
+            using SafeFileHandle other = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return !IsTheOneRead(other);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Drops the blocks kept, so that the next read goes to the file.</summary>
+    internal void ForgetBlocks()
+    {
+        lock (cache)
+        {
+            cache.Clear();
+        }
+    }
 
     /// <summary>A cached block, read first when it is not kept.</summary>
     /// <param name="index">The block's number from the file's start.</param>
@@ -109,7 +202,18 @@ public sealed class FileByteSource : IByteSource, IDisposable
     {
         while (!destination.IsEmpty)
         {
-            int read = RandomAccess.Read(handle, destination, offset);
+            SafeFileHandle current = Volatile.Read(ref handle);
+            int read;
+            try
+            {
+                read = RandomAccess.Read(current, destination, offset);
+            }
+            catch (ObjectDisposedException) when (!ReferenceEquals(current, Volatile.Read(ref handle)))
+            {
+                // Swapped between the two lines above: read through the new one.
+                continue;
+            }
+
             if (read == 0)
             {
                 throw new EndOfStreamException("The file was shortened while it was open.");

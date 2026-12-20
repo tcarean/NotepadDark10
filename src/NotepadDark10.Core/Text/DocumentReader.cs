@@ -50,6 +50,15 @@ public sealed class DocumentReader(TextDocument document)
     /// <returns>The code units read.</returns>
     public int ReadChars(long offset, Span<char> destination, out long end) => Decode(offset, tree.Length, destination, out end);
 
+    /// <summary>Reads characters forward, up to a position.</summary>
+    /// <param name="offset">Where to start.</param>
+    /// <param name="limit">The position not to pass.</param>
+    /// <param name="destination">Where the UTF-16 code units go.</param>
+    /// <param name="end">The position after the last character read.</param>
+    /// <returns>The code units read.</returns>
+    internal int ReadChars(long offset, long limit, Span<char> destination, out long end) =>
+        Decode(offset, Math.Min(limit, tree.Length), destination, out end);
+
     /// <summary>Reads the characters that end at a position.</summary>
     /// <param name="offset">Where the characters end.</param>
     /// <param name="destination">Filled from its start with the characters in order; the read stops when it is full or at the text's start.</param>
@@ -301,6 +310,32 @@ public sealed class DocumentReader(TextDocument document)
         }
 
         return Advance(start, last);
+    }
+
+    /// <summary>The character boundary at or before a place, as every position of a text has to be one.</summary>
+    /// <param name="offset">A place in the text, from 0 to its length.</param>
+    /// <returns>The start of the character the place is inside, within its piece; the place itself between two.</returns>
+    internal long CharacterStart(long offset)
+    {
+        foreach ((Piece piece, long pieceStart) in tree.PiecesFrom(offset))
+        {
+            return pieceStart + AlignBack(tree.Sources.Get(piece.Source), piece.Start + (offset - pieceStart), piece.Start) - piece.Start;
+        }
+
+        return offset;
+    }
+
+    /// <summary>The character boundary at or after a place.</summary>
+    /// <param name="offset">A place in the text, from 0 to its length.</param>
+    /// <returns>The end of the character the place is inside, within its piece; the place itself between two.</returns>
+    internal long CharacterEnd(long offset)
+    {
+        foreach ((Piece piece, long pieceStart) in tree.PiecesFrom(offset))
+        {
+            return pieceStart + AlignForward(tree.Sources.Get(piece.Source), piece.Start + (offset - pieceStart), piece.Start, piece.End) - piece.Start;
+        }
+
+        return offset;
     }
 
     /// <summary>The number of the line that holds a position, from 1; not known until the scan has passed the text before it (R-053).</summary>

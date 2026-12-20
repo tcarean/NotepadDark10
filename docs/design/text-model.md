@@ -17,7 +17,13 @@ A text reads from two sources, each a `TextSource` with its `TextCodec` and its 
   up to 256 MiB, read whole and released, or `FileByteSource` for a larger one, held through
   its handle with `FileShare.ReadWrite` and no `FileShare.Delete` (R-059), its length fixed when
   opened, with a cache of eight 64 KiB blocks for short reads. Its positions are its bytes; its
-  text starts at `Origin`, after the byte order mark.
+  text starts at `Origin`, after the byte order mark. A save over the held file needs it open to
+  deletes: `AllowReplace` opens a second handle that shares them and swaps it in, the two
+  overlapping, so that the file is held throughout; `ForbidReplace` goes back after a save that
+  failed. Neither swaps when the path names another file by now (`TrySwap`), as it does after a
+  save that replaced the file and could not open it again: the pieces are places in the old
+  bytes, which only the old handle still reads. A read that meets the handle just swapped
+  out reads again through the new one.
 - `AddBuffer`, everything typed, pasted or replaced: UTF-16 in chunks of 32 Ki code units that
   never move. Its positions are its code units (`UnitSize` 2). One thread appends; a reader of
   an older snapshot reads only below the length it saw.
@@ -115,7 +121,9 @@ the path to the position, cutting a piece in two there; `Join` descends the tall
 to the other's height and `MergeSame` merges the two nodes there and the nodes of the seam all
 the way down, splitting a node of more than 32 into halves. Adjacent pieces that continue each
 other in one source become one, so typing at one place extends one piece. Every node off the
-two paths is shared with the old tree. `FromPieces` builds a tree level by level.
+two paths is shared with the old tree. `FromPieces` builds a tree level by level. `Slice` is the
+two splits alone, and `Replace` also takes a tree over the same sources: with them the undo step
+takes text out and puts it back in a time that does not grow with the text.
 
 Lookups descend by length (`PiecesFrom`, `PiecesBefore`, `Summarize`), by line breaks
 (`FindLineBreak`, carrying whether the text before a node ends in CR) and by UTF-16 code units
@@ -143,6 +151,17 @@ time, on its own thread. It notes the line end of the first break it meets (R-02
 is met, and for a file with none, the text's line end is CRLF. `FileOpener` scans a file under
 4 MiB before it returns and starts the scan on a background task otherwise. `Dispose` cancels
 the scan, waits for its step, and closes the file.
+
+## The document after a save
+
+A text read whole stays over its bytes: `SavedTo` gives the same pieces the new path, encoding
+and identity, so `Encoding` can differ from the file's codec, which still reads the pieces. A
+text over a held file, or saved to one over 256 MiB, becomes a new document of one piece over the
+saved file, with a scan of its own and a new add buffer (`docs/design/editing.md`, which also says
+when it has to stay over its old bytes instead). `FromFile`
+then takes the line end the text had, which a save does not change even when the first line break
+is another one by now (R-029); `SettledLineEnding` is null while the scan that would find it is
+still under way, and the new file's scan decides.
 
 ## What was measured (2026-12-19, reference machine, warm cache)
 

@@ -18,7 +18,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Text;
+using NotepadDark10.Tests.Editing;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -72,6 +74,7 @@ public class ValidationTests(ITestOutputHelper output)
         {
             "V-001" => SecondsToCountTheLinesOfBig(),
             "V-002" => SecondsToCountTheCharactersOfOneLine(),
+            "V-003" => SecondsToSaveBigAfterOneEdit(),
             _ => throw new InvalidOperationException($"{id} has no measurement in ValidationTests"),
         };
 
@@ -117,5 +120,40 @@ public class ValidationTests(ITestOutputHelper output)
         Assert.Equal(LargeFiles.OneLineLength, chars);
         Assert.Equal(1, lines);
         return seconds;
+    }
+
+    /// <summary>V-003: a copy of big-1g.txt saved over itself after one x typed at line 1.</summary>
+    private static double SecondsToSaveBigAfterOneEdit()
+    {
+        string copy = Path.Combine(TestData.LargeFolder, $"save-{Guid.NewGuid():N}.txt");
+        File.Copy(LargeFiles.Ensure(LargeFiles.Big), copy);
+        try
+        {
+            // On the disk before the clock starts, as a file the user opens is: else the save
+            // also waits for the copy's own gigabyte.
+            using (FileStream settled = new(copy, FileMode.Open, FileAccess.ReadWrite))
+            {
+                settled.Flush(flushToDisk: true);
+            }
+
+            Editor editor = new(FileOpener.Open(copy, null, Options).Document!);
+            editor.Document.File!.Completion.Wait();
+            editor.TypeText("x");
+            SaveRequest request = editor.PrepareSave(copy, editor.Document.Encoding);
+            Stopwatch clock = Stopwatch.StartNew();
+            SaveResult result = DocumentSaver.Save(request, new SaveOptions(new WindowsPermissions()));
+            editor.CompleteSave(request, result);
+            double seconds = clock.Elapsed.TotalSeconds;
+            Assert.Equal(SaveError.None, result.Error);
+            Assert.False(editor.IsModified);
+            Assert.Equal((LargeFiles.BigLength + 1, 1L), (editor.Document.Length, editor.Caret));
+            editor.Document.Dispose();
+            Assert.Equal(LargeFiles.BigLength + 1, new FileInfo(copy).Length);
+            return seconds;
+        }
+        finally
+        {
+            File.Delete(copy);
+        }
     }
 }

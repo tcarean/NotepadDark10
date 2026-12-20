@@ -66,6 +66,14 @@ How each part was measured:
     agreed.
   - **Settings.** Notepad was killed after each run, never closed, so it wrote nothing; its
     registry key read back unchanged at the end.
+- What one Undo reverts, where words stop and what a double click selects by position (stage 04,
+  2026-12-20): on the same renamed copy of `notepad.exe`, Word Wrap switched off in it, a new
+  process for each case, by a scratch program that sent the text area `WM_CHAR`, `WM_KEYDOWN`,
+  `EM_SETSEL` and mouse messages, and the main window Edit's commands as `WM_COMMAND`, and read
+  the text and the selection back (`WM_GETTEXT`, `EM_GETSEL`) after each step.
+- Saving a file that can be written but not replaced (stage 04, 2026-12-20): on the same renamed
+  copy, minimised, a letter put in with `EM_REPLACESEL` and Save sent as `WM_COMMAND`, then the
+  file and the process's windows read; an ordinary file beside it was saved.
 
 ## Menus
 
@@ -294,17 +302,25 @@ was measured").
 
 ## Keys and editing
 
-Measured in Consolas 11 on scratch files (2026-12-18).
+Measured in Consolas 11 on scratch files (2026-12-18; "Words" to "Moves with a selection" and
+the rows of Undo but the last two on 2026-12-20).
 
 | Case | Measured |
 | --- | --- |
 | Caret stops | Right and Left step over `e` + U+0301 in one stop, over a surrogate pair (😀) in one and over CR LF in one |
 | Delete, Backspace | Delete before `e` + U+0301 deletes both; Backspace after it deletes U+0301 alone; Backspace after a surrogate pair deletes both halves; Delete or Backspace at CR LF deletes both |
 | Ctrl+Right, Ctrl+Left | stop at the start of each word, words parted by spaces only: in `alpha.beta, gamma  delta` the stops are 0, 12 (`gamma`), 19 (`delta`), 24 (the end) |
-| Double click | selects the word and the spaces after it: `alpha.beta, `, `gamma  `, `delta` |
+| Words | a word takes the spaces after it. A tab, U+000B, U+000C, U+0085, U+00AD, U+1680, U+2000 to U+200B, U+2028, U+2029, U+202F, U+205F and U+3000 part words too, a run of them and spaces going to the word before, but such a character right after a space starts a word: the stops of `a`, tab, `b` are 2, 3; of `a`, space, tab, `b` 2, 3, 4; of `a`, tab, space, `b` 3, 4. U+00A0 and U+FEFF part nothing |
+| Words and line breaks | a line break (CR LF, LF or CR) is a word of its own and takes the spaces and tabs that start the next line: in `five` CR LF CR LF two spaces `six` the stops are 4, 6, 10, 13 |
+| Words without spaces | each ideograph, kana and emoji is a word (`中文字 a`: 1, 2, 4, 5; `ab中文`: 2, 3, 4; `あいア`: 1, 2, 3), a closing mark staying with the one before (`中。文`: 2, 3); Hangul goes by spaces; Thai by Windows' dictionary (`สวัสดีครับ a`: 6, 11, 12) |
+| Double click | selects the word and the spaces after it: `alpha.beta, `, `gamma  `, `delta`. A click whose nearest position is a word's start selects the word before it, unless the word starts a line |
+| Moves with a selection | Left goes to its start and Right to its end, whichever end the caret is at; Ctrl+Left, Ctrl+Right, Home and End go from the caret; Ctrl+Delete and Ctrl+Backspace delete the selection alone |
 | Ctrl+Delete, Ctrl+Backspace | delete to the next word start, from the previous one: Ctrl+Delete at 0 leaves `gamma  delta`, at 6 leaves `alpha.gamma  delta`; Ctrl+Backspace at the end leaves `alpha.beta, gamma  ` |
 | Home | column 1, whatever the indent (spaces or a tab); a second Home stays there (with Word Wrap off, and on with lines of one row; on a wrapped line's later row, see "Word Wrap") |
-| Undo | one level; a second Ctrl+Z puts the edit back. One step is: a run of typing, spaces and Enter included, at one place, which a caret move elsewhere ends (moving away and back does not); a run of Backspace or of Delete; a deletion and the typing that follows it at the same place; a Replace All. Cut, Paste and a single Replace were not measured (the clipboard could not be opened while the workstation was locked; see "To measure") |
+| Undo | one level; a second Ctrl+Z puts the edit back. A step is one place, what was put in there and what was taken out. Text typed, pasted or put in by Time/Date where the step's text ends joins it, spaces and Enter included; moving the caret away and back does not end it. A deletion (Backspace, Delete, Cut, by words too) joins a step that only took text out when it touches its place, on either side. Anything else starts a new step: Backspace over text just typed (`xyz`, Backspace, Undo: `xyz`), a deletion that reaches over both sides of the last one, a Replace (of two Replaces, Undo reverts the second), a Replace All |
+| Undo, what joins | from `alpha beta`: Cut of `beta`, then `xy` typed, is one step; so are `xy` typed then a paste, a paste then `xy`, two pastes, and a deletion then a paste |
+| Undo of an Undo | the step turned round, and it goes on as such: `xy` typed, Undo, then `k` typed is one step, whose Undo shows `xy` |
+| Undo, the selection | what comes back is selected, the caret at its end; when nothing comes back, the caret is where the text was taken out |
 | Undo and Save | Save keeps the undo step, and a run of typing goes on across a save: `ab`, Ctrl+S, `cd`, Ctrl+Z removes `abcd` |
 | Undo and the title | the `*` stays after an Undo that brings back the saved text |
 | Tab, Consolas 11 | stops every 64 px from the left margin: `b` after `a`, tab at x = 68 (the 9th character cell) |
@@ -322,7 +338,7 @@ Measured in Consolas 11 on scratch files (2026-12-18).
 | F3 with no search yet | searches the saved search text of the settings (the owner's `searchString`) without opening the dialog |
 | Matching | Windows' comparison of the user's locale. With Match case on and off: `ß` and `ss` find each other, `é` finds `e` + U+0301 and back, `ae` finds `æ`, a soft hyphen (U+00AD) in the text is skipped (`ab` finds `a`, U+00AD, `b`), `K` (U+212A, Kelvin) finds `K`. Without Match case, case does not count besides: `é` finds `É`, `ǆ` finds `ǅ` and `Ǆ`, `a` finds `A`, `а` finds `А`, `SS` and `ß` find each other, U+212A and `k` find each other; but `i` does not find `İ`, nor `İ` `i`, nor `I` `ı`, nor `ı` `I`. With Match case on, case counts: `SS` and `ß` do not find each other, nor `ǆ` and `ǅ`, nor U+212A and `k`. Not equal either way: `e` and `é`, `Ａ` and `A` (width), `ア` and `あ` (kana), `a-b` and `ab` |
 | Replace All | replaces every match from the start of the text to its end, whatever the caret, the selection and Wrap around; afterwards the caret is at the start, nothing selected, the view at the top; one Undo restores the text and selects all of it |
-| Replace | with a selection that does not match `Find what`, selects the next match after it and replaces nothing; with one that matches, replaces it and selects the next match |
+| Replace | with a selection that does not match `Find what`, selects the next match after it and replaces nothing; with one that matches, replaces it and selects the next match, or with none left shows string 6 and leaves the new text selected (2026-12-20) |
 | Go To Line | the box holds the caret's line and takes digits only (`ES_NUMBER`), with the edit control's default limit of 30,000 characters; the caret goes to the start of the line (column 1), and the view scrolls only as far as needed to show it (line 150 of 200 from the top: the line becomes the last one shown) |
 | Go To 0, empty, too large | 0, an empty box, 5 in a 3-line text and `9999999999` all show string 31, captioned `Notepad - Goto Line`, no icon, `OK`; after it the Go To Line dialog is open again |
 
@@ -493,6 +509,10 @@ Cancel deletes it, saves nothing, and then shows `The operation completed succes
 | --- | --- |
 | Ctrl+S on a read-only file | Save As opens, offering the file's name, in the dialog's last folder (Documents for the copy); no message |
 | Ctrl+S on a file another process holds without sharing | Save As opens; no message |
+| Ctrl+S on a file another process has open for reading, sharing reads and writes but not deletes | saved, no message |
+| Ctrl+S on a file another process has open for writing, sharing reads and writes | Save As opens; no message |
+| Ctrl+S on a file the user may write but not delete | saved, no message |
+| Ctrl+S on a file the user may write, in a folder where they may not add files | saved, no message |
 | Save As into a folder the user may not write | Windows' file dialog answers itself (`You don't have permission to save in this location ... Would you like to save in the Pictures folder instead?`, Yes, No) |
 | Opening a file the user may not read | string 26 |
 | Opening a file another process holds without sharing | Windows' text for it (see "Strings") |
@@ -810,6 +830,4 @@ it builds it, and adds it above.
   folder removed meanwhile) and string 15 (stage 14 or 15, with a file large enough); the
   escaping of spaces and symbols in the Search with Bing address (stage 07; two tries, the
   browser's launcher exited before its command line was read); which names get `.txt` with the
-  filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input); what
-  one Undo reverts after Cut, Paste and a single Replace (stage 04: the clipboard could not be
-  opened while the workstation was locked).
+  filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input).

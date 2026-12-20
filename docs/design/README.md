@@ -57,3 +57,4 @@ read against the change. Run where the branch is `main` itself, it is an error, 
 | --- | --- | --- |
 | The tests that need WPF: the STA thread, the started program, the categories | `ui-tests.md` | the support files of `tests/NotepadDark10.UiTests/`, or a test of a new category |
 | The text model: sources, codecs, Auto-Detect, the index, the piece tree, reading | `text-model.md` | `src/NotepadDark10.Core/Text/`, or the App's `IsTextUnicode` service |
+| The editing model: edits, the undo step, word stops, limits, the save and what follows it | `editing.md` | `src/NotepadDark10.Core/Editing/`, or the App's `IFilePermissions` service |

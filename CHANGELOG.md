@@ -23,6 +23,15 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   in a piece tree, and lines and characters counted by a background scan (R-028, R-029, R-052,
   R-053, R-059 in part). The first validation cases, V-001 and V-002, measure the scan of
   `big-1g.txt` (1.65 s) and `one-line-100m.txt` (0.17 s) on a warm cache.
+- The editing model, `NotepadDark10.Core.Editing`, not yet shown by a window: typing, deleting,
+  word moves, cut, copy and paste, and one level of undo, each as measured in Notepad, and a save
+  that replaces the file only once the new one is whole (R-025, R-029, R-031 to R-033, R-040,
+  R-052, R-054 and R-056 in part). After saving a file over 256 MiB, an edit that took out more
+  than 128 MiB can no longer be undone (ADR 0047). A save that would write more than 4 GiB is
+  refused (ADR 0048), and so is one that cannot replace the file with the permissions it had, or
+  that names a stream of a file (ADR 0049), or whose file can be written but not replaced: the user
+  may not delete it or add files to its folder, or another program holds it (ADR 0050). V-003
+  measures the save of `big-1g.txt` after one edit (7.0 s).
 
 ### Changed
 

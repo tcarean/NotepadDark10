@@ -22,6 +22,17 @@
       "expected": 0.17,
       "tolerance": 0.1,
       "measuredOn": "2026-12-19, reference machine, warm cache (four runs: 0.197, 0.178, 0.138, 0.157 s)"
+    },
+    {
+      "id": "V-003",
+      "requirement": "R-056",
+      "file": "big-1g.txt",
+      "measures": "seconds to save a copy of the file over itself after one x typed at line 1, from DocumentSaver.Save until the text reads from the saved file",
+      "unit": "s",
+      "limit": 15.0,
+      "expected": 7.0,
+      "tolerance": 4.0,
+      "measuredOn": "2026-12-20, reference machine, warm cache, the copy flushed to the disk first (four runs: 7.095, 6.966, 6.734, 7.889 s)"
     }
   ]
 }

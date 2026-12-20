@@ -77,6 +77,9 @@ public sealed class FileText : TextSource, IDisposable
     /// <inheritdoc/>
     internal override IByteSource Bytes => bytes;
 
+    /// <summary>The bytes as a file held open; null for a file read whole.</summary>
+    internal FileByteSource? Held => bytes as FileByteSource;
+
     /// <summary>Stops the scan and releases the file; every snapshot shares the file, so a later call does nothing.</summary>
     public void Dispose()
     {

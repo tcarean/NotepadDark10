@@ -1,7 +1,7 @@
 # 0045. Notepad Dark keeps NUL bytes and drops Notepad's box after a cancelled ANSI save
 
 Date: 2026-12-18
-Status: accepted 2026-12-18
+Status: accepted 2026-12-18; the list of departures superseded by 0047
 Supersedes: 0042 in part (the list of departures)
 
 ## Context

@@ -112,4 +112,28 @@ writes it to a file that replaces the original only when it is complete. Still n
 
 ## What deviated
 
-(filled at wrap-up)
+- **Measured in Notepad first**, beyond the plan's list: what one Undo reverts after Cut, Paste
+  and Replace (R-032's "(to measure)"), runs of Backspace, the characters that part words, and
+  double clicks by position. `docs/notepad-reference.md` holds them, the tests their cases.
+- **The undo step has no kind.** Two rules, text put in at the step's end and a deletion that
+  touches a step that only took text out, give every case measured; a paste joins typing.
+- **No fake summary for the limits**: `EditorLimits` takes small figures in the tests.
+- **The caret after a save in another encoding** is carried over exactly, by marks the writer
+  follows, not by line and column.
+- **`DeleteWordForward`** (Ctrl+Delete) beside `DeleteWordBack`, as the overview asked.
+- **Added to the save**: an existing file is opened for writing first, since `ReplaceFile` would
+  replace one the user may not write; a symbolic link is followed (not tested here: making one
+  needs a privilege); a replace another program holds up is tried again for 1.8 s, after one such
+  failure was met while measuring; a target `ReplaceFile` lost gets the new file.
+- **No full volume at hand**: `SetLength` past the free space of the real disk gives error 112,
+  and the other stages of a save are failed by injection.
+- **Draft R-076**, word stops at ideographs, kana, emoji and Thai words, which Notepad has and
+  R-040 does not: put to the owner, who left it to stage 21.
+- **The red runs** (2026-12-20): `Failed: 151, Passed: 0` for the editor's tests on stubs,
+  `Failed: 48, Passed: 0` for the saver's.
+- **Mutation testing** of `**/Editing/Editor.cs`: 85.1 % (202 mutants: 149 killed, 23 timeouts,
+  20 survived, 10 not covered), 46 minutes. Tests were added after it, and the run not repeated,
+  for the survivors that showed a gap: the size after a save in another encoding, the file
+  released by `Load`, a Replace All that changes nothing, and line ends at the end of a pasted
+  text. The others change nothing a caller sees (a shortcut that gives the same string, the text
+  of an exception) or need a string of 1 Gi characters.

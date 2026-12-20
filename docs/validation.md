@@ -10,6 +10,7 @@ dated line below saying old value, new value and why.
 | --- | --- | --- | --- |
 | V-001 | `big-1g.txt` | 2026-12-19, warm cache | R-053: from `FileOpener.Open` until the line index is complete and counts 13,421,773 lines, within 10 s |
 | V-002 | `one-line-100m.txt` | 2026-12-19, warm cache | R-058: from `FileOpener.Open` until the file is indexed and counts 104,857,600 characters on 1 line, within 2.0 s |
+| V-003 | `big-1g.txt` | 2026-12-20, warm cache | R-056: a copy of the file saved over itself after one `x` typed at line 1, from `DocumentSaver.Save` until the text reads from the saved file, within 15 s |
 
 Each case in `validation.json` carries its requirement, the large file it reads, what it
 measures and in which unit, the requirement's `limit`, and, once measured, the `expected` value
@@ -33,6 +34,10 @@ The figures so far are on a warm cache: the file had just been written or read. 
 hold on a cold cache ("How the figures are measured"), which needs a restart or RAMMap run as
 administrator; stage 15 of the plan measures them so (the owner's part).
 
+V-003 makes its copy beside the large files, flushes it to the disk before the clock starts, as
+a file the user opens is, and deletes it: it needs 2 GiB of free space there. Its time is the
+disk's, hence its wide tolerance.
+
 ## How to re-measure
 
 ```bash
@@ -48,3 +53,10 @@ the figures.
 - 2026-12-19: V-001 and V-002 added and measured on the text model of stage 03, four runs each on
   a warm cache: V-001 1.707, 1.621, 1.676, 1.530 s (recorded 1.65 s, tolerance 0.5 s); V-002
   0.197, 0.178, 0.138, 0.157 s (recorded 0.17 s, tolerance 0.1 s).
+- 2026-12-20: V-003 added and measured on the editing model of stage 04: 7.095, 6.966, 6.734,
+  7.889 s (recorded 7.0 s, tolerance 4.0 s). Four runs before them, with the copy not flushed
+  first, took 12.848, 11.910, 15.324 and 15.564 s: the save waited for the copy's gigabyte too.
+  Writing and flushing 1 GiB to that disk with nothing else took 7.8 to 10.5 s. V-001 and V-002
+  in the same four runs: 0.922 to 0.978 s and 0.080 to 0.101 s; their recorded values stay. The
+  day's first run, the files not read since the day before, gave V-001 7.879 s and V-002
+  0.970 s: within the limits, and a first sign of the cold figures of stage 15.

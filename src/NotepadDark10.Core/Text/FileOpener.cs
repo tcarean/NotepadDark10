@@ -127,7 +127,7 @@ public static class FileOpener
                     return new OpenResult(null, OpenError.TooLarge, 0, null);
                 }
 
-                bytes = new FileByteSource(held, length);
+                bytes = new FileByteSource(held, length, Path.GetFullPath(path));
                 examined = new byte[Math.Min(length, options.ExamineLimit)];
                 bytes.Read(0, examined);
             }
@@ -185,7 +185,7 @@ public static class FileOpener
     /// <summary>Whether an exception is one opening or reading a file can throw.</summary>
     /// <param name="e">The exception.</param>
     /// <returns>True for the file system's exceptions.</returns>
-    private static bool IsFileError(Exception e) =>
+    internal static bool IsFileError(Exception e) =>
         e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
     /// <summary>The result of a file that did not open.</summary>
@@ -193,7 +193,7 @@ public static class FileOpener
     /// <returns>The error, with Windows' code when the exception carries one.</returns>
     private static OpenResult Failure(Exception e)
     {
-        int win32 = (e.HResult & unchecked((int)0xFFFF0000)) == unchecked((int)0x80070000) ? e.HResult & 0xFFFF : 0;
+        int win32 = Win32Error(e);
         OpenError error = e switch
         {
             FileNotFoundException or DirectoryNotFoundException => OpenError.NotFound,
@@ -203,6 +203,12 @@ public static class FileOpener
         };
         return new OpenResult(null, error, win32, e.Message);
     }
+
+    /// <summary>Windows' error code of an exception.</summary>
+    /// <param name="e">The exception.</param>
+    /// <returns>The code; 0 when the exception carries none.</returns>
+    internal static int Win32Error(Exception e) =>
+        (e.HResult & unchecked((int)0xFFFF0000)) == unchecked((int)0x80070000) ? e.HResult & 0xFFFF : 0;
 
     /// <summary>Reads until the destination is full.</summary>
     /// <param name="handle">The file.</param>

@@ -82,6 +82,35 @@ public sealed class PieceTree
         return new PieceTree(Sources, Concat(Concat(left, Build(pieces)), right));
     }
 
+    /// <summary>The tree with a range replaced by another tree's pieces, in a time that grows with the trees' heights alone.</summary>
+    /// <param name="offset">The range's start.</param>
+    /// <param name="removeLength">The range's positions; 0 to insert.</param>
+    /// <param name="inserted">The tree put in its place, over the same sources.</param>
+    /// <returns>The new tree; this one is unchanged.</returns>
+    public PieceTree Replace(long offset, long removeLength, PieceTree inserted)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+        ArgumentOutOfRangeException.ThrowIfNegative(removeLength);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(offset + removeLength, Length);
+        (Node? left, Node? rest) = Split(root, offset);
+        (_, Node? right) = Split(rest, removeLength);
+        return new PieceTree(Sources, Concat(Concat(left, inserted.root), right));
+    }
+
+    /// <summary>The pieces of a range as a tree of their own, sharing this one's nodes.</summary>
+    /// <param name="from">The range's start.</param>
+    /// <param name="to">The range's end.</param>
+    /// <returns>The range's tree.</returns>
+    public PieceTree Slice(long from, long to)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(from);
+        ArgumentOutOfRangeException.ThrowIfLessThan(to, from);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(to, Length);
+        (_, Node? rest) = Split(root, from);
+        (Node? middle, _) = Split(rest, to - from);
+        return new PieceTree(Sources, middle);
+    }
+
     /// <summary>The summary of a range, standing alone.</summary>
     /// <param name="from">The range's start.</param>
     /// <param name="to">The range's end.</param>
