@@ -157,6 +157,22 @@ public static class DocumentSaver
         }
     }
 
+    /// <summary>Whether a save to a file would begin, as far as Windows tells before anything is written.</summary>
+    /// <param name="path">The file's path.</param>
+    /// <returns>False when <see cref="Save"/> would give an error of the file before it writes.</returns>
+    internal static bool CanWrite(string path)
+    {
+        try
+        {
+            CheckTarget(Path.GetFullPath(path), out _);
+            return true;
+        }
+        catch (Exception e) when (FileOpener.IsFileError(e))
+        {
+            return false;
+        }
+    }
+
     /// <summary>Checks, before anything is written, that the folder is there and that the user may write and replace the file.</summary>
     /// <param name="path">The file's full path.</param>
     /// <param name="exists">Whether there is such a file to replace.</param>

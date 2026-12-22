@@ -51,6 +51,9 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
     /// <summary>Done while the runner works, as the window's messages are taken then.</summary>
     public Action? Meanwhile { get; set; }
 
+    /// <summary>Done while the Open dialog shows, as the window's messages are taken then too.</summary>
+    public Action? WhileOpenShows { get; set; }
+
     /// <summary>How files are opened.</summary>
     public FileOpenOptions Open { get; set; } = new(1252, new NeverUnicode());
 
@@ -64,6 +67,7 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
     public OpenChoice? ShowOpen()
     {
         Log.Add("open");
+        WhileOpenShows?.Invoke();
         return OpenAnswers.Dequeue();
     }
 

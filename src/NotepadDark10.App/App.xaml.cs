@@ -39,8 +39,9 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Tells the user of a file that a key or a command could not read (R-078): the editor is then as
-    /// it was before (docs/design/editing.md), and the window goes on. Any other error ends the program.
+    /// Tells the user of a file that a key or a command could not read (R-078), and the window goes on:
+    /// the editor has done the whole of an edit or nothing of it (docs/design/editing.md), and the view
+    /// shows the text it has. Any other error ends the program.
     /// </summary>
     /// <param name="sender">The dispatcher.</param>
     /// <param name="e">The error.</param>

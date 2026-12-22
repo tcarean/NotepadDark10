@@ -3,6 +3,7 @@
 **Covers:** `src/NotepadDark10.App/Windows/BoxWindow.cs`, `src/NotepadDark10.App/Windows/MessageBoxWindow.cs`,
 `src/NotepadDark10.App/Windows/SavePromptWindow.cs`, `src/NotepadDark10.App/Services/WindowBoxes.cs`,
 `src/NotepadDark10.App/Themes/Controls/Buttons.xaml`, `src/NotepadDark10.App/Interop/Shell32.cs`,
+`src/NotepadDark10.App/Interop/User32.cs`,
 `src/NotepadDark10.Core/Shell/Message.cs`, `src/NotepadDark10.Core/Shell/Messages.cs`,
 `src/NotepadDark10.Core/Shell/MessageBoxLayout.cs`, `src/NotepadDark10.Core/Shell/SavePromptLayout.cs`
 and `src/NotepadDark10.Core/Shell/BoxText.cs`.

@@ -17,6 +17,7 @@
 
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -102,14 +103,28 @@ public partial class MainWindow : Window
 
     /// <summary>Whether Windows may end the session (R-026): asks to save the changes first. WPF closes the window after a yes, which then asks nothing more.</summary>
     /// <returns>False when the window is to stay.</returns>
-    internal bool ConfirmSessionEnd() => isSessionEnding = isSessionEnding || Model.RequestClose();
+    internal bool ConfirmSessionEnd() => isSessionEnding = isSessionEnding || Model.RequestSessionEnd();
 
     /// <summary>Closes the window only when its changes are saved or given up (R-026).</summary>
     /// <param name="e">Cancelled to keep the window.</param>
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        e.Cancel = e.Cancel || (!isSessionEnding && !Model.RequestClose());
+        if (e.Cancel || isSessionEnding)
+        {
+            return;
+        }
+
+        try
+        {
+            e.Cancel = !Model.RequestClose();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Were it to go on to the dispatcher, WPF would close the window, its changes lost.
+            e.Cancel = true;
+            Model.ReportReadError(error);
+        }
     }
 
     /// <summary>Windows' services for a window, whose dialogs and boxes open over it.</summary>

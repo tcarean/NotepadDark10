@@ -520,7 +520,6 @@ public class TextAreaTests
         });
     }
 
-    /// <summary>Light is Windows' colours, not copies of them, or its visual style's where Notepad's are those (R-014).</summary>
     /// <summary>While a large file is saved nothing edits the text or moves the caret (R-056); the wheel scrolls.</summary>
     [Fact]
     public void R056_WhileItTakesNoInput_TheTextAndTheCaretStay()
@@ -628,6 +627,7 @@ public class TextAreaTests
         }
     }
 
+    /// <summary>Light is Windows' colours, not copies of them, or its visual style's where Notepad's are those (R-014).</summary>
     [Fact]
     public void ThePaletteLight_HoldsEveryKey_InWindowsColours()
     {

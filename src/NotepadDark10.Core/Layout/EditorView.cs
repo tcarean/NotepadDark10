@@ -896,7 +896,11 @@ public sealed class EditorView
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Takes on an edit: the lines shown keep their numbers, and the maps of long lines what still holds of them.</summary>
+    /// <summary>
+    /// Takes on an edit: the lines shown keep their numbers, and the maps of long lines what still
+    /// holds of them. The editor has the new text already, so the view goes on with it whatever of a
+    /// held file cannot be read here (R-078): the next layout pass or key that needs it tells.
+    /// </summary>
     /// <param name="sender">The editor.</param>
     /// <param name="e">What changed.</param>
     private void OnEditorChanged(object? sender, EditorChangedEventArgs e)
@@ -912,43 +916,77 @@ public sealed class EditorView
         rowsAfterEdit = e.Changes.HasFlag(EditorChanges.Document);
         if (rowsAfterEdit)
         {
-            bool known = reader.TryGetLineNumber(TopOffset, out long line);
-            if (!ReferenceEquals(reader.Document.Added, Editor.Document.Added))
+            // What the text before left goes first, before any read, which can fail.
+            DocumentReader before = reader;
+            reader = new DocumentReader(Editor.Document);
+            walker?.Reader = reader;
+            if (!ReferenceEquals(before.Document.Added, reader.Document.Added))
             {
                 widestSeen = 0;
             }
 
-            DocumentReader before = reader;
-            reader = new DocumentReader(Editor.Document);
-            walker?.Reader = reader;
             rows = null;
             caretRow = null;
             caretX = null;
             lastTop = null;
             longest = null;
             clickedWord = null;
-            if (e.Edit is not { } edit)
+            if (e.Edit is not { } edit
+                || ((edit.RemovedLength != 0 || edit.InsertedLength != 0) && !TryRead(() => UpdateLongLines(edit, before))))
             {
                 ForgetLongLines();
             }
-            else if (edit.RemovedLength != 0 || edit.InsertedLength != 0)
-            {
-                UpdateLongLines(edit, before);
-            }
 
-            // While a large file was saved the view may have been scrolled: further down it moved by
-            // as much as the line it showed as the save began; above that line, what was typed is
-            // more likely below it.
-            long top = e.ViewTop is { } moved && TopOffset >= moved.Before ? TopOffset + moved.After - moved.Before : TopOffset;
-            TopOffset = known && reader.TryGetLineStart(line, out long start) ? start : LineStartNear(top);
-            PullBack();
+            TopOffset = TopAfter(e, before);
+            TryRead(PullBack);
             if (e.Edit is null)
             {
-                ResumePendingMove();
+                TryRead(ResumePendingMove);
             }
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// The view's top in the text after a change: the line of the same number, or the one near the
+    /// same place while the lines are not counted. When neither can be read it is the same place if
+    /// the change left that a line's start, else the text's start.
+    /// </summary>
+    /// <param name="e">What changed.</param>
+    /// <param name="before">The text before.</param>
+    /// <returns>The start of a line of the text now.</returns>
+    private long TopAfter(EditorChangedEventArgs e, DocumentReader before)
+    {
+        // While a large file was saved the view may have been scrolled: further down it moved by
+        // as much as the line it showed as the save began; above that line, what was typed is
+        // more likely below it.
+        long near = e.ViewTop is { } moved && TopOffset >= moved.Before ? TopOffset + moved.After - moved.Before : TopOffset;
+        bool stays = e.Edit is { } edit && (edit.Start > TopOffset || edit is { RemovedLength: 0, InsertedLength: 0 });
+        long? top = null;
+        TryRead(() => top = before.TryGetLineNumber(TopOffset, out long line) && reader.TryGetLineStart(line, out long start) ? start : null);
+        if (top is null)
+        {
+            TryRead(() => top = LineStartNear(near));
+        }
+
+        return top ?? (stays ? TopOffset : 0);
+    }
+
+    /// <summary>Does what reads the text, which a held file can stop.</summary>
+    /// <param name="read">What reads.</param>
+    /// <returns>False when the file could not be read; any other error goes on.</returns>
+    private static bool TryRead(Action read)
+    {
+        try
+        {
+            read();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Goes on with a move that waited for a map, and has those made after it done.</summary>

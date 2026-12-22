@@ -24,6 +24,7 @@ using NotepadDark10.Core.Shell;
 using NotepadDark10.Core.Text;
 using NotepadDark10.Tests.Editing;
 using NotepadDark10.Tests.Layout;
+using NotepadDark10.Tests.Text;
 using Xunit;
 
 namespace NotepadDark10.Tests.Shell;
@@ -344,6 +345,49 @@ public sealed class FileFlowTests : IDisposable
         Assert.Equal((1, false), (prompt.Asked, prompt.Second));
     }
 
+    /// <summary>
+    /// Windows ends the session while the Open dialog shows: a text with no changes does not hold it,
+    /// one whose changes were given up only to open another file does, as they are still there.
+    /// </summary>
+    [Fact]
+    public void R026_TheSessionEndingWhileADialogShows_IsHeldByChangesAlone()
+    {
+        WindowModel model = Opened("list.txt", "abc"u8);
+        List<(bool Close, bool SessionEnd)> answers = [];
+        files.WhileOpenShows = () => answers.Add((model.RequestClose(), model.RequestSessionEnd()));
+        files.OpenAnswers.Enqueue(null);
+        model.Execute(CommandId.Open);
+
+        model.Editor.TypeText("x");
+        files.PromptAnswers.Enqueue(SaveAnswer.DontSave);
+        files.OpenAnswers.Enqueue(null);
+        model.Execute(CommandId.Open);
+
+        Assert.Equal([(false, true), (false, false)], answers);
+        Assert.Equal(["open", $"prompt {In("list.txt")}", "open"], files.Log);
+    }
+
+    /// <summary>A large file being written holds the session though its text has no changes, so that it is not cut short.</summary>
+    [Fact]
+    public void R026_TheSessionEndingWhileALargeFileIsWritten_IsHeld()
+    {
+        byte[] lines = new byte[WindowModel.BackgroundLimit + 1];
+        Array.Fill(lines, (byte)'a');
+        for (int i = 99; i < lines.Length; i += 100)
+        {
+            lines[i] = (byte)'\n';
+        }
+
+        WindowModel model = Opened("large.txt", lines);
+        bool? ends = null;
+        files.Meanwhile = () => ends = model.RequestSessionEnd();
+
+        model.Execute(CommandId.Save);
+
+        Assert.False(ends);
+        Assert.True(model.RequestSessionEnd());
+    }
+
     /// <summary>The status bar of a file with each line end, and of one that mixes them.</summary>
     [Theory]
     [InlineData("a\r\nb", " Windows (CRLF)")]
@@ -459,6 +503,28 @@ public sealed class FileFlowTests : IDisposable
         {
             File.SetAttributes(path, FileAttributes.Normal);
         }
+    }
+
+    /// <summary>
+    /// A file that cannot be written opens Save As before string 27 asks about its characters, as
+    /// Notepad opens the file before it asks.
+    /// </summary>
+    [Fact]
+    public void R030_CtrlSOnAReadOnlyAnsiFile_OpensSaveAs_BeforeItAsksAboutItsCharacters()
+    {
+        string path = Write("ro.txt", [0xE9]);
+        WindowModel model = Open(path);
+        Assert.Equal(TextEncodingKind.Ansi, model.Editor.Document.Encoding);
+        model.Editor.TypeText("\u0103");
+        files.Log.Clear();
+        files.MessageAnswers.Enqueue(MessageButton.Cancel);
+        files.SaveAsAnswers.Enqueue(null);
+        File.SetAttributes(path, FileAttributes.ReadOnly);
+
+        model.Execute(CommandId.Save);
+
+        Assert.Equal(["save as ro.txt Ansi"], files.Log);
+        Assert.Equal("*ro.txt" + Title, model.Title);
     }
 
     /// <summary>Once the name is chosen a failure is told: string 26 where Windows denies access, else Windows' text.</summary>
@@ -626,6 +692,60 @@ public sealed class FileFlowTests : IDisposable
         Assert.Equal(("Reached the end of the file.", MessageIcon.Warning), (message.Text, message.Icon));
     }
 
+    /// <summary>New and Open let go of a file that can no longer be read, and the window shows the other text.</summary>
+    [Theory]
+    [InlineData(CommandId.New, "", "Untitled")]
+    [InlineData(CommandId.Open, "other", "other.txt")]
+    public void R078_OnceTheFileCannotBeRead_AnotherTextShowsAllTheSame(CommandId command, string text, string name)
+    {
+        WindowModel model = Failing(out FailingSource source);
+        files.OpenAnswers.Enqueue(new OpenChoice(Write("other.txt", "other"u8), null));
+        bool told = false;
+        model.Changed += (_, _) => told = true;
+        source.FailAfter(0);
+
+        model.Execute(command);
+
+        Assert.Equal((text, name + Title, true), (TopLine(model), model.Title, told));
+        Assert.Empty(files.Messages);
+    }
+
+    /// <summary>What is typed over the whole text of such a file is there to see, to select and to save.</summary>
+    [Fact]
+    public void R078_OnceTheFileCannotBeRead_WhatIsTypedOverItAll_ShowsAndIsSaved()
+    {
+        WindowModel model = Failing(out FailingSource source);
+        source.FailAfter(0);
+        model.Execute(CommandId.SelectAll);
+
+        model.Editor.TypeText("notes");
+        model.View.SelectWordAtPoint(20, 5);
+
+        Assert.Equal(("notes", "*big.log" + Title), (TopLine(model), model.Title));
+        Assert.Equal((0L, 5L), (model.Editor.SelectionStart, model.Editor.SelectionEnd));
+        model.Execute(CommandId.Save);
+        Assert.Equal("notes", File.ReadAllText(In("big.log")));
+    }
+
+    /// <summary>
+    /// Closing, then Save, then Save As in ANSI, which looks through the text for characters ANSI
+    /// cannot hold: what cannot be read is told, and the window stays with its changes.
+    /// </summary>
+    [Fact]
+    public void R078_OnceTheFileCannotBeRead_SavingItInAnsi_TellsWhy_AndTheWindowStays()
+    {
+        WindowModel model = Failing(out FailingSource source);
+        model.Editor.TypeText("x");
+        source.FailAfter(0);
+        files.PromptAnswers.Enqueue(SaveAnswer.Save);
+        files.SaveAsAnswers.Enqueue(new SaveAsChoice(In("ansi.txt"), TextEncodingKind.Ansi));
+
+        Assert.False(model.RequestClose());
+
+        Assert.Equal([$"prompt {In("big.log")}", "save as big.log Utf8", "message Reached the end of the file."], files.Log);
+        Assert.Equal((true, false), (model.HasChanges, File.Exists(In("ansi.txt"))));
+    }
+
     /// <summary>
     /// The view keeps its top line across a save that reads the text anew before its lines are
     /// counted, though what was typed above it takes other positions in the file.
@@ -683,6 +803,17 @@ public sealed class FileFlowTests : IDisposable
     /// <summary>A new window.</summary>
     private WindowModel NewWindow() =>
         Track(new WindowModel(TextDocument.CreateEmpty(1252), new FixedMeasurer(), files.Services(new FakeClipboard(), new NoShell(), new NoClock())));
+
+    /// <summary>A window on a file whose reads can fail, <c>big.log</c>, scrolled down.</summary>
+    private WindowModel Failing(out FailingSource source)
+    {
+        string text = string.Concat(Enumerable.Range(0, 4000).Select(i => $"line {i:0000}\r\n"));
+        WindowModel model = Track(new WindowModel(
+            FailingSource.Document(text, In("big.log"), out source), new FixedMeasurer(), files.Services(new FakeClipboard(), new NoShell(), new NoClock())));
+        model.View.ScrollTo(3000);
+        Assert.Equal("line 3000", TopLine(model));
+        return model;
+    }
 
     /// <summary>A window on a new file, opened through its command; what that asked is taken off the log.</summary>
     private WindowModel Opened(string name, ReadOnlySpan<byte> bytes)

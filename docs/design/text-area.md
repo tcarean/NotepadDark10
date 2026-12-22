@@ -110,6 +110,12 @@ when they are asked for and dropped when the text or the top changes; their layo
 their text (up to 256 Ki characters), so an edit lays out only the row it changed, and `TextArea`
 keeps the visual of each layout, so it draws only that row.
 
+By the time the view hears of an edit the editor has the new text, so `OnEditorChanged` goes on with it
+whatever of a held file cannot be read then (R-078): it lets go of the old text before its first read,
+forgets the long lines when it cannot tell what became of them, and, when it can find the top neither by
+its line's number nor by its place, stays where it is if the edit came after that line's start, else goes
+to the text's start. It tells nobody: the next layout pass or key that needs the missing part does.
+
 `RowOfCaret` gives the caret's row from the top, with -1 and `RowsPerPage` for the rows just
 outside, and one further for any line beyond them. Up, Down, Page Up, Page Down, a click and a
 drag all limit themselves to -1 to `RowsPerPage`: that one rule gives every case measured in

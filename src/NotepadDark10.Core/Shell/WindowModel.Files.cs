@@ -42,11 +42,18 @@ public sealed partial class WindowModel
     public bool HasChanges => Editor.IsModified && (Editor.Document.Path is not null || Editor.Document.Length > 0);
 
     /// <summary>
-    /// Whether the window may close, or Windows end the session (R-026): asks to save the changes,
-    /// and saves them. While another flow is under way it may not.
+    /// Whether the window may close (R-026): asks to save the changes, and saves them. While another
+    /// flow is under way it may not.
     /// </summary>
     /// <returns>False when it is to stay.</returns>
     public bool RequestClose() => InFlow(ConfirmDiscard);
+
+    /// <summary>
+    /// Whether Windows may end the session (R-026): asks as <see cref="RequestClose"/>. With no
+    /// changes a dialog or a box that shows does not hold it, only a large file being opened or saved.
+    /// </summary>
+    /// <returns>False to hold the session.</returns>
+    public bool RequestSessionEnd() => (!IsBusy && !HasChanges) || RequestClose();
 
     /// <summary>Tells the user that an edit was refused, with string 7 (R-052, R-054).</summary>
     /// <param name="result">What the edit did; nothing shows unless it was over a limit.</param>
@@ -167,8 +174,13 @@ public sealed partial class WindowModel
         TextDocument document = Editor.Document;
         if (encoding == TextEncodingKind.Ansi)
         {
-            if (!TryWork(document.Length, () => DocumentSaver.HasCharactersAnsiCannotHold(document), out bool loses)
-                || (loses && Services.MessageBoxes.Show(Messages.LosesUnicode(path)) != MessageButton.Ok))
+            // Before string 27: in Notepad the file saved to is there by the time that asks.
+            if (!isChosen && !DocumentSaver.CanWrite(path))
+            {
+                return SaveAs();
+            }
+
+            if (!ConfirmLosses(document, path))
             {
                 return false;
             }
@@ -200,6 +212,24 @@ public sealed partial class WindowModel
             _ => Messages.WindowsError(result.Win32Error, Messages.CannotCreate(path)),
         });
         return false;
+    }
+
+    /// <summary>Asks string 27 before a text is saved in ANSI, when it has characters ANSI cannot hold (R-025).</summary>
+    /// <param name="document">The text.</param>
+    /// <param name="path">The file it is saved to.</param>
+    /// <returns>Whether to save it; false also when it could not be looked through, which is told.</returns>
+    private bool ConfirmLosses(TextDocument document, string path)
+    {
+        try
+        {
+            return TryWork(document.Length, () => DocumentSaver.HasCharactersAnsiCannotHold(document), out bool loses)
+                && (!loses || Services.MessageBoxes.Show(Messages.LosesUnicode(path)) == MessageButton.Ok);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ReportReadError(e);
+            return false;
+        }
     }
 
     /// <summary>Puts another text in the window, the view at its start.</summary>
