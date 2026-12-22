@@ -162,7 +162,8 @@ public class TextArea : FrameworkElement
         }
 
         this.clipboard = clipboard;
-        View = new EditorView(editor, Measurer);
+        // After what the user does meanwhile: many maps can come at once.
+        View = new EditorView(editor, Measurer) { Post = action => Dispatcher.BeginInvoke(DispatcherPriority.Background, action) };
         View.Changed += (_, _) => InvalidateArrange();
         InvalidateArrange();
     }
@@ -181,8 +182,9 @@ public class TextArea : FrameworkElement
     /// <summary>Does what a key does in Notepad's text area.</summary>
     /// <param name="key">The key, by its virtual key, so that the keyboard layout does not matter.</param>
     /// <param name="modifiers">What is held with it.</param>
+    /// <param name="isRepeat">Whether it is held down and repeats.</param>
     /// <returns>Whether the key is the text area's.</returns>
-    internal bool Press(Key key, ModifierKeys modifiers)
+    internal bool Press(Key key, ModifierKeys modifiers, bool isRepeat = false)
     {
         // With Alt a key is a menu's, or with Ctrl, as AltGr, a character to come.
         if (View is not { } view || (modifiers & (ModifierKeys.Alt | ModifierKeys.Windows)) != 0)
@@ -193,6 +195,13 @@ public class TextArea : FrameworkElement
         Editor editor = view.Editor;
         bool control = modifiers.HasFlag(ModifierKeys.Control);
         bool shift = modifiers.HasFlag(ModifierKeys.Shift);
+
+        // A held key goes on as fast as the maps of long lines come, and stops when it is let go.
+        if (isRepeat && !control && view.IsMoveWaiting && key is Key.Up or Key.Down or Key.PageUp or Key.PageDown)
+        {
+            return true;
+        }
+
         switch (key)
         {
             case Key.Left when control: editor.MoveWordLeft(shift); break;
@@ -345,6 +354,7 @@ public class TextArea : FrameworkElement
             ShowRows(view, finalSize);
             ShowSelection(view);
             ShowCaret(view);
+            Cursor = view.IsWaiting ? Cursors.Wait : Cursors.IBeam;
             Updated?.Invoke(this, EventArgs.Empty);
         }
 
@@ -362,7 +372,7 @@ public class TextArea : FrameworkElement
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        e.Handled = e.Handled || Press(e.Key, e.KeyboardDevice.Modifiers);
+        e.Handled = e.Handled || Press(e.Key, e.KeyboardDevice.Modifiers, e.IsRepeat);
     }
 
     /// <summary>
@@ -527,12 +537,16 @@ public class TextArea : FrameworkElement
         return new Rect(r.X / scale, r.Y / scale, r.Width / scale, r.Height / scale);
     }
 
-    /// <summary>Where a row's origin is, in WPF's units.</summary>
+    /// <summary>
+    /// Where the origin of a row's layout is, in WPF's units. Of a long line it is the stretch's,
+    /// whose distance from the view's left edge is found in whole pixels first, so that a row far
+    /// along the line is drawn as sharply as at its start.
+    /// </summary>
     /// <param name="view">The view.</param>
     /// <param name="row">The row, from the top.</param>
     /// <returns>The point.</returns>
     private Vector OriginOf(EditorView view, int row) =>
-        new Vector(Scaled(LeftMargin) - view.HorizontalOffset, (double)row * Measurer.LineHeight) / Measurer.PixelsPerDip;
+        new Vector(Scaled(LeftMargin) + (view.Rows[row].LayoutX - view.HorizontalOffset), (double)row * Measurer.LineHeight) / Measurer.PixelsPerDip;
 
     /// <summary>Places a visual for each row, drawing only the rows that were not shown before.</summary>
     /// <param name="view">The view.</param>

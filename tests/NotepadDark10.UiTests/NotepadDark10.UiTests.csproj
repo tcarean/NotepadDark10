@@ -24,6 +24,11 @@
     <ProjectReference Include="..\..\src\NotepadDark10.App\NotepadDark10.App.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The acceptance figures this project measures, those that need WPF's text (ValidationTests). -->
+    <Content Include="..\..\docs\validation.json" Link="docs\validation.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- AppProcess starts the NotepadDark10.exe this build made, in the App's own output folder.
        Its path is written into this assembly as the metadata NotepadDark10Exe, so no test
        searches for it. The App's resolved reference is NotepadDark10.dll; the program is the

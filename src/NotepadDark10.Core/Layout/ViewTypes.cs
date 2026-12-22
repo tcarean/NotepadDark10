@@ -24,12 +24,35 @@ namespace NotepadDark10.Core.Layout;
 /// <param name="Height">Its height.</param>
 public readonly record struct PixelRect(int X, int Y, int Width, int Height);
 
-/// <summary>A row of the view.</summary>
+/// <summary>
+/// A row of the view. Its layout holds the whole line, or of a long line the stretch around what
+/// the view shows, which starts at <see cref="LayoutStart"/>, <see cref="LayoutX"/> pixels from
+/// the line's start.
+/// </summary>
 /// <param name="Start">The document position of its first character.</param>
 /// <param name="End">The position of its line break, or the text's end.</param>
 /// <param name="Next">The position after its line break; <paramref name="End"/> on the last line.</param>
-/// <param name="Layout">Where its characters stand.</param>
-public sealed record ViewRow(long Start, long End, long Next, RowLayout Layout);
+/// <param name="Layout">Where the characters of its layout stand, from <see cref="LayoutX"/>.</param>
+public sealed record ViewRow(long Start, long End, long Next, RowLayout Layout)
+{
+    /// <summary>Whether the row is a long line, of which the layout holds a stretch.</summary>
+    public bool IsLong { get; init; }
+
+    /// <summary>Whether the stretch to show is not known yet: the line's map is being made, and the layout is empty.</summary>
+    public bool IsWaiting { get; init; }
+
+    /// <summary>The document position of the layout's first character.</summary>
+    public long LayoutStart { get; init; } = Start;
+
+    /// <summary>The position after the layout's last character.</summary>
+    public long LayoutEnd { get; init; } = End;
+
+    /// <summary>The UTF-16 code units of the line before the layout's first character.</summary>
+    public long LayoutIndex { get; init; }
+
+    /// <summary>The x of the layout's origin from the line's start, in device pixels.</summary>
+    public long LayoutX { get; init; }
+}
 
 /// <summary>What a scroll bar shows.</summary>
 /// <param name="Value">Where the view is, from 0.</param>

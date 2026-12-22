@@ -71,6 +71,42 @@ public partial class TextMetricsTests
         });
     }
 
+    /// <summary>
+    /// What a measurer made for another thread measures comes back to the one it was made of, so
+    /// that the window does not measure again what a worker did; not to a measurer of another font.
+    /// </summary>
+    [Fact]
+    public void WidthsMeasuredOnAnotherThread_ComeBackToTheSameFont()
+    {
+        Ui.Run(() =>
+        {
+            WpfTextMeasurer consolas = Measurer("Consolas", 11);
+            WpfTextMeasurer arial = Measurer("Arial", 11);
+            Assert.True(consolas.KnowsAdvance('a'));
+            Assert.True(consolas.KnowsAdvance('\u0634'));
+            Assert.True(consolas.IsSimple('\u4E01'));
+            Assert.False(consolas.KnowsAdvance('\u4E01'));
+
+            Func<ITextMeasurer> make = consolas.ForOtherThreads();
+            ITextMeasurer? other = null;
+            int theirs = 0;
+            Thread worker = new(() =>
+            {
+                other = make();
+                Assert.True(other.TryGetSimpleAdvance('\u4E01', out theirs));
+            });
+            worker.Start();
+            worker.Join();
+            Assert.False(consolas.KnowsAdvance('\u4E01'));
+
+            arial.TakeWidths(other!);
+            Assert.False(arial.KnowsAdvance('\u4E01'));
+            consolas.TakeWidths(other!);
+            Assert.True(consolas.KnowsAdvance('\u4E01'));
+            Assert.Equal(theirs, Advance(consolas, '\u4E01'));
+        });
+    }
+
     [Fact]
     public void R041_InArial11_TheTabStopsAre64PixelsApart()
     {

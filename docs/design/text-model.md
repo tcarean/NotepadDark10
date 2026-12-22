@@ -134,8 +134,14 @@ Lookups descend by length (`PiecesFrom`, `PiecesBefore`, `Summarize`), by line b
 `DocumentReader` reads one snapshot; it keeps a buffer, so one reader belongs to one thread.
 `ReadChars` and `ReadCharsBack` decode piece by piece in chunks of at most 64 KiB, never
 splitting a surrogate pair. `LineStart`, `LineEnd` and `NextLineStart` scan the raw bytes for
-the nearest CR or LF with the codec, without the index. `NextCaretStop` and `PreviousCaretStop`
-step one text element (`StringInfo`), which makes a base and its combining marks, a surrogate
+the nearest CR or LF with the codec, without the index; `LineEnd` can stop at a limit, so that
+the view learns that a line is long without reading it to its end. `TryCountChars` and
+`TryCountLineBreaks` answer from the index alone, or not at all. `LineEnd` takes the end of a
+line that has no break in its first chunk from the index, when the scan has passed it, so End on
+a long line reads nothing along it. `CountLeading` counts the positions from one on whose raw
+bytes or typed code units an `ICodeUnitScan` passes, without decoding them, where each code unit
+is one position; a UTF-16 file ends the count. `NextCaretStop` and `PreviousCaretStop` step one
+text element (`StringInfo`), which makes a base and its combining marks, a surrogate
 pair and CR LF one step, as stage 01 measured; the previous stop reads 32 characters back, so a
 cluster longer than that is cut. `CountChars` and `OffsetOfColumn` use the index where it is
 known and decode where it is not.
@@ -148,7 +154,11 @@ buffer is always counted. Until then they return false, which the status bar sho
 (R-053). `IndexScanner` clears it: it reads the file from its origin in steps of 1 MiB, extends
 the index, publishes at most every 50 ms and at the end, and raises `FileText.Progress` each
 time, on its own thread. It notes the line end of the first break it meets (R-029); until one
-is met, and for a file with none, the text's line end is CRLF. `FileOpener` scans a file under
+is met, and for a file with none, the text's line end is CRLF. It also counts the longest line in
+UTF-16 code units (`FileText.LongestLine`), which the horizontal scroll bar of a long text
+follows: a line is counted only when its bytes could make it the longest, as no encoding takes
+fewer bytes than code units, and the part of a line a step ends in always, so that a line across
+steps is counted whole. The typed text is not in it. `FileOpener` scans a file under
 4 MiB before it returns and starts the scan on a background task otherwise. `Dispose` cancels
 the scan, waits for its step, and closes the file.
 

@@ -34,8 +34,15 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   measures the save of `big-1g.txt` after one edit (7.0 s).
 - The text area: the window shows an untitled text and edits it with the keyboard and the mouse as
   Notepad does with Word Wrap off, in Consolas 11, with both scroll bars (R-040, R-041; R-006,
-  R-010, R-042 and R-054 in part). Nothing opens or saves a file yet. A line over 4,096 characters
-  is drawn from its start alone for now.
+  R-010, R-042 and R-054 in part). Nothing opens or saves a file yet.
+- Lines of any length: a line over 8,192 positions is laid out only around what is shown and found
+  along through places kept every 64 KiB, so End, clicks, the selection and the horizontal scroll
+  bar reach anywhere along it (R-058 in part, which stage 15 closes in the program). The map of a
+  line over 1 MiB, or with much text to shape, is made on a worker while the window stays live,
+  with the wait cursor. The
+  horizontal bar of a long text follows the file's longest line, which the scan now counts. V-004
+  measures End on `one-line-100m.txt` (0.045 s). In such a line, words written from right to left are
+  ordered word by word.
 
 ### Changed
 

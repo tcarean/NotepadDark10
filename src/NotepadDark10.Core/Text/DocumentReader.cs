@@ -16,6 +16,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Globalization;
+using System.Runtime.InteropServices;
 
 namespace NotepadDark10.Core.Text;
 
@@ -209,13 +210,52 @@ public sealed class DocumentReader(TextDocument document)
         return -1;
     }
 
-    /// <summary>The end of the line that holds a position: the position of its line break, or the text's end.</summary>
+    /// <summary>
+    /// The end of the line that holds a position: the position of its line break, or the text's
+    /// end. A break further than a chunk away is found through the index when the scan has passed
+    /// it, so End on a long line does not read it to its end.
+    /// </summary>
     /// <param name="offset">The position.</param>
     /// <returns>The line's end, before its break.</returns>
     public long LineEnd(long offset)
     {
+        long limit = offset + ChunkBytes;
+        long near = LineEnd(offset, limit);
+        if (near != limit || near >= tree.Length)
+        {
+            return near;
+        }
+
+        if (TryGetLineNumber(offset, out long line))
+        {
+            if (TryGetLineStart(line + 1, out long next))
+            {
+                // A line break, CR LF too, is one caret stop.
+                return PreviousCaretStop(next);
+            }
+
+            if (TryGetLineCount(out long count) && count == line)
+            {
+                return tree.Length;
+            }
+        }
+
+        return LineEnd(offset, long.MaxValue);
+    }
+
+    /// <summary>The end of the line that holds a position, looked for up to a limit.</summary>
+    /// <param name="offset">The position.</param>
+    /// <param name="limit">The position not to look past; the search may read a chunk beyond it.</param>
+    /// <returns>The line's end, before its break, which can lie past the limit when a read found it there; else the limit or the text's end, whichever comes first.</returns>
+    internal long LineEnd(long offset, long limit)
+    {
         foreach ((Piece piece, long pieceStart) in tree.PiecesFrom(offset))
         {
+            if (pieceStart >= limit)
+            {
+                return limit;
+            }
+
             TextSource source = tree.Sources.Get(piece.Source);
             long low = piece.Start + (Math.Max(offset, pieceStart) - pieceStart);
             long high = piece.End;
@@ -238,10 +278,83 @@ public sealed class DocumentReader(TextDocument document)
                 }
 
                 low += take;
+                if (pieceStart + (low - piece.Start) >= limit)
+                {
+                    return limit;
+                }
             }
         }
 
-        return tree.Length;
+        return Math.Min(tree.Length, limit);
+    }
+
+    /// <summary>
+    /// Counts the positions from one on whose code units are all among some values, reading the
+    /// raw bytes without decoding them: where each code unit is one position, a byte of a file in
+    /// UTF-8 or an ANSI code page, or a typed one. A UTF-16 file, whose code units take two
+    /// positions, ends the count.
+    /// </summary>
+    /// <param name="offset">Where to start, on a character boundary.</param>
+    /// <param name="limit">The position not to pass.</param>
+    /// <param name="scan">Finds the first unit outside the values, all below 0x80, so that none leads a sequence in any encoding.</param>
+    /// <returns>The positions counted, up to the first unit that is not among the values.</returns>
+    internal long CountLeading(long offset, long limit, ICodeUnitScan scan)
+    {
+        long counted = 0;
+        foreach ((Piece piece, long pieceStart) in tree.PiecesFrom(offset))
+        {
+            if (pieceStart >= limit)
+            {
+                break;
+            }
+
+            TextSource source = tree.Sources.Get(piece.Source);
+            if (source.Codec.UnitBytes != source.UnitSize)
+            {
+                return counted;
+            }
+
+            long low = piece.Start + (Math.Max(offset, pieceStart) - pieceStart);
+            long high = piece.Start + (Math.Min(limit, pieceStart + piece.Length) - pieceStart);
+            while (low < high)
+            {
+                int take = (int)Math.Min(high - low, ChunkBytes / source.UnitSize);
+                Span<byte> raw = buffer.AsSpan(0, take * source.UnitSize);
+                source.Read(low, raw);
+                int at = source.UnitSize == 1 ? scan.IndexOfOther(raw) : scan.IndexOfOther(MemoryMarshal.Cast<byte, char>(raw));
+                if (at >= 0)
+                {
+                    return counted + at;
+                }
+
+                counted += take;
+                low += take;
+            }
+        }
+
+        return counted;
+    }
+
+    /// <summary>The line breaks between two positions, if the index knows them: a range read alone, so an LF first counts.</summary>
+    /// <param name="from">The first position.</param>
+    /// <param name="to">The position after the last.</param>
+    /// <param name="count">The breaks.</param>
+    /// <returns>Whether the index knows them.</returns>
+    internal bool TryCountLineBreaks(long from, long to, out long count)
+    {
+        count = from < to ? tree.Summarize(from, to).LineBreaks : 0;
+        return count >= 0;
+    }
+
+    /// <summary>The UTF-16 code units between two positions, if the index knows them; nothing is decoded.</summary>
+    /// <param name="from">The first position.</param>
+    /// <param name="to">The position after the last.</param>
+    /// <param name="count">The code units.</param>
+    /// <returns>Whether the index knows them.</returns>
+    internal bool TryCountChars(long from, long to, out long count)
+    {
+        count = tree.Summarize(from, to).Utf16Length;
+        return count >= 0;
     }
 
     /// <summary>The start of the line after the one that holds a position; the text's end on the last line.</summary>

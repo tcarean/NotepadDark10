@@ -15,16 +15,19 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using NotepadDark10.App.Controls;
 using NotepadDark10.App.Themes;
 using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Text;
+using Xunit;
 
 namespace NotepadDark10.UiTests.Controls;
 
@@ -62,6 +65,22 @@ internal sealed class TextAreaStage : IDisposable
     /// <param name="text">The editor's text.</param>
     /// <param name="scale">The display's scaling; the size in pixels grows with it.</param>
     public TextAreaStage(string text = "", double scale = 1)
+        : this(TextDocument.CreateEmpty(1252), text, scale)
+    {
+    }
+
+    /// <summary>Lays out a text area that shows a document, a file's for instance.</summary>
+    /// <param name="document">The document, which the test disposes.</param>
+    public TextAreaStage(TextDocument document)
+        : this(document, string.Empty, 1)
+    {
+    }
+
+    /// <summary>Lays a text area out.</summary>
+    /// <param name="document">The editor's text before anything is typed.</param>
+    /// <param name="text">What is typed into it.</param>
+    /// <param name="scale">The display's scaling.</param>
+    private TextAreaStage(TextDocument document, string text, double scale)
     {
         this.scale = scale;
         source = new HwndSource(new HwndSourceParameters("TextAreaStage") { WindowStyle = 0 });
@@ -72,7 +91,7 @@ internal sealed class TextAreaStage : IDisposable
             root.Resources.Add(key, new SolidColorBrush(color));
         }
 
-        Editor = new Editor(TextDocument.CreateEmpty(1252));
+        Editor = new Editor(document);
         Editor.TypeText(text);
         Editor.MoveToStart(extend: false);
         root.Children.Add(Area);
@@ -109,6 +128,23 @@ internal sealed class TextAreaStage : IDisposable
         root.Measure(size);
         root.Arrange(new Rect(size));
         root.UpdateLayout();
+    }
+
+    /// <summary>Lets the dispatcher run what a worker posted, until no move or row waits for a long line's map, and lays out again.</summary>
+    /// <param name="most">The longest wait.</param>
+    public void WaitForMaps(TimeSpan most)
+    {
+        Stopwatch waited = Stopwatch.StartNew();
+        while (Area.View!.IsWaiting)
+        {
+            Assert.True(waited.Elapsed < most, $"no map came back in {most}");
+            Thread.Yield();
+            DispatcherFrame frame = new();
+            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, () => frame.Continue = false);
+            Dispatcher.PushFrame(frame);
+        }
+
+        Update();
     }
 
     /// <summary>Selects a range, the caret at its second end.</summary>

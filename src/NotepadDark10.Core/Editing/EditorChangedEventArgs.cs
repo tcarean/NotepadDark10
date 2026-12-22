@@ -34,10 +34,20 @@ public enum EditorChanges
     Modified = 4,
 }
 
+/// <summary>Where an edit changed the text: a range of the text before it replaced by one of the text after it.</summary>
+/// <param name="Start">The range's start, the same in both texts.</param>
+/// <param name="RemovedLength">The positions of the text before that were taken out.</param>
+/// <param name="InsertedLength">The positions of the text after that were put in; both 0 when the text is the same, as after a save that goes on over the same pieces.</param>
+public readonly record struct TextEdit(long Start, long RemovedLength, long InsertedLength);
+
 /// <summary>Tells what changed, once for a whole edit or move.</summary>
 /// <param name="changes">What changed.</param>
-public sealed class EditorChangedEventArgs(EditorChanges changes) : EventArgs
+/// <param name="edit">Where the text changed, with <see cref="EditorChanges.Document"/>; null when it may have changed anywhere.</param>
+public sealed class EditorChangedEventArgs(EditorChanges changes, TextEdit? edit = null) : EventArgs
 {
     /// <summary>What changed, never <see cref="EditorChanges.None"/>.</summary>
     public EditorChanges Changes { get; } = changes;
+
+    /// <summary>Where the text changed when <see cref="Changes"/> has <see cref="EditorChanges.Document"/>; null when it may have changed anywhere, or every position with it, as when another text was loaded or a save read the text anew from the saved file.</summary>
+    public TextEdit? Edit { get; } = edit;
 }

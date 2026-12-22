@@ -57,6 +57,31 @@ public class DocumentReaderTests
         return new string(chars, 0, n);
     }
 
+    /// <summary>The end of a line longer than a chunk is the same whether the index gives it or a read along the line finds it.</summary>
+    [Theory]
+    [InlineData("\r\n", TextEncodingKind.Utf8)]
+    [InlineData("\n", TextEncodingKind.Utf8)]
+    [InlineData("\r", TextEncodingKind.Utf8)]
+    [InlineData("\r\n", TextEncodingKind.Utf16LE)]
+    [InlineData("", TextEncodingKind.Utf8)]
+    public void LineEnd_OfALongLine_IsTheSameFromTheIndex(string lineBreak, TextEncodingKind kind)
+    {
+        string text = "first\r\n" + new string('é', 100_000) + "e\u0301" + lineBreak + (lineBreak.Length > 0 ? "next" : string.Empty);
+        long expected = new DocumentReader(Doc(text, kind, scan: false)).LineEnd(20);
+        Assert.Equal(expected, new DocumentReader(Doc(text, kind)).LineEnd(20));
+        long start = kind == TextEncodingKind.Utf8 ? 7 : 14;
+        Assert.Equal(start + Encoding.GetEncoding(kind == TextEncodingKind.Utf8 ? "utf-8" : "utf-16").GetByteCount(text.AsSpan(7, 100_002)), expected);
+    }
+
+    /// <summary>A CR in the file and an LF typed after it are one break for the index too.</summary>
+    [Fact]
+    public void LineEnd_OfALongLine_BeforeACrAndATypedLf_IsTheCr()
+    {
+        string line = new('a', 100_000);
+        TextDocument doc = Doc(line + "\rnext").Replace(100_001, 0, "\n");
+        Assert.Equal(100_000, new DocumentReader(doc).LineEnd(5));
+    }
+
     [Fact]
     public void ReadChars_GoesAcrossPieces()
     {

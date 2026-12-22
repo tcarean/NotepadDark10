@@ -33,6 +33,17 @@
       "expected": 7.0,
       "tolerance": 4.0,
       "measuredOn": "2026-12-20, reference machine, warm cache, the copy flushed to the disk first (four runs: 7.095, 6.966, 6.734, 7.889 s)"
+    },
+    {
+      "id": "V-004",
+      "requirement": "R-058",
+      "file": "one-line-100m.txt",
+      "measures": "seconds from End in a text area showing the file, read into memory, indexed and drawn once, until the layout pass has drawn the caret at the line's end and the column is 104,857,601; the bitmap the caret and the last character are then read from is made after the clock",
+      "unit": "s",
+      "limit": 0.2,
+      "expected": 0.045,
+      "tolerance": 0.1,
+      "measuredOn": "2026-12-21, reference machine, warm cache, the processor 35 to 76 % busy with another session's builds (four runs: 0.032, 0.047, 0.066, 0.028 s)"
     }
   ]
 }
