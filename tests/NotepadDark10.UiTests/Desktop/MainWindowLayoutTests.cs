@@ -182,7 +182,8 @@ public class MainWindowLayoutTests
     /// Shift+F10 and the Menu key open the text area's context menu, as right-click does (R-012),
     /// where Notepad's opens: from the text area's centre, whole pixels, to its left where Windows
     /// drops menus to the left of the hand, below it, or above it where the work area's bottom
-    /// leaves no room (`docs/notepad-reference.md`, "Where a menu opens").
+    /// leaves no room (`docs/notepad-reference.md`, "Where a menu opens"). A right-click while that
+    /// menu is open opens it again at the mouse.
     /// </summary>
     [Fact]
     public void R012_ShiftF10AndTheMenuKey_OpenTheContextMenu()
@@ -195,26 +196,49 @@ public class MainWindowLayoutTests
         foreach ((int top, bool above) in new[] { ((int)NotepadWindow.Y, false), (bottom - 400, true) })
         {
             input.Place((int)NotepadWindow.X, top, 800, 600);
-            Rect area = program.MainWindow.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document)).Current.BoundingRectangle;
+            Rect area = TextAreaOf(program.MainWindow);
             Point centre = new(area.X + Math.Floor(area.Width / 2), area.Y + Math.Floor(area.Height / 2));
             foreach ((ushort key, ushort[] held) in new[] { ((ushort)0x79, new ushort[] { 0x10 }), ((ushort)0x5D, Array.Empty<ushort>()) })
             {
                 input.Press(key, held);
                 input.Settle();
-                AutomationElement? menu = OpenContextMenu(program.MainWindow);
-                Assert.NotNull(menu);
-                Rect frame = menu.Current.BoundingRectangle;
-                double x = SystemParameters.MenuDropAlignment ? frame.Right : frame.Left;
-                double y = above ? frame.Bottom : frame.Top;
-                Assert.True(
-                    Math.Abs(x - centre.X) <= Tolerance && Math.Abs(y - centre.Y) <= Tolerance,
-                    $"the menu {frame}, the text area's centre {centre}");
+                CheckMenuFrom(centre, above);
                 input.Press(Escape);
                 input.Settle();
                 Assert.Null(OpenContextMenu(program.MainWindow));
             }
         }
+
+        // WPF opens the menu again on the right button's release, before it has let go of the
+        // keyboard's opening (it does so only once the menu's window is gone).
+        input.Place((int)NotepadWindow.X, (int)NotepadWindow.Y, 800, 600);
+        Rect text = TextAreaOf(program.MainWindow);
+        input.Press(0x5D);
+        input.Settle();
+        Assert.NotNull(OpenContextMenu(program.MainWindow));
+        Point click = new(text.X + 100, text.Y + 100);
+        input.RightClick(((int)click.X, (int)click.Y));
+        input.Settle();
+        CheckMenuFrom(click, above: false);
+        input.Press(Escape);
+        input.Settle();
+
+        void CheckMenuFrom(Point point, bool above)
+        {
+            AutomationElement? menu = OpenContextMenu(program.MainWindow);
+            Assert.NotNull(menu);
+            Rect frame = menu.Current.BoundingRectangle;
+            double x = SystemParameters.MenuDropAlignment ? frame.Right : frame.Left;
+            double y = above ? frame.Bottom : frame.Top;
+            Assert.True(
+                Math.Abs(x - point.X) <= Tolerance && Math.Abs(y - point.Y) <= Tolerance,
+                $"the menu {frame}, from {point}");
+        }
     }
+
+    /// <summary>The text area's rectangle on the screen, its scroll bars included.</summary>
+    private static Rect TextAreaOf(AutomationElement window) =>
+        window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document)).Current.BoundingRectangle;
 
     /// <summary>Ctrl with the wheel zooms a step a notch, and the status bar shows it (R-045).</summary>
     [Fact]

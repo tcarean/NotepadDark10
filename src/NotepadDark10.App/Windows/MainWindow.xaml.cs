@@ -191,6 +191,14 @@ public partial class MainWindow : Window
                 owner.ClearValue(placement);
             }
         }
+
+        // WPF lets go of the menu's owner only once the menu's window is gone, some 150 ms after it
+        // closes; an opening before that, as a right-click while the menu is open, keeps the owner,
+        // and the menu would keep the last opening's values unless coerced again here.
+        foreach (DependencyProperty placement in PlacementValues)
+        {
+            contextMenu.CoerceValue(placement);
+        }
     }
 
     /// <summary>
