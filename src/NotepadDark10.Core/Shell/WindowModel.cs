@@ -36,7 +36,7 @@ public sealed record StatusBarTexts(string Message, string Position, string Zoom
 /// enabled and checked, the title and the status bar (docs/design/window-model.md). The App shows
 /// what it says and passes it the menus' commands and the keys.
 /// </summary>
-public sealed class WindowModel
+public sealed partial class WindowModel
 {
     /// <summary>The zoom of a new window, in percent (R-045).</summary>
     public const int DefaultZoom = 100;
@@ -72,10 +72,11 @@ public sealed class WindowModel
     /// <param name="document">The text; the editor releases its file when another takes its place.</param>
     /// <param name="measurer">The font the view lays the text out in first.</param>
     /// <param name="services">What it reaches the outside through.</param>
-    public WindowModel(TextDocument document, ITextMeasurer measurer, WindowServices services)
+    /// <param name="limits">The sizes past which an edit is refused; null for the requirements'.</param>
+    public WindowModel(TextDocument document, ITextMeasurer measurer, WindowServices services, EditorLimits? limits = null)
     {
         Services = services;
-        Editor = new Editor(document);
+        Editor = new Editor(document, limits);
         View = new EditorView(Editor, measurer);
         reader = new DocumentReader(document);
         Editor.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
@@ -88,7 +89,7 @@ public sealed class WindowModel
     /// </summary>
     public event EventHandler? Changed;
 
-    /// <summary>Raised when the window is to close: Exit and Ctrl+W.</summary>
+    /// <summary>Raised when the window is to close: Exit and Ctrl+W. Closing, the window asks <see cref="RequestClose"/>.</summary>
     public event EventHandler? CloseRequested;
 
     /// <summary>The services.</summary>
@@ -110,7 +111,7 @@ public sealed class WindowModel
     public bool IsWordWrapOn { get; private set; }
 
     /// <summary>The window's title (R-004).</summary>
-    public string Title => TitleFormatter.Format(Editor.IsModified, Editor.Document.Path);
+    public string Title => TitleFormatter.Format(HasChanges, Editor.Document.Path);
 
     /// <summary>
     /// The texts of the status bar's parts (R-046): the caret's line, or <c>?</c> while the scan
@@ -183,31 +184,36 @@ public sealed class WindowModel
 
     /// <summary>
     /// Does what a menu item does; a command that is not enabled does nothing, as Notepad's
-    /// accelerators do then, and so does a command whose stage of the plan has not come.
+    /// accelerators do then, and so does a command whose stage of the plan has not come, and any
+    /// command while a flow of the files is under way.
     /// </summary>
     /// <param name="command">The command.</param>
     public void Execute(CommandId command)
     {
-        if (!CanExecute(command))
+        if (inFlow || !CanExecute(command))
         {
             return;
         }
 
-        // The edits' results are dropped: string 7 for one over a limit is stage 08's to show.
+        EditResult result = EditResult.Done;
         switch (command)
         {
+            case CommandId.New: InFlow(New); return;
+            case CommandId.Open: InFlow(Open); return;
+            case CommandId.Save: InFlow(Save); return;
+            case CommandId.SaveAs: InFlow(SaveAs); return;
             case CommandId.NewWindow: Services.Shell.StartNewWindow(); return;
             case CommandId.Exit: CloseRequested?.Invoke(this, EventArgs.Empty); return;
-            case CommandId.Undo: Editor.Undo(); break;
-            case CommandId.Cut: Editor.Cut(Services.Clipboard); break;
-            case CommandId.Copy: Editor.Copy(Services.Clipboard); return;
-            case CommandId.Paste: Editor.Paste(Services.Clipboard); break;
-            case CommandId.Delete: Editor.DeleteForward(); break;
+            case CommandId.Undo: result = Editor.Undo(); break;
+            case CommandId.Cut: result = Editor.Cut(Services.Clipboard); break;
+            case CommandId.Copy: Report(Editor.Copy(Services.Clipboard)); return;
+            case CommandId.Paste: result = Editor.Paste(Services.Clipboard); break;
+            case CommandId.Delete: result = Editor.DeleteForward(); break;
             case CommandId.SearchWithBing: Services.Shell.OpenUrl(BingSearch.AddressFor(SelectionStart())); return;
 
             // Notepad's Select All does not scroll.
             case CommandId.SelectAll: Editor.SelectAll(); return;
-            case CommandId.TimeDate: Editor.TypeText(TimeDateFormatter.Format(Services.Clock.Now, Services.Culture)); break;
+            case CommandId.TimeDate: result = Editor.TypeText(TimeDateFormatter.Format(Services.Clock.Now, Services.Culture)); break;
             case CommandId.ZoomIn: SetZoom(Zoom + ZoomStep); return;
             case CommandId.ZoomOut: SetZoom(Zoom - ZoomStep); return;
             case CommandId.RestoreDefaultZoom: SetZoom(DefaultZoom); return;
@@ -219,6 +225,7 @@ public sealed class WindowModel
         }
 
         View.EnsureCaretVisible();
+        Report(result);
     }
 
     /// <summary>Does what a key does when it is an accelerator (R-010).</summary>

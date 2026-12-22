@@ -2,8 +2,8 @@
 
 One paragraph, written by the owner: what NotepadDark10 does, who uses it, what it is not. Not
 written yet: for now NotepadDark10 is a WPF application on .NET 10 that shows one window, titled
-`Untitled - Notepad Dark for Windows 10`, with Notepad's menus and status bar, whose text area
-edits an untitled text (ADR 0041); the plan `docs/plans/2026-12-18-notepad-dark-00-overview.md`
+`Untitled - Notepad Dark for Windows 10`, with Notepad's menus and status bar, that opens, edits
+and saves a text (ADR 0041); the plan `docs/plans/2026-12-18-notepad-dark-00-overview.md`
 builds the rest, one stage per task (ADR 0044).
 
 ## Commands

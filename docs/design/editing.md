@@ -116,6 +116,13 @@ waits for the map of a long line is such a move, so the window gives it up befor
    is tried again for 1.8 s: one of the 7 bare replaces of 1 GiB measured met such a hold,
    just after the new file was closed. `FilePermissions.Keep` is around each try, as below.
 
+`CanWrite` tells beforehand whether a save would be refused the file, so that the window opens Save As
+before string 27 asks (`window-model.md`, "The files"). It goes through the same `CheckTarget` and
+`MakeNewFile` as steps 1 and 2, on a new file that Windows deletes as it is closed, then waits for a hold
+on the target as step 4 does. A new reason to refuse a save belongs in one of those, or string 27 comes
+first again. It cannot tell what only the writing or the replace meets, nor a hold on a file the text
+holds too; a full disk it leaves to the save.
+
 | What fails | What is left |
 | --- | --- |
 | anything up to the replace | the target untouched, the new file deleted, a held file held as before; the new file is deleted also when somebody took the target away meanwhile, being no whole text |
@@ -163,12 +170,15 @@ A text read whole whose file is at most 256 MiB goes on as it is, with its undo 
 `ReadFrom` opens the saved file as R-059 says, checks by its size and time that it is the one
 written, and makes a new document over it. The time is read right after the replace, not before:
 `ReplaceFile` copies the target's named streams, as a download's `Zone.Identifier`, into the new
-file, which counts as a write. The caret, the anchor and the two ends of what the
-step put in are marks `EncodedTextWriter` followed while it wrote, so their places are exact in
-any encoding. What the step took out is copied into the new add buffer, as text, when it spans
-at most `SaveOptions.MaxUndoCopy` positions, and the step is dropped otherwise (ADR 0047). All of
-that happens on the saving thread; `CompleteSave` only takes the result on and releases the old
-file.
+file, which counts as a write. The caret, the anchor, the two ends of what the
+step put in and the start of the view's top line (`SaveRequest.ViewTop`, which the window adds) are
+marks `EncodedTextWriter` followed while it wrote, so their places are exact in
+any encoding. The view finds its place by how far that line moved (`EditorChangedEventArgs.ViewTop`),
+since it can be scrolled while the file is written, when the new file's lines are not counted that far
+yet and the line's number does not tell. What the step took out is copied into the new add buffer, as
+text, when it spans at most `SaveOptions.MaxUndoCopy` positions, and the step is dropped otherwise
+(ADR 0047). All of that happens on the saving thread; `CompleteSave` only takes the result on and
+releases the old file.
 
 A place can come to lie inside a character of the new file, where an edit brought two invalid
 halves together, and no position may (`text-model.md`). The caret and the anchor go to the

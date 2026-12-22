@@ -10,7 +10,7 @@ dated line below saying old value, new value and why.
 | --- | --- | --- | --- |
 | V-001 | `big-1g.txt` | 2026-12-19, warm cache | R-053: from `FileOpener.Open` until the line index is complete and counts 13,421,773 lines, within 10 s |
 | V-002 | `one-line-100m.txt` | 2026-12-19, warm cache | R-058: from `FileOpener.Open` until the file is indexed and counts 104,857,600 characters on 1 line, within 2.0 s |
-| V-003 | `big-1g.txt` | 2026-12-20, warm cache | R-056: a copy of the file saved over itself after one `x` typed at line 1, from `DocumentSaver.Save` until the text reads from the saved file, within 15 s |
+| V-003 | `big-1g.txt` | 2026-12-20, warm cache | R-056: a copy of the file saved over itself after one `x` typed at line 1, from the window model's Save until the text reads from the saved file and the title has lost its `*`, within 15 s |
 | V-004 | `one-line-100m.txt` | 2026-12-21, warm cache | R-058: from End in a text area showing the file, read into memory, indexed and drawn once, until the layout pass has drawn the caret at the line's end and the column is 104,857,601, within 0.2 s; the horizontal bar dragged to its end then shows the last character |
 
 Each case in `validation.json` carries its requirement, the large file it reads, what it
@@ -72,3 +72,6 @@ the figures.
   with `main`'s build under the same load it gave 14.627, 12.072, 9.214 s and `main`'s 10.478,
   11.708, 10.072 s: the load's, not this change's, whose save path is the same. Its figure stays,
   a finding for the owner.
+- 2026-12-22: V-003 measured from the window model's Save instead of `DocumentSaver.Save`, in stage 08:
+  8.998 s, one run. The model adds nothing that takes time to the save it calls; the recorded value
+  stays.

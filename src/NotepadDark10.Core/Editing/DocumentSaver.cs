@@ -131,6 +131,7 @@ public static class DocumentSaver
                 {
                     Caret = request.Caret,
                     Anchor = request.Anchor,
+                    ViewTop = request.ViewTop,
                     Undo = request.Undo,
                 };
         }
@@ -154,6 +155,56 @@ public static class DocumentSaver
 
             return Failure(e);
         }
+    }
+
+    /// <summary>
+    /// Whether a text could be saved to its file (R-030), found without writing a byte of it: the file
+    /// is checked as <see cref="Save"/> checks it, the new file is made beside it with its permissions
+    /// and taken away again, and another program's hold is waited for as long as a save waits.
+    /// </summary>
+    /// <param name="document">The text.</param>
+    /// <param name="path">The file's path.</param>
+    /// <param name="options">Windows' raw write of permissions and the hook of the tests.</param>
+    /// <returns>
+    /// False when the save would be refused the file. True for a full disk, which is no reason to
+    /// choose another name (ADR 0055), when the text itself holds the file, which hides whether
+    /// another program does too, and for what only the writing or the replace can meet.
+    /// </returns>
+    internal static bool CanWrite(TextDocument document, string path, SaveOptions options)
+    {
+        try
+        {
+            string target = CheckTarget(Path.GetFullPath(path), out bool replaces);
+
+            // Deleted by Windows as it is closed, whoever else opened it meanwhile and also where the
+            // user may delete nothing: a file deleted by its name could be left behind (R-073).
+            string? made = null;
+            MakeNewFile(target, replaces, options, FileOptions.DeleteOnClose, ref made, out _).Dispose();
+            return !replaces || document.File?.Held is not null || !OperatingSystem.IsWindows() || IsLetGo(target);
+        }
+        catch (Exception e) when (FileOpener.IsFileError(e))
+        {
+            return Failure(e).Error == SaveError.DiskFull;
+        }
+    }
+
+    /// <summary>Waits for other programs to let a file be deleted, as long as <see cref="PutInPlace"/> does.</summary>
+    /// <param name="file">The file.</param>
+    /// <returns>False when one still holds it.</returns>
+    [SupportedOSPlatform("windows")]
+    private static bool IsLetGo(string file)
+    {
+        for (int attempt = 1; !CheckDeletable(file); attempt++)
+        {
+            if (attempt == Tries)
+            {
+                return false;
+            }
+
+            Thread.Sleep(WaitBetweenTries);
+        }
+
+        return true;
     }
 
     /// <summary>Checks, before anything is written, that the folder is there and that the user may write and replace the file.</summary>
@@ -190,6 +241,7 @@ public static class DocumentSaver
         using SafeFileHandle writable = File.OpenHandle(target, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         if (OperatingSystem.IsWindows())
         {
+            // A hold, also the text's own on its file, is the replace's to deal with.
             CheckDeletable(target);
         }
 
@@ -228,19 +280,21 @@ public static class DocumentSaver
     /// be deleted either.
     /// </summary>
     /// <param name="file">The file.</param>
+    /// <returns>False when the user has the right but a program, this one included, holds the file without sharing deletes.</returns>
     /// <exception cref="UnauthorizedAccessException">The user may not delete it.</exception>
     [SupportedOSPlatform("windows")]
-    private static void CheckDeletable(string file)
+    private static bool CheckDeletable(string file)
     {
         try
         {
             new FileInfo(file).Create(
                 FileMode.Open, FileSystemRights.Delete, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None, null).Dispose();
+            return true;
         }
         catch (IOException e) when (FileOpener.Win32Error(e) == SharingViolation)
         {
-            // The right is there, Windows looks at it first; a hold, also the text's own on its
-            // file, is the replace's to deal with.
+            // Windows looks at the right first.
+            return false;
         }
     }
 
@@ -272,6 +326,37 @@ public static class DocumentSaver
         return other ?? file;
     }
 
+    /// <summary>Makes the new file of a save, empty, beside the target and with its permissions.</summary>
+    /// <param name="target">The file it is for.</param>
+    /// <param name="replaces">Whether there is a target to replace.</param>
+    /// <param name="options">Windows' raw write of permissions and the hook of the tests.</param>
+    /// <param name="use">What becomes of it: <see cref="FileOptions.DeleteOnClose"/> for one only tried.</param>
+    /// <param name="temporary">The new file's path, from the moment it exists.</param>
+    /// <param name="permissions">The target's permissions; null without a target, or when it has none to keep.</param>
+    /// <returns>The file, open for writing; the caller closes it.</returns>
+    /// <exception cref="UnauthorizedAccessException">The folder takes no new file, or the new file would let in users the target does not.</exception>
+    private static FileStream MakeNewFile(
+        string target, bool replaces, SaveOptions options, FileOptions use, ref string? temporary, out FilePermissions? permissions)
+    {
+        options.Before?.Invoke(SaveStage.Create);
+        string name = Path.GetFileName(target);
+        string suffix = $".{RandomNumberGenerator.GetHexString(8, lowercase: true)}.tmp";
+        string path = Path.Combine(
+            Path.GetDirectoryName(target)!, string.Concat(name.AsSpan(0, Math.Min(name.Length, LongestName - suffix.Length)), suffix));
+        FileStream stream = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 0, use);
+        temporary = path;
+        try
+        {
+            permissions = replaces && OperatingSystem.IsWindows() ? FilePermissions.Give(options.Permissions, target, path) : null;
+            return stream;
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>Writes the text to a new file beside the target and flushes it to the disk.</summary>
     /// <param name="request">The text and its encoding.</param>
     /// <param name="target">The file it is for.</param>
@@ -292,14 +377,7 @@ public static class DocumentSaver
         out FilePermissions? permissions)
     {
         TextDocument document = request.Document;
-        options.Before?.Invoke(SaveStage.Create);
-        string name = Path.GetFileName(target);
-        string suffix = $".{RandomNumberGenerator.GetHexString(8, lowercase: true)}.tmp";
-        string path = Path.Combine(
-            Path.GetDirectoryName(target)!, string.Concat(name.AsSpan(0, Math.Min(name.Length, LongestName - suffix.Length)), suffix));
-        using FileStream stream = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 0);
-        temporary = path;
-        permissions = replaces && OperatingSystem.IsWindows() ? FilePermissions.Give(options.Permissions, target, path) : null;
+        using FileStream stream = MakeNewFile(target, replaces, options, FileOptions.None, ref temporary, out permissions);
 
         options.Before?.Invoke(SaveStage.Size);
         if (EncodedSize.IsExact(document, request.Encoding))
@@ -308,7 +386,7 @@ public static class DocumentSaver
         }
 
         UndoStep? undo = request.Undo;
-        long[] places = [request.Caret, request.Anchor, undo?.Start ?? 0, undo is null ? 0 : undo.Start + undo.InsertedLength];
+        long[] places = [request.Caret, request.Anchor, undo?.Start ?? 0, undo is null ? 0 : undo.Start + undo.InsertedLength, request.ViewTop];
         EncodedTextWriter writer = new(document, request.Encoding, stream, places, written =>
         {
             progress?.Report(written);
@@ -475,6 +553,7 @@ public static class DocumentSaver
             {
                 Caret = caret,
                 Anchor = anchor,
+                ViewTop = reader.CharacterStart(writer.Positions[4]),
                 Undo = undo,
             };
         }

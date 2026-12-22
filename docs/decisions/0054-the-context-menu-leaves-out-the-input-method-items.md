@@ -1,7 +1,7 @@
 # 0054. The text area's context menu leaves out the input method items
 
 Date: 2026-12-22
-Status: accepted 2026-12-22
+Status: accepted 2026-12-22; the list of departures superseded by 0055
 Supersedes: 0052 in part (the list of departures)
 
 ## Context

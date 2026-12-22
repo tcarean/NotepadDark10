@@ -32,6 +32,12 @@ calls `EditorView.EnsureCaretVisible` after an editor's; Select All, Copy and th
 scroll do not.
 Whoever loads another text into the editor calls it too: the view keeps its top line until then.
 
+Three things the text area leaves to the window (`window-model.md`, "The files"): it says that an edit
+or a copy was refused as over a limit (`EditRefused`), and that the text could not be read from its file
+(`ReadFailed`), and it takes no key, character or press of the mouse while `TakesInput` is false, as
+a large file is saved; the wheel and the scroll bars go on. A layout pass that cannot read the file
+keeps what was drawn before, and `ReadFailed` comes after the pass, once until a pass can read again.
+
 ## Pixels
 
 Core counts in whole device pixels, as GDI does; `TextArea` divides by `PixelsPerDip` when it
@@ -103,6 +109,12 @@ while the scan has not counted that far, the line at the same place in the text.
 when they are asked for and dropped when the text or the top changes; their layouts are kept by
 their text (up to 256 Ki characters), so an edit lays out only the row it changed, and `TextArea`
 keeps the visual of each layout, so it draws only that row.
+
+By the time the view hears of an edit the editor has the new text, so `OnEditorChanged` goes on with it
+whatever of a held file cannot be read then (R-078): it lets go of the old text before its first read,
+forgets the long lines when it cannot tell what became of them, and, when it can find the top neither by
+its line's number nor by its place, stays where it is if the edit came after that line's start, else goes
+to the text's start. It tells nobody: the next layout pass or key that needs the missing part does.
 
 `RowOfCaret` gives the caret's row from the top, with -1 and `RowsPerPage` for the rows just
 outside, and one further for any line beyond them. Up, Down, Page Up, Page Down, a click and a

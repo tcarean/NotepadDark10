@@ -43,4 +43,7 @@ public interface IClock
 /// <param name="Shell">The browser and New Window.</param>
 /// <param name="Clock">The time of Time/Date.</param>
 /// <param name="Culture">The user's region, whose short time and date Time/Date types.</param>
-public sealed record WindowServices(IClipboard Clipboard, IShell Shell, IClock Clock, CultureInfo Culture);
+/// <param name="MessageBoxes">Shows the messages.</param>
+/// <param name="Files">What New, Open, Save, Save As and closing the window need.</param>
+public sealed record WindowServices(
+    IClipboard Clipboard, IShell Shell, IClock Clock, CultureInfo Culture, IMessageBoxes MessageBoxes, FileServices Files);

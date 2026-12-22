@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
@@ -103,6 +104,9 @@ public class TextArea : FrameworkElement
     /// <summary>What the wheel tilted and did not scroll across yet, less than a notch.</summary>
     private int tiltRest;
 
+    /// <summary>Whether the last layout pass could not read the file.</summary>
+    private bool readFailed;
+
     /// <summary>The first half of a surrogate pair that Windows sends in two characters.</summary>
     private char highSurrogate;
 
@@ -140,6 +144,18 @@ public class TextArea : FrameworkElement
 
     /// <summary>Raised when what is shown has been brought up to date.</summary>
     internal event EventHandler? Updated;
+
+    /// <summary>Raised when an edit or a copy was refused as over a limit: string 7 (R-052, R-054).</summary>
+    internal event EventHandler? EditRefused;
+
+    /// <summary>
+    /// Raised when the text shown could not be read from its file (R-078), once until it can be
+    /// again; not during the layout pass that met it, so that a message can show.
+    /// </summary>
+    internal event Action<Exception>? ReadFailed;
+
+    /// <summary>Whether keys, typed text and the mouse reach the text; not while a large file is opened or saved. The view scrolls all the same.</summary>
+    internal bool TakesInput { get; set; } = true;
 
     /// <summary>What is on the screen; null until <see cref="Attach(EditorView, IClipboard)"/>.</summary>
     internal EditorView? View { get; private set; }
@@ -213,6 +229,11 @@ public class TextArea : FrameworkElement
             return false;
         }
 
+        if (!TakesInput)
+        {
+            return true;
+        }
+
         Editor editor = view.Editor;
         bool control = modifiers.HasFlag(ModifierKeys.Control);
         bool shift = modifiers.HasFlag(ModifierKeys.Shift);
@@ -223,6 +244,7 @@ public class TextArea : FrameworkElement
             return true;
         }
 
+        EditResult result = EditResult.Done;
         switch (key)
         {
             case Key.Left when control: editor.MoveWordLeft(shift); break;
@@ -241,26 +263,27 @@ public class TextArea : FrameworkElement
             case Key.PageDown when control: view.ScrollAcrossByCtrlPageDown(); return true;
             case Key.PageDown: view.PageDown(shift); return true;
 
-            case Key.Back when control: editor.DeleteWordBack(); break;
-            case Key.Back: editor.Backspace(); break;
-            case Key.Delete when control: editor.DeleteWordForward(); break;
-            case Key.Delete when shift && editor.HasSelection: editor.Cut(clipboard!); break;
-            case Key.Delete: editor.DeleteForward(); break;
-            case Key.Enter: editor.InsertLineBreak(); break;
-            case Key.Tab when !control: editor.TypeText("\t"); break;
+            case Key.Back when control: result = editor.DeleteWordBack(); break;
+            case Key.Back: result = editor.Backspace(); break;
+            case Key.Delete when control: result = editor.DeleteWordForward(); break;
+            case Key.Delete when shift && editor.HasSelection: result = editor.Cut(clipboard!); break;
+            case Key.Delete: result = editor.DeleteForward(); break;
+            case Key.Enter: result = editor.InsertLineBreak(); break;
+            case Key.Tab when !control: result = editor.TypeText("\t"); break;
 
-            case Key.Insert when control && !shift: editor.Copy(clipboard!); return true;
-            case Key.Insert when shift && !control: editor.Paste(clipboard!); break;
+            case Key.Insert when control && !shift: Report(editor.Copy(clipboard!)); return true;
+            case Key.Insert when shift && !control: result = editor.Paste(clipboard!); break;
             case Key.Insert: return true;
             case Key.A when control && !shift: editor.SelectAll(); return true;
-            case Key.C when control && !shift: editor.Copy(clipboard!); return true;
-            case Key.X when control && !shift: editor.Cut(clipboard!); break;
-            case Key.V when control && !shift: editor.Paste(clipboard!); break;
-            case Key.Z when control && !shift: editor.Undo(); break;
+            case Key.C when control && !shift: Report(editor.Copy(clipboard!)); return true;
+            case Key.X when control && !shift: result = editor.Cut(clipboard!); break;
+            case Key.V when control && !shift: result = editor.Paste(clipboard!); break;
+            case Key.Z when control && !shift: result = editor.Undo(); break;
             default: return false;
         }
 
         view.EnsureCaretVisible();
+        Report(result);
         return true;
     }
 
@@ -270,7 +293,7 @@ public class TextArea : FrameworkElement
     /// <param name="shift">Whether Shift is down.</param>
     internal void PointerDown(Point point, int clicks, bool shift)
     {
-        if (View is not { } view)
+        if (View is not { } view || !TakesInput)
         {
             return;
         }
@@ -298,7 +321,7 @@ public class TextArea : FrameworkElement
         (int X, int Y) to = ToPixels(point);
 
         // WPF repeats a move when the layout changes under a still mouse.
-        if (drag == DragMode.None || to == dragPoint)
+        if (drag == DragMode.None || to == dragPoint || !TakesInput)
         {
             return;
         }
@@ -361,10 +384,34 @@ public class TextArea : FrameworkElement
     protected override void OnRender(DrawingContext drawingContext) =>
         drawingContext.DrawRectangle((Brush?)GetValue(BackgroundProperty), null, new Rect(RenderSize));
 
-    /// <summary>Brings the rows, the selection and the caret up to date in the same layout pass that places the control.</summary>
+    /// <summary>
+    /// Brings the rows, the selection and the caret up to date in the same layout pass that places
+    /// the control. A file that cannot be read leaves on the screen what was drawn before.
+    /// </summary>
     /// <param name="finalSize">The control's size.</param>
     /// <returns>The same size.</returns>
     protected override Size ArrangeOverride(Size finalSize)
+    {
+        try
+        {
+            BringUpToDate(finalSize);
+            readFailed = false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (!readFailed)
+            {
+                readFailed = true;
+                Dispatcher.BeginInvoke(() => ReadFailed?.Invoke(e));
+            }
+        }
+
+        return finalSize;
+    }
+
+    /// <summary>Lays the view out in a size and draws what changed.</summary>
+    /// <param name="finalSize">The control's size.</param>
+    private void BringUpToDate(Size finalSize)
     {
         if (View is { } view)
         {
@@ -391,8 +438,6 @@ public class TextArea : FrameworkElement
             Cursor = view.IsWaiting ? Cursors.Wait : Cursors.IBeam;
             Updated?.Invoke(this, EventArgs.Empty);
         }
-
-        return finalSize;
     }
 
     /// <inheritdoc/>
@@ -424,6 +469,11 @@ public class TextArea : FrameworkElement
         }
 
         e.Handled = true;
+        if (!TakesInput)
+        {
+            return;
+        }
+
         StringBuilder typed = new();
         foreach (char c in text)
         {
@@ -450,14 +500,15 @@ public class TextArea : FrameworkElement
             }
         }
 
+        EditResult result;
         if (text is "\r" or "\n")
         {
             // Ctrl+M and Ctrl+J; Enter comes as a key.
-            view.Editor.InsertLineBreak();
+            result = view.Editor.InsertLineBreak();
         }
         else if (typed.Length > 0)
         {
-            view.Editor.TypeText(typed.ToString());
+            result = view.Editor.TypeText(typed.ToString());
         }
         else
         {
@@ -465,6 +516,7 @@ public class TextArea : FrameworkElement
         }
 
         view.EnsureCaretVisible();
+        Report(result);
     }
 
     /// <inheritdoc/>
@@ -542,6 +594,16 @@ public class TextArea : FrameworkElement
     {
         double scale = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         return new WpfTextMeasurer(fontFamily, WpfTextMeasurer.PixelSizeOf(fontPoints, zoom, scale), scale);
+    }
+
+    /// <summary>Says that an edit was refused.</summary>
+    /// <param name="result">What it did.</param>
+    private void Report(EditResult result)
+    {
+        if (result == EditResult.TooLarge)
+        {
+            EditRefused?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Drops what is drawn, since the font or a colour has changed.</summary>

@@ -80,4 +80,27 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowPressedBackground}" Color="#606060" />
     <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowDisabled}" Color="#BFBFBF" />
     <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.HitArea}" Color="Transparent" />
+    <!-- The message boxes, the save prompt and their buttons, by the same rule. -->
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.BoxBackground}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.BoxText}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.BoxInstruction}" Color="#003399" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.BoxStrip}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.BoxStripLine}" Color="#DFDFDF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonBackground}" Color="#E1E1E1" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonBorder}" Color="#ADADAD" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonText}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonHotBackground}" Color="#E5F1FB" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonHotBorder}" Color="#0078D7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonPressedBackground}" Color="#CCE4F7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonPressedBorder}" Color="#005499" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonDefaultBorder}" Color="#0078D7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonDisabledBackground}" Color="#CCCCCC" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonDisabledBorder}" Color="#BFBFBF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonDisabledText}" Color="#838383" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ButtonFocus}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlTextColorKey}}" />
 </ResourceDictionary>

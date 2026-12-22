@@ -38,6 +38,7 @@ public class WindowModelTests
     private readonly FakeClipboard clipboard = new();
     private readonly FakeShell shell = new();
     private readonly FakeClock clock = new() { Now = new DateTime(2026, 12, 18, 14, 5, 9) };
+    private readonly FakeFiles files = new();
 
     [Fact]
     public void R004_TheTitle_IsUntitled_AndStarredOnceTyped()
@@ -542,10 +543,6 @@ public class WindowModelTests
 
     /// <summary>The commands of later stages do nothing yet, and say nothing changed.</summary>
     [Theory]
-    [InlineData(CommandId.New)]
-    [InlineData(CommandId.Open)]
-    [InlineData(CommandId.Save)]
-    [InlineData(CommandId.SaveAs)]
     [InlineData(CommandId.PageSetup)]
     [InlineData(CommandId.Print)]
     [InlineData(CommandId.Find)]
@@ -583,7 +580,7 @@ public class WindowModelTests
     /// <summary>A model over a document, its view of Notepad's measured size.</summary>
     private WindowModel Model(TextDocument document)
     {
-        WindowModel model = new(document, new FixedMeasurer(), new WindowServices(clipboard, shell, clock, new CultureInfo("en-GB", useUserOverride: false)));
+        WindowModel model = new(document, new FixedMeasurer(), files.Services(clipboard, shell, clock));
         model.View.Resize(767, 524, 4, 3);
         return model;
     }

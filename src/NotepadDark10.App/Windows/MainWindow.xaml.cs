@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -24,6 +25,7 @@ using System.Windows.Interop;
 using NotepadDark10.App.Controls;
 using NotepadDark10.App.Interop;
 using NotepadDark10.App.Services;
+using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Shell;
 using NotepadDark10.Core.Text;
 
@@ -48,18 +50,22 @@ public partial class MainWindow : Window
     /// <summary>The text area's context menu, built from <see cref="MenuDefinition.TextAreaContextMenu"/>.</summary>
     private readonly ContextMenu contextMenu = new();
 
+    /// <summary>Whether the user has let the window close as Windows ends the session: closing it then asks nothing more.</summary>
+    private bool isSessionEnding;
+
     /// <summary>Makes the window on a new text, with Windows' services.</summary>
     public MainWindow()
-        : this(new WindowServices(new WpfClipboard(), new ShellService(), new SystemClock(), CultureInfo.CurrentCulture))
+        : this(WindowsServices)
     {
     }
 
     /// <summary>Makes the window on a new text, titled as an untitled text with no changes.</summary>
-    /// <param name="services">What the model reaches the outside through; the tests give fakes.</param>
-    internal MainWindow(WindowServices services)
+    /// <param name="makeServices">Makes what the model reaches the outside through, for this window; the tests give fakes.</param>
+    internal MainWindow(Func<Window, WindowServices> makeServices)
     {
         InitializeComponent();
-        Model = new WindowModel(TextDocument.CreateEmpty(Kernel32.GetAnsiCodePage()), TextHost.TextArea.Measurer, services);
+        WindowServices services = makeServices(this);
+        Model = new WindowModel(TextDocument.CreateEmpty(services.Files.Open.AnsiCodePage), TextHost.TextArea.Measurer, services);
         TextHost.Attach(Model.View, services.Clipboard);
 
         foreach (MenuEntry entry in MenuDefinition.MenuBar)
@@ -78,6 +84,9 @@ public partial class MainWindow : Window
         TextHost.TextArea.Updated += (_, _) => Status.Show(Model.StatusBar);
         Model.Changed += (_, _) => ShowModel();
         Model.CloseRequested += (_, _) => Close();
+        Model.BusyChanged += (_, _) => TextHost.TextArea.TakesInput = !Model.IsBusy;
+        TextHost.TextArea.EditRefused += (_, _) => Model.Report(EditResult.TooLarge);
+        TextHost.TextArea.ReadFailed += error => Model.ReportReadError(error);
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewMouseWheel += OnPreviewMouseWheel;
         SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(OnMessage);
@@ -90,6 +99,31 @@ public partial class MainWindow : Window
 
     /// <summary>The text area's context menu.</summary>
     internal ContextMenu TextAreaContextMenu => contextMenu;
+
+    /// <summary>Whether Windows may end the session (R-026): asks to save the changes first. WPF closes the window after a yes, which then asks nothing more.</summary>
+    /// <returns>False when the window is to stay.</returns>
+    internal bool ConfirmSessionEnd() => isSessionEnding = isSessionEnding || Model.RequestSessionEnd();
+
+    /// <summary>Closes the window only when its changes are saved or given up (R-026).</summary>
+    /// <param name="e">Cancelled to keep the window.</param>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        e.Cancel = e.Cancel || (!isSessionEnding && !Model.RequestClose());
+    }
+
+    /// <summary>Windows' services for a window, whose dialogs and boxes open over it.</summary>
+    /// <param name="owner">The window.</param>
+    /// <returns>The services.</returns>
+    private static WindowServices WindowsServices(Window owner)
+    {
+        WindowBoxes boxes = new(owner);
+        FileOpenOptions open = new(Kernel32.GetAnsiCodePage(), new WindowsTextUnicodeTest());
+        SaveOptions save = new(new WindowsFilePermissions());
+        return new WindowServices(
+            new WpfClipboard(), new ShellService(), new SystemClock(), CultureInfo.CurrentCulture, boxes,
+            new FileServices(new StockFileDialogs(owner), boxes, new DispatcherRunner(), open, save));
+    }
 
     /// <summary>Turns a menu text of Notepad's, <c>&amp;</c> before the access key, into WPF's, which marks it with <c>_</c>.</summary>
     /// <param name="text">The text, as <c>Cu&amp;t</c>.</param>

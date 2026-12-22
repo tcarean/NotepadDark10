@@ -20,6 +20,7 @@ using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Layout;
 using NotepadDark10.Core.Text;
 using NotepadDark10.Tests.Editing;
+using NotepadDark10.Tests.Text;
 using Xunit;
 
 namespace NotepadDark10.Tests.Layout;
@@ -507,6 +508,148 @@ public class EditorViewTests
         RowLayout[] after = [.. view.Rows.Select(r => r.Layout)];
         Assert.Equal("xline 007", after[6].Text);
         Assert.Equal(1, before.Zip(after).Count(p => !ReferenceEquals(p.First, p.Second)));
+    }
+
+    /// <summary>
+    /// After a save that reads the text anew, before its lines are counted, the view goes on from
+    /// where the saver found its top line: what was typed above has other positions in the file. The
+    /// view can have been scrolled while the file was written, further down or back to the start.
+    /// </summary>
+    [Theory]
+    [InlineData(100, "line 101")]
+    [InlineData(150, "line 151")]
+    [InlineData(0, "xxxxxxxx")]
+    public void ASaveThatReadsTheTextAnew_KeepsTheTopLine_BeforeTheLinesAreCounted(long scrolledTo, string top)
+    {
+        string typed = new('\u0103', 30);
+        EditorView view = Open(Long);
+        view.Editor.MoveTo(Offset(view, 3, 1), extend: false);
+        view.Editor.TypeText(typed);
+        view.ScrollTo(100);
+        Assert.Equal("line 101", view.Rows[0].Layout.Text);
+        SaveRequest request = view.Editor.PrepareSave("saved.txt", TextEncodingKind.Utf8) with { ViewTop = view.TopOffset };
+        view.ScrollTo(scrolledTo);
+
+        // Each of the 30 characters is one position typed and 2 bytes in the file.
+        byte[] saved = Encoding.UTF8.GetBytes(Docs.Text(view.Editor.Document));
+        FileText file = new(new MemoryByteSource(saved), TextCodec.For(TextEncodingKind.Utf8, 1252), TextEncodingKind.Utf8, 0);
+        view.Editor.CompleteSave(request, new SaveResult(TextDocument.FromFile(file, "saved.txt", 1252), SaveError.None, 0, null)
+        {
+            Caret = request.Caret + 30,
+            Anchor = request.Anchor + 30,
+            ViewTop = request.ViewTop + 30,
+        });
+
+        Assert.Equal(top, view.Rows[0].Layout.Text[..8]);
+    }
+
+    /// <summary>
+    /// Whichever read of a held file fails while the editor takes on an edit or another text, for
+    /// once or from then on, the view goes on with the text the editor has: its top is a line's
+    /// start there, its rows are that text's, and it has said that it changed (R-078).
+    /// </summary>
+    [Theory]
+    [InlineData("type", true)]
+    [InlineData("type", false)]
+    [InlineData("enter", true)]
+    [InlineData("enter", false)]
+    [InlineData("type above", true)]
+    [InlineData("type above", false)]
+    [InlineData("type in the long line", true)]
+    [InlineData("type in the long line", false)]
+    [InlineData("delete across the top", true)]
+    [InlineData("delete across the top", false)]
+    [InlineData("undo", true)]
+    [InlineData("undo", false)]
+    [InlineData("type over all", true)]
+    [InlineData("type over all", false)]
+    [InlineData("load", true)]
+    [InlineData("load", false)]
+    public void R078_WhicheverReadFails_TheViewGoesOnWithTheEditorsText(string what, bool once)
+    {
+        string lines = string.Concat(Enumerable.Range(1, 400).Select(i => $"line {i:000}\r\n"));
+        string text = lines + new string('a', 20000) + "\r\n" + lines;
+        int failures = 0;
+        for (int reads = 0; ; reads++)
+        {
+            Assert.True(reads < 10000, "the reads never end");
+            Editor editor = new(FailingSource.Document(text, null, out FailingSource source));
+            EditorView view = Open(editor);
+            Put(view, 390, 3, top: 380);
+            Assert.Contains(view.Rows, r => r.IsLong);
+            Action action = Prepare(view, what);
+            TextDocument before = editor.Document;
+            long caret = editor.Caret;
+            bool told = false;
+            view.Changed += (_, _) => told = true;
+
+            source.FailAfter(reads, once);
+            try
+            {
+                action();
+            }
+            catch (EndOfStreamException)
+            {
+                // The dispatcher tells the user, and the window goes on.
+            }
+
+            source.Mend();
+            if (!source.HasFailed)
+            {
+                Assert.NotEqual(0, failures);
+                return;
+            }
+
+            failures++;
+            Assert.True(told || (ReferenceEquals(before, editor.Document) && caret == editor.Caret), $"{reads}: the view says nothing of the change");
+            DocumentReader reader = new(editor.Document);
+            Assert.Equal((reads, view.TopOffset), (reads, Editor.OutOfCrLf(reader, reader.LineStart(view.TopOffset))));
+            long start = view.TopOffset;
+            foreach (ViewRow row in view.Rows)
+            {
+                char[] shown = new char[row.Layout.Text.Length];
+                reader.ReadChars(row.IsLong ? row.LayoutStart : row.Start, shown, out _);
+                Assert.Equal((reads, start, reader.LineEnd(start), new string(shown)), (reads, row.Start, row.End, row.Layout.Text));
+                start = row.Next;
+            }
+
+            view.SelectWordAtPoint(20, 5);
+            Assert.InRange(editor.SelectionEnd, 0, editor.Document.Length);
+        }
+    }
+
+    /// <summary>Makes ready for one of the actions of <see cref="R078_WhicheverReadFails_TheViewGoesOnWithTheEditorsText"/>.</summary>
+    /// <returns>The action.</returns>
+    private static Action Prepare(EditorView view, string what)
+    {
+        Editor editor = view.Editor;
+        switch (what)
+        {
+            case "type": return () => editor.TypeText("x");
+            case "enter": return () => editor.InsertLineBreak();
+            case "type above":
+                Put(view, 3, 2, top: 380);
+                return () => editor.TypeText("x\r\ny");
+            case "type in the long line":
+                Put(view, 401, 9000, top: 380);
+                return () => editor.TypeText("x");
+            case "delete across the top":
+                Put(view, 370, 3, top: 380);
+                editor.MoveTo(Offset(view, 385, 4), extend: true);
+                return () => editor.DeleteForward();
+            case "undo":
+                Put(view, 370, 3, top: 380);
+                editor.MoveTo(Offset(view, 385, 4), extend: true);
+                editor.DeleteForward();
+                view.ScrollTo(375);
+                return () => editor.Undo();
+            case "type over all":
+                editor.SelectAll();
+                return () => editor.TypeText("notes");
+            case "load":
+                return () => editor.Load(Docs.FromUtf8("another\r\ntext"));
+            default: throw new InvalidOperationException(what);
+        }
     }
 
     /// <summary>A line of up to 8,192 positions is laid out whole; a longer one around the view (LongLineViewTests).</summary>

@@ -1,22 +1,27 @@
 # The main window
 
-**Covers:** `src/NotepadDark10.Core/Shell/`, `src/NotepadDark10.App/Windows/`,
-`src/NotepadDark10.App/Controls/StatusStrip.cs`, `src/NotepadDark10.App/Themes/Controls/`,
-`src/NotepadDark10.App/Themes/MenuPlacement.cs`, `src/NotepadDark10.App/Services/ShellService.cs`
-and `src/NotepadDark10.App/Services/SystemClock.cs`.
+**Covers:** `src/NotepadDark10.Core/Shell/`, `src/NotepadDark10.App/App.xaml.cs`,
+`src/NotepadDark10.App/Windows/MainWindow.xaml`, `src/NotepadDark10.App/Windows/MainWindow.xaml.cs`,
+`src/NotepadDark10.App/Controls/StatusStrip.cs`, `src/NotepadDark10.App/Themes/Controls/Menus.xaml`,
+`src/NotepadDark10.App/Themes/Controls/ScrollBars.xaml`, `src/NotepadDark10.App/Themes/MenuPlacement.cs`,
+`src/NotepadDark10.App/Services/ShellService.cs`, `src/NotepadDark10.App/Services/SystemClock.cs`,
+`src/NotepadDark10.App/Services/DispatcherRunner.cs` and `src/NotepadDark10.App/Services/StockFileDialogs.cs`.
 
-The window around the text area: its menus, keys, status bar and commands. Stage 07 of the plan
-built it on the text area (`text-area.md`) and the editing model (`editing.md`). What Notepad does,
-which it copies, is in `docs/notepad-reference.md`: "Menus", "Accelerators", "Enabled and
-checked", "Strings", and "Main window and text area" for the sizes and colours.
+The window around the text area: its menus, keys, status bar and commands, and the opening, saving
+and closing of files. Stages 07 and 08 of the plan built it on the text area (`text-area.md`) and the
+editing model (`editing.md`); its message boxes and save prompt are in `app-windows.md`. What
+Notepad does, which it copies, is in `docs/notepad-reference.md`: "Menus", "Accelerators", "Enabled
+and checked", "Strings", "Files", and "Main window and text area" for the sizes and colours.
 
 ## The model
 
 `WindowModel` is the window without a window, on the UI thread. It makes the `Editor` and the
 `EditorView` of its text, the view in the font the App gives it first, and reaches the outside
 through `WindowServices`: the clipboard (`IClipboard`, the editing model's), the browser and the
-program started again (`IShell`), the time (`IClock`) and the user's region. The App gives
-Windows' (`WpfClipboard`, `ShellService`, `SystemClock`, the current culture), the tests fakes.
+program started again (`IShell`), the time (`IClock`), the user's region, the message boxes
+(`IMessageBoxes`) and what the files need (`FileServices`). The App gives Windows' and its own
+(`WpfClipboard`, `ShellService`, `SystemClock`, the current culture, `WindowBoxes`), made for the
+window they open over; the tests give fakes.
 `ShellService` leaves at that what Windows fails to start (no browser for the address, the program
 moved away): a failure there never ends the program with its text. What Notepad shows then is not
 measured.
@@ -25,9 +30,11 @@ measured.
   differs from it in Select All alone, grey while the selection runs from 0 to the text's end, an
   empty text included, as Windows' edit control greys it.
 - `Execute` does nothing for a command that is not enabled, as Notepad's accelerators do nothing
-  then, and nothing for a command whose stage has not come (Open, Find, Font and the others). An
-  edit's `EditResult` is dropped: string 7 is stage 08's. The edits but Copy and Select All end in
-  `EditorView.EnsureCaretVisible`, as a key does (Notepad's Select All does not scroll).
+  then, and nothing for a command whose stage has not come (Find, Font and the others) or while a
+  flow of the files is under way. An edit or a copy over a limit shows string 7 (`Report`), those of
+  the text area's own keys too, which it passes on as `TextArea.EditRefused`. The edits but Copy and
+  Select All end in `EditorView.EnsureCaretVisible`, as a key does (Notepad's Select All does not
+  scroll).
 - `PressKey` looks a key up in `Accelerators` and executes its command; it says the key is taken
   whenever it is an accelerator, enabled or not, so that the text area never sees Ctrl+C with
   nothing selected. A row matches only with exactly its keys held, as Windows matches an
@@ -35,7 +42,7 @@ measured.
 - `ZoomByWheel` adds up the turns of the wheel and zooms a step a whole notch.
 - `Changed` passes on each `Editor.Changed`, and is raised once by a change of the zoom or of
   the status bar's visibility: one action, one event. A command that changes nothing raises
-  none. `CloseRequested` is Exit's and Ctrl+W's; the save prompt before it is stage 08's.
+  none. `CloseRequested` is Exit's and Ctrl+W's: the window closes, which asks `RequestClose`.
 - `StatusBar` reads the caret's line from the index, `?` until the scan has counted it, and its
   column from `EditorView.CaretColumn`, which counts from a place of a long line's map. It keeps
   a `DocumentReader` while the document stays the same: each one takes 64 KiB.
@@ -51,6 +58,56 @@ hold (`NetworkTests`).
 
 `MenuDefinition` holds the menus as data, `&` before the access key as Notepad's resources write
 it; the App turns `&` into WPF's `_`. The texts are members of `Strings`.
+
+## The files
+
+`WindowModel.Files.cs` holds New, Open, Save, Save As and closing. Each is a plain method that asks,
+works and answers whether it was done, since a dialog and the runner both come back to their caller:
+`ConfirmDiscard` can go through Save, Save As, string 27 and a message, and New, Open or closing goes on
+only on its true.
+
+- **Changes.** `HasChanges` is the title's `*` and what the prompt asks about: the editor's
+  `IsModified`, but not for an empty text that was never saved (R-077).
+- **One flow at a time.** While a dialog, a box or the runner is up, the window's messages are taken,
+  so another command, the close button or the end of the session can come. `InFlow` refuses each:
+  `Execute` does nothing and `RequestClose` says no. So Windows ending the session behind a save prompt
+  is held, without a second prompt. `RequestSessionEnd` lets the session end behind a dialog, a box or a
+  large file being opened when there are no changes to lose, but never while a large file is saved.
+- **A large file** (`BackgroundLimit`, 16 MiB) is opened and saved by the `IBackgroundRunner`, and looked
+  through for string 27 too. `DispatcherRunner` runs the work on the thread pool and a dispatcher frame
+  meanwhile, as a dialog does, with the wait cursor; it waits for a save even when the program is
+  shutting down, so that none is cut short, and gives up an open, which would only hold Windows up
+  (`mayGiveUp`; the flow then ends without a word). The model is `IsBusy` then: the window makes the text area
+  take no input (`TextArea.TakesInput`), which would be lost or would move the caret the save holds
+  (`editing.md`); it repaints and scrolls. A smaller file is dealt with on the UI thread, where what is
+  typed meanwhile waits its turn instead of being refused.
+- **A save** gives up the moves that wait for a long line's map, then takes the text as it is with the
+  place of the view's top line, which comes back in the saved text's positions, so that the view does not
+  move while the new file's lines are not counted yet.
+- **What fails.** On opening: string 8, string 26 when Windows denies access, else Windows' text for the
+  error. On saving: string 7 for a file over 4 GiB; for any other failure of Ctrl+S but a full disk, Save
+  As on the file's name with no message; once the name is chosen, and on a full disk, string 26 or
+  Windows' text (R-030, ADR 0055). A text that would lose characters in ANSI has its file tried first
+  (`DocumentSaver.CanWrite`, `editing.md`), so that Save As opens before string 27 asks; it opens after
+  string 27's OK only for what the save alone can meet. An error without a code of Windows' shows string 1
+  or 14, as the text of code 0 says that all went well. Memory that runs out in the work shows string 7,
+  and the text stays.
+- **A file that can no longer be read** while it shows, which only a held one can be (R-059), meets the
+  program in three places. A layout pass that cannot read keeps what was drawn and tells once
+  (`TextArea.ReadFailed`), after the pass, since no window may open during it. A key or a command throws up
+  to the dispatcher: `App` gives the error to `ReportReadError`, which shows it, and the program goes on. The
+  editor has then done the whole of an edit or nothing of it (`editing.md`), and the view shows the text it
+  has (`text-area.md`, "The view"). A flow tells it itself and stops (`InFlow`): were the error to leave
+  the window's closing or the session's end, WPF would close the window or let the session end, the
+  changes lost. Only errors of files are taken so; any other still ends the program.
+
+The end of the session comes to `App.OnSessionEnding`, which asks the window (`ConfirmSessionEnd`, the
+model's `RequestSessionEnd`). After a yes WPF shuts the program down and closes the window, whose
+`OnClosing` must not ask again.
+
+`StockFileDialogs` stands in for stage 09's: WPF's dialogs, which have no Encoding list, ask in a box of
+WPF's own whether to replace a file, where Notepad's ask in Windows' `Confirm Save As`, and answer
+themselves for a file another program holds.
 
 ## The view stays thin
 
