@@ -159,6 +159,12 @@ App:
   (the reference, "Where a menu opens"), and above it near the work area's bottom; the window
   places it so through the owner's `ContextMenuService` values, at a point (`RelativePoint`,
   which WPF turns above the point as Windows does), and the desktop `R012_` checks both places.
+  A right-click while that menu is open reopens it before WPF lets go of its owner, so the window
+  coerces the menu's placement again itself; `R012_` checks the reopening at the click. `R012_`
+  failed first with each of these left out: with `Relative`, the low window's menu stood over
+  the centre (888 to 1040 against 950); without the coercion, the reopened menu stood 392 by
+  259 px off the click. `Category=Desktop` then ran 7 green, the typing tests once the clipboard
+  held text copied in Notepad.
   Search with Bing read 126 code units where a pair crosses the 127th, and `ShellService` let a
   failure to start the browser or the program end the program: both fixed, each after a test
   that failed. Left open: Time/Date takes the region's formats and the time zone as .NET read
