@@ -17,6 +17,9 @@ checked", "Strings", and "Main window and text area" for the sizes and colours.
 through `WindowServices`: the clipboard (`IClipboard`, the editing model's), the browser and the
 program started again (`IShell`), the time (`IClock`) and the user's region. The App gives
 Windows' (`WpfClipboard`, `ShellService`, `SystemClock`, the current culture), the tests fakes.
+`ShellService` leaves at that what Windows fails to start (no browser for the address, the program
+moved away): a failure there never ends the program with its text. What Notepad shows then is not
+measured.
 
 - `CanExecute` and `IsChecked` are the table "Enabled and checked"; `CanExecuteFromContextMenu`
   differs from it in Select All alone, grey while the selection runs from 0 to the text's end, an
@@ -41,8 +44,10 @@ Search with Bing (`BingSearch`) reads the selection's first 127 code units and m
 as Notepad does, measured: a NUL as a space, spaces, tabs, CR and LF trimmed, every UTF-8 byte but
 a letter's, a digit's and `-._~` escaped in capitals. It writes the escapes itself rather than
 call `Uri.EscapeDataString`, which gives the same for any whole text, so that a surrogate pair cut
-at 127 gives `%EF%BF%BD` as Notepad's does. Its address and Page Setup's of stage 18 are the only
-ones the sources may hold (`NetworkTests`).
+at 127 gives `%EF%BF%BD` as Notepad's does. The model reads the selection with room for 128 code
+units, since `DocumentReader` never splits a pair: a pair across the 127th is read whole, and
+`AddressFor` cuts it. Its address and Page Setup's of stage 18 are the only ones the sources may
+hold (`NetworkTests`).
 
 `MenuDefinition` holds the menus as data, `&` before the access key as Notepad's resources write
 it; the App turns `&` into WPF's `_`. The texts are members of `Strings`.
@@ -64,8 +69,12 @@ and the maps of long lines change the line and the column without an edit.
   The text area still takes Ctrl+A, C, V, X and Z itself (`TextArea.Press`), as stage 05 built
   it, for a text area hosted alone; in the window they never reach it.
 - The context menu opens where WPF puts it after a right-click, at the mouse; after Shift+F10 or
-  the Menu key, which WPF raises as the same event, at the caret's bottom-left: the most recent
-  input device tells the two apart.
+  the Menu key, which WPF raises as the same event with the point -1, -1, from the text area's
+  centre, as Notepad's. WPF sets the menu's own placement after the event, centred from the
+  keyboard; the owner's `ContextMenuService` values win over the menu's, so the window sets those
+  on the text area: `Relative` to the host, scroll bars included, half its size in whole pixels.
+  After a right-click it clears them, and coerces the menu's again, which takes them from its
+  owner only when the owner changes.
 - Ctrl with the wheel is the window's (`PreviewMouseWheel`): the text area leaves it.
 - The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
   `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
@@ -93,6 +102,7 @@ WPF's Display mode, whose widths of Segoe UI 9 pt are GDI's but for `Go To...` (
   open on the item's left edge. So `MenuPlacement` places them by hand: below the item, and a
   submenu 3 px into its item's right edge and 3 px above its top. The context menu keeps WPF's
   placement at the mouse, which follows the setting as Windows' does: Notepad's ends at the click.
+  From the keyboard, `Relative` does the same: the menu ends at the text area's centre.
 - **Status bar.** 23 px: a line of `StatusBarLine` along the top; the parts' right edges 430,
   290, 240, 120 and 16 px from the right edge, each part 2 px after the edge before it, a part
   that would start left of the bar starting at 0 and one that would end there gone, as Windows'
@@ -111,8 +121,6 @@ Known on 2026-12-22:
   first item, a grey one too, in `#E6E6E6`, and its arrow keys stop on grey items, which WPF's
   skip (a disabled `MenuItem` cannot have the focus). For stage 20, with the keyboard.
 - The open menus have no drop shadow; Windows draws one around Notepad's.
-- The context menu after Shift+F10 or the Menu key stands at the caret's bottom-left, not
-  measured in Notepad.
 - `MenuPlacement` and the templates count in pixels at 100 %: stage 19 settles the other
   scalings.
 

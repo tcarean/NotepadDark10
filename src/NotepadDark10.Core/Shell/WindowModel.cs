@@ -261,15 +261,19 @@ public sealed class WindowModel
         }
     }
 
-    /// <summary>The selection's first <see cref="BingSearch.MaxChars"/> code units, all Search with Bing reads of it.</summary>
+    /// <summary>
+    /// The selection's first <see cref="BingSearch.MaxChars"/> code units, all Search with Bing reads
+    /// of it, and one more when a surrogate pair straddles the last: the reader never splits a pair,
+    /// and <see cref="BingSearch.AddressFor"/> cuts it as Notepad does.
+    /// </summary>
     /// <returns>The text.</returns>
     private string SelectionStart()
     {
         DocumentReader selection = new(Editor.Document);
-        Span<char> chars = stackalloc char[BingSearch.MaxChars];
+        Span<char> chars = stackalloc char[BingSearch.MaxChars + 1];
         int count = 0;
         long at = Editor.SelectionStart;
-        while (count < chars.Length && at < Editor.SelectionEnd)
+        while (count < BingSearch.MaxChars && at < Editor.SelectionEnd)
         {
             int n = selection.ReadChars(at, Editor.SelectionEnd, chars[count..], out at);
             if (n == 0)

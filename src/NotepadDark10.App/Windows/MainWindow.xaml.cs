@@ -36,6 +36,18 @@ namespace NotepadDark10.App.Windows;
 /// </summary>
 public partial class MainWindow : Window
 {
+    /// <summary>
+    /// The placement a context menu takes from its owner over its own: the same properties on
+    /// <see cref="ContextMenu"/> and on <see cref="ContextMenuService"/>.
+    /// </summary>
+    private static readonly DependencyProperty[] PlacementValues =
+    [
+        ContextMenuService.PlacementTargetProperty,
+        ContextMenuService.PlacementProperty,
+        ContextMenuService.HorizontalOffsetProperty,
+        ContextMenuService.VerticalOffsetProperty,
+    ];
+
     /// <summary>The text area's context menu, built from <see cref="MenuDefinition.TextAreaContextMenu"/>.</summary>
     private readonly ContextMenu contextMenu = new();
 
@@ -149,8 +161,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Greys the context menu's items as Notepad's (R-012) and places it: at the mouse after a
-    /// right-click, below the caret after Shift+F10 or the Menu key.
+    /// Greys the context menu's items as Notepad's (R-012) and places it as Notepad's: at the mouse
+    /// after a right-click; after Shift+F10 or the Menu key, from the text area's centre, wherever
+    /// the caret is.
     /// </summary>
     /// <param name="sender">The text area.</param>
     /// <param name="e">The opening.</param>
@@ -161,19 +174,29 @@ public partial class MainWindow : Window
             item.IsEnabled = Model.CanExecuteFromContextMenu((CommandId)item.Tag);
         }
 
-        contextMenu.PlacementTarget = TextHost.TextArea;
-        if (InputManager.Current.MostRecentInputDevice is KeyboardDevice && Model.View.CaretRectangle is { } caret)
+        // WPF sets the menu's own placement after this event; the owner's ContextMenuService
+        // values win over it. WPF gives -1, -1 for the keyboard.
+        UIElement owner = TextHost.TextArea;
+        if (e.CursorLeft == -1 && e.CursorTop == -1)
         {
             double scale = TextHost.TextArea.Measurer.PixelsPerDip;
-            contextMenu.Placement = PlacementMode.Relative;
-            contextMenu.HorizontalOffset = caret.X / scale;
-            contextMenu.VerticalOffset = (caret.Y + caret.Height) / scale;
+            ContextMenuService.SetPlacementTarget(owner, TextHost);
+            ContextMenuService.SetPlacement(owner, PlacementMode.Relative);
+            ContextMenuService.SetHorizontalOffset(owner, Math.Floor(TextHost.ActualWidth * scale / 2) / scale);
+            ContextMenuService.SetVerticalOffset(owner, Math.Floor(TextHost.ActualHeight * scale / 2) / scale);
         }
         else
         {
-            contextMenu.Placement = PlacementMode.MousePoint;
-            contextMenu.HorizontalOffset = 0;
-            contextMenu.VerticalOffset = 0;
+            foreach (DependencyProperty placement in PlacementValues)
+            {
+                owner.ClearValue(placement);
+            }
+        }
+
+        // A menu that still has its owner from the last opening takes the new values only so.
+        foreach (DependencyProperty placement in PlacementValues)
+        {
+            contextMenu.CoerceValue(placement);
         }
     }
 

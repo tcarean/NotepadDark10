@@ -324,6 +324,18 @@ public class WindowModelTests
         Assert.Equal([$"https://go.microsoft.com/fwlink/?linkid=873217&q={new string('y', 127)}&form=NPCTXT"], shell.Opened);
     }
 
+    /// <summary>A pair the 127th code unit splits gives Notepad's <c>%EF%BF%BD</c> through the model too.</summary>
+    [Fact]
+    public void R034_APairSplitAt127_GivesItsFirstHalf_AsNotepadDoes()
+    {
+        WindowModel model = Opened(new string('x', 126) + "\U0001F600z");
+        model.Editor.SelectAll();
+
+        model.Execute(CommandId.SearchWithBing);
+
+        Assert.Equal([$"https://go.microsoft.com/fwlink/?linkid=873217&q={new string('x', 126)}%EF%BF%BD&form=NPCTXT"], shell.Opened);
+    }
+
     /// <summary>R-039's example.</summary>
     [Fact]
     public void R039_F5_On18December2026At1405_TypesTheEnGbTimeAndDate_InPlaceOfTheSelection()

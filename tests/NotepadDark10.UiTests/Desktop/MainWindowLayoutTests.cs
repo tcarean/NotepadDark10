@@ -178,18 +178,30 @@ public class MainWindowLayoutTests
         }
     }
 
-    /// <summary>Shift+F10 and the Menu key open the text area's context menu, as right-click does (R-012).</summary>
+    /// <summary>
+    /// Shift+F10 and the Menu key open the text area's context menu, as right-click does (R-012),
+    /// where Notepad's opens: its top-right corner at the text area's centre, whole pixels
+    /// (`docs/notepad-reference.md`, "Where a menu opens").
+    /// </summary>
     [Fact]
     public void R012_ShiftF10AndTheMenuKey_OpenTheContextMenu()
     {
         using AppProcess program = AppProcess.Start();
         DesktopInput input = DesktopInput.To(program.MainWindow);
+        input.Place((int)NotepadWindow.X, (int)NotepadWindow.Y, 800, 600);
+        Rect area = program.MainWindow.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document)).Current.BoundingRectangle;
+        Point centre = new(area.X + Math.Floor(area.Width / 2), area.Y + Math.Floor(area.Height / 2));
 
         foreach ((ushort key, ushort[] held) in new[] { ((ushort)0x79, new ushort[] { 0x10 }), ((ushort)0x5D, Array.Empty<ushort>()) })
         {
             input.Press(key, held);
             input.Settle();
-            Assert.NotNull(OpenContextMenu(program.MainWindow));
+            AutomationElement? menu = OpenContextMenu(program.MainWindow);
+            Assert.NotNull(menu);
+            Rect frame = menu.Current.BoundingRectangle;
+            Assert.True(
+                Math.Abs(frame.Right - centre.X) <= Tolerance && Math.Abs(frame.Top - centre.Y) <= Tolerance,
+                $"the menu {frame}, the text area's centre {centre}");
             input.Press(Escape);
             input.Settle();
             Assert.Null(OpenContextMenu(program.MainWindow));

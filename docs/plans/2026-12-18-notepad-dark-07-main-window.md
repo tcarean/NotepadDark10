@@ -129,7 +129,7 @@ App:
   mark, Edit in its states (an empty text, text on the clipboard) and in which item a menu opened
   from the keyboard highlights. What still differs is in `docs/design/window-model.md`, "Where it
   differs from Notepad": that highlight and Notepad's arrow keys stopping on grey items (stage
-  20), the menus' drop shadow, the context menu's place after Shift+F10 (not measured).
+  20), and the menus' drop shadow.
 - **`Category=Desktop`, 7 green** (2026-12-22): `R006_TheMainWindowMatchesNotepad` (every menu
   bar item, every item of every open menu, Help's first item without its width, every status bar
   part and the text area within 2 px; the context menu's items from the click),
@@ -153,5 +153,15 @@ App:
 - **R-075.** The owner's answer came after the first commit (2026-12-22): leave the input method
   items out, as recommended. R-075 is `implemented`, and ADR 0054 lists the departure; WPF's menus
   get no such items from Windows, and `R075_` checks the definition.
-- **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it on. The context menu greys Select All in an empty text too, by Windows' edit control's
-  rule, not measured in Notepad.
+- **First review** (2026-12-22). The context menu after Shift+F10 or the Menu key did not stand at
+  the caret, as the plan said: WPF sets the menu's own placement after the event. Measured then,
+  Notepad's opens with its top-right corner on the edit control's centre, wherever the caret is
+  (the reference, "Where a menu opens"); the window places it so through the owner's
+  `ContextMenuService` values, and the desktop `R012_` checks the place. Search with Bing read
+  126 code units where a pair crosses the 127th, and `ShellService` let a failure to start the
+  browser or the program end the program: both fixed, each after a test that failed. Left open:
+  Time/Date takes the region's formats and the time zone as .NET read them first, so a change of
+  either while the program runs is not followed, as Notepad follows it.
+- **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it
+  on. The context menu greys Select All in an empty text too, by Windows' edit control's rule,
+  not measured in Notepad.
