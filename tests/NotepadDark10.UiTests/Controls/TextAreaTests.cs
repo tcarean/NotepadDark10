@@ -496,7 +496,7 @@ public class TextAreaTests
         });
     }
 
-    /// <summary>Light is Windows' colours, not copies of them (R-014).</summary>
+    /// <summary>Light is Windows' colours, not copies of them, or its visual style's where Notepad's are those (R-014).</summary>
     [Fact]
     public void ThePaletteLight_HoldsEveryKey_InWindowsColours()
     {
@@ -514,10 +514,49 @@ public class TextAreaTests
                 [ThemeKeys.TextAreaInactiveSelection] = SystemColors.HighlightColor,
                 [ThemeKeys.TextAreaSelectedText] = SystemColors.HighlightTextColor,
                 [ThemeKeys.ScrollBarCorner] = SystemColors.ControlColor,
+                [ThemeKeys.MenuText] = SystemColors.MenuTextColor,
+                [ThemeKeys.MenuGreyText] = SystemColors.GrayTextColor,
+                [ThemeKeys.MenuBarEdge] = SystemColors.MenuColor,
+                [ThemeKeys.StatusBarBackground] = SystemColors.ControlColor,
+                [ThemeKeys.StatusBarText] = SystemColors.ControlTextColor,
+                [ThemeKeys.ScrollBarEdge] = SystemColors.WindowColor,
+
+                // Where Windows' visual style draws in its own colours, not the system's
+                // (docs/notepad-reference.md, "Light colours").
+                [ThemeKeys.MenuBarBackground] = Rgb(0xFFFFFF),
+                [ThemeKeys.MenuBarLine] = Rgb(0xF2F2F2),
+                [ThemeKeys.MenuBarItemHotBackground] = Rgb(0xE5F3FF),
+                [ThemeKeys.MenuBarItemHotBorder] = Rgb(0xCCE8FF),
+                [ThemeKeys.MenuBarItemOpenBackground] = Rgb(0xCCE8FF),
+                [ThemeKeys.MenuBarItemOpenBorder] = Rgb(0x99D1FF),
+                [ThemeKeys.MenuBackground] = Rgb(0xF2F2F2),
+                [ThemeKeys.MenuBorder] = Rgb(0xCCCCCC),
+                [ThemeKeys.MenuSeparator] = Rgb(0xD7D7D7),
+                [ThemeKeys.MenuItemHighlight] = Rgb(0x91C9F7),
+                [ThemeKeys.MenuGreyItemHighlight] = Rgb(0xE6E6E6),
+                [ThemeKeys.MenuGutter] = Rgb(0xF0F0F0),
+                [ThemeKeys.MenuGutterHighlight] = Rgb(0x90C8F6),
+                [ThemeKeys.MenuCheckBackground] = Rgb(0x90C8F6),
+                [ThemeKeys.MenuCheckMark] = Rgb(0x333333),
+                [ThemeKeys.StatusBarLine] = Rgb(0xD7D7D7),
+                [ThemeKeys.StatusBarGrip] = Rgb(0xBFBFBF),
+                [ThemeKeys.ScrollBarTrack] = Rgb(0xF0F0F0),
+                [ThemeKeys.ScrollBarThumb] = Rgb(0xCDCDCD),
+                [ThemeKeys.ScrollBarThumbHot] = Rgb(0xA6A6A6),
+                [ThemeKeys.ScrollBarThumbDragged] = Rgb(0x606060),
+                [ThemeKeys.ScrollBarArrow] = Rgb(0x606060),
+                [ThemeKeys.ScrollBarArrowHot] = Rgb(0x000000),
+                [ThemeKeys.ScrollBarArrowHotBackground] = Rgb(0xDADADA),
+                [ThemeKeys.ScrollBarArrowPressed] = Rgb(0xFFFFFF),
+                [ThemeKeys.ScrollBarArrowPressedBackground] = Rgb(0x606060),
+                [ThemeKeys.ScrollBarArrowDisabled] = Rgb(0xBFBFBF),
+                [ThemeKeys.HitArea] = Colors.Transparent,
             };
             string[] keys = [.. typeof(ThemeKeys).GetFields().Select(f => (string)f.GetRawConstantValue()!)];
             Assert.Equal(keys.Order(), expected.Keys.Order());
             Assert.All(expected, e => Assert.Equal(e.Value, Assert.IsType<SolidColorBrush>(holder.FindResource(e.Key)).Color));
         });
+
+        static Color Rgb(int rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }
 }

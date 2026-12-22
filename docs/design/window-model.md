@@ -1,0 +1,130 @@
+# The main window
+
+**Covers:** `src/NotepadDark10.Core/Shell/`, `src/NotepadDark10.App/Windows/`,
+`src/NotepadDark10.App/Controls/StatusStrip.cs`, `src/NotepadDark10.App/Themes/Controls/`,
+`src/NotepadDark10.App/Themes/MenuPlacement.cs`, `src/NotepadDark10.App/Services/ShellService.cs`
+and `src/NotepadDark10.App/Services/SystemClock.cs`.
+
+The window around the text area: its menus, keys, status bar and commands. Stage 07 of the plan
+built it on the text area (`text-area.md`) and the editing model (`editing.md`). What Notepad does,
+which it copies, is in `docs/notepad-reference.md`: "Menus", "Accelerators", "Enabled and
+checked", "Strings", and "Main window and text area" for the sizes and colours.
+
+## The model
+
+`WindowModel` is the window without a window, on the UI thread. It makes the `Editor` and the
+`EditorView` of its text, the view in the font the App gives it first, and reaches the outside
+through `WindowServices`: the clipboard (`IClipboard`, the editing model's), the browser and the
+program started again (`IShell`), the time (`IClock`) and the user's region. The App gives
+Windows' (`WpfClipboard`, `ShellService`, `SystemClock`, the current culture), the tests fakes.
+
+- `CanExecute` and `IsChecked` are the table "Enabled and checked"; `CanExecuteFromContextMenu`
+  differs from it in Select All alone, grey while the selection runs from 0 to the text's end, an
+  empty text included, as Windows' edit control greys it.
+- `Execute` does nothing for a command that is not enabled, as Notepad's accelerators do nothing
+  then, and nothing for a command whose stage has not come (Open, Find, Font and the others). An
+  edit's `EditResult` is dropped: string 7 is stage 08's. The edits but Copy and Select All end in
+  `EditorView.EnsureCaretVisible`, as a key does (Notepad's Select All does not scroll).
+- `PressKey` looks a key up in `Accelerators` and executes its command; it says the key is taken
+  whenever it is an accelerator, enabled or not, so that the text area never sees Ctrl+C with
+  nothing selected. A row matches only with exactly its keys held, as Windows matches an
+  accelerator: Ctrl+Shift+Z is no Undo.
+- `ZoomByWheel` adds up the turns of the wheel and zooms a step a whole notch.
+- `Changed` passes on each `Editor.Changed`, and is raised once by a change of the zoom or of
+  the status bar's visibility: one action, one event. A command that changes nothing raises
+  none. `CloseRequested` is Exit's and Ctrl+W's; the save prompt before it is stage 08's.
+- `StatusBar` reads the caret's line from the index, `?` until the scan has counted it, and its
+  column from `EditorView.CaretColumn`, which counts from a place of a long line's map. It keeps
+  a `DocumentReader` while the document stays the same: each one takes 64 KiB.
+
+Search with Bing (`BingSearch`) reads the selection's first 127 code units and makes the address
+as Notepad does, measured: a NUL as a space, spaces, tabs, CR and LF trimmed, every UTF-8 byte but
+a letter's, a digit's and `-._~` escaped in capitals. It writes the escapes itself rather than
+call `Uri.EscapeDataString`, which gives the same for any whole text, so that a surrogate pair cut
+at 127 gives `%EF%BF%BD` as Notepad's does. Its address and Page Setup's of stage 18 are the only
+ones the sources may hold (`NetworkTests`).
+
+`MenuDefinition` holds the menus as data, `&` before the access key as Notepad's resources write
+it; the App turns `&` into WPF's `_`. The texts are members of `Strings`.
+
+## The view stays thin
+
+`MainWindow` builds its `Menu` and the text area's `ContextMenu` from the definitions, each item's
+command in its `Tag`, and gives the model's view to the text area (`TextAreaHost.Attach`), which
+then lays it out in its own font. On `Changed` it shows the title, the status bar's texts and
+visibility, and the zoom (`TextArea.SetZoom`, which makes a new measurer and leaves the font as it
+is); on the text area's `Updated`, after each layout pass, the status bar again, since the scan
+and the maps of long lines change the line and the column without an edit.
+
+- A menu greys and checks its items as it opens (`SubmenuOpened`), the context menu its own
+  (`ContextMenuOpening`); a click executes the item's command.
+- `PreviewKeyDown` gives every key to `PressKey` before the text area sees it, as Notepad's
+  accelerators come first, and takes F1, which does nothing (R-009). A key with Alt comes as
+  `Key.System`, its key in `SystemKey`. While a menu has the keyboard the keys are the menu's.
+  The text area still takes Ctrl+A, C, V, X and Z itself (`TextArea.Press`), as stage 05 built
+  it, for a text area hosted alone; in the window they never reach it.
+- The context menu opens where WPF puts it after a right-click, at the mouse; after Shift+F10 or
+  the Menu key, which WPF raises as the same event, at the caret's bottom-left: the most recent
+  input device tells the two apart.
+- Ctrl with the wheel is the window's (`PreviewMouseWheel`): the text area leaves it.
+- The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
+  `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
+  window is not maximised.
+
+## Drawn as Notepad's
+
+The templates in `Themes/Controls/` and `StatusStrip` draw what the fixtures and screenshots of
+stage 01 show, in whole pixels at 100 %, every colour a key of `ThemeKeys`. Text is drawn in
+WPF's Display mode, whose widths of Segoe UI 9 pt are GDI's but for `Go To...` (40 against 39 px).
+
+- **Menu bar.** 20 px: the items, 19 px high and as wide as their text and 14 px, then a row of
+  `MenuBarEdge` under the last row of the items, which is `MenuBarLine`, or `MenuItemHighlight`
+  under an open item.
+- **Open menus.** A frame of 1 px border and 2 px of the menu's colour; an item is a grid of 32 px
+  (the gutter, 28 px of `MenuGutter`, with a check mark's square of 22 px), the text column, 34 px,
+  the shortcut column, right-aligned, and 18 px with a submenu's arrow, the text and shortcut
+  columns shared by the menu's items (`SharedSizeGroup`), so that a menu is 84 px wider than its
+  longest text and shortcut together, as Windows draws it (File: 71 + 68 + 84 = 223 px). The
+  highlight is `MenuItemHighlight` with `MenuGutterHighlight` over the gutter: Windows' highlight
+  is translucent. The check mark and the arrow are Windows' glyphs pixel by pixel, each pixel a
+  path at the opacity the glyph covers it with.
+- **Where a menu opens.** WPF turns its own placements right-aligned when Windows is set to drop
+  menus to the left of the hand, as on the reference machine, where Notepad's menu bar menus still
+  open on the item's left edge. So `MenuPlacement` places them by hand: below the item, and a
+  submenu 3 px into its item's right edge and 3 px above its top. The context menu keeps WPF's
+  placement at the mouse, which follows the setting as Windows' does: Notepad's ends at the click.
+- **Status bar.** 23 px: a line of `StatusBarLine` along the top; the parts' right edges 430,
+  290, 240, 120 and 16 px from the right edge, each part 2 px after the edge before it, a part
+  that would start left of the bar starting at 0 and one that would end there gone, as Windows'
+  status bar cuts Notepad's in a narrow window; dividers of 1 px from 2 to 21 px down, left of
+  each edge; the text 2 px into its part and 3 px down; the grip's six dots. Its parts are
+  `TextBlock`s named for UI Automation as Notepad's panes are.
+- **Scroll bars.** 17 px, of which the row or column on the text's side is `ScrollBarEdge`, as
+  Windows leaves it in the edit control's colour; the thumb leaves one pixel of the track on the
+  other side; the arrows' glyphs are written out pixel by pixel.
+
+## Where it differs from Notepad
+
+Known on 2026-12-22:
+
+- A menu opened from the keyboard highlights its first enabled item; Notepad's highlights the
+  first item, a grey one too, in `#E6E6E6`, and its arrow keys stop on grey items, which WPF's
+  skip (a disabled `MenuItem` cannot have the focus). For stage 20, with the keyboard.
+- The open menus have no drop shadow; Windows draws one around Notepad's.
+- The context menu after Shift+F10 or the Menu key stands at the caret's bottom-left, not
+  measured in Notepad.
+- `MenuPlacement` and the templates count in pixels at 100 %: stage 19 settles the other
+  scalings.
+
+## What was measured (2026-12-22, reference machine)
+
+- The window at 800 x 600 px at 100,100, beside `main-empty.png`, read from the screen: the
+  menu bar, the text area, both scroll bars and the status bar differ in no pixel. The menus
+  opened from the keyboard beside `menu-<menu>.png`: File, Format and Zoom differ in no pixel,
+  View in one of the check mark; Edit in its states alone (the text and the clipboard differed)
+  and in the first item highlighted, above.
+- `R006_TheMainWindowMatchesNotepad`: every menu bar item, every item of every open menu (Help's
+  first, not its width), every status bar part and the text area within 2 px of the fixtures;
+  every open menu's window on Notepad's rectangle to the pixel.
+- The owner's desktop has another program's window over part of the screen: the desktop tests'
+  mouse refuses a point where another window is on top (`DesktopInput`).

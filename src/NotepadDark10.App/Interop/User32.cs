@@ -25,6 +25,12 @@ internal static partial class User32
     /// <summary>INFINITE: what <see cref="GetCaretBlinkTime"/> gives when the caret does not blink.</summary>
     public const uint NoBlink = uint.MaxValue;
 
+    /// <summary>WM_NCHITTEST: Windows asks what part of a window a point is on.</summary>
+    public const int WmNcHitTest = 0x0084;
+
+    /// <summary>HTBOTTOMRIGHT: the corner from which a window is sized down and right.</summary>
+    public const int HtBottomRight = 17;
+
     /// <summary>Windows' <c>GetCaretBlinkTime</c>: how long the caret is shown, and then hidden.</summary>
     /// <returns>Milliseconds; 0 when it failed.</returns>
     [LibraryImport("user32.dll")]

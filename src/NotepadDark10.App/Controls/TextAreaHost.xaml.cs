@@ -15,17 +15,19 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Layout;
+using NotepadDark10.Core.Shell;
 
 namespace NotepadDark10.App.Controls;
 
 /// <summary>A <see cref="TextArea"/> with its scroll bars, which show and move its <see cref="EditorView"/>.</summary>
 public partial class TextAreaHost : Grid
 {
-    /// <summary>Makes the host; it shows nothing until <see cref="Attach"/>.</summary>
+    /// <summary>Makes the host; it shows nothing until <see cref="Attach(EditorView, IClipboard)"/>.</summary>
     public TextAreaHost()
     {
         InitializeComponent();
@@ -39,6 +41,14 @@ public partial class TextAreaHost : Grid
     /// <param name="editor">The editor.</param>
     /// <param name="clipboard">The clipboard the text area's keys use.</param>
     public void Attach(Editor editor, IClipboard clipboard) => Text.Attach(editor, clipboard);
+
+    /// <summary>Shows a view of an editor's text, once for the life of the control.</summary>
+    /// <param name="view">The view, which the text area lays out in its own font from now on.</param>
+    /// <param name="clipboard">The clipboard the text area's keys use.</param>
+    public void Attach(EditorView view, IClipboard clipboard) => Text.Attach(view, clipboard);
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new TextAreaHostAutomationPeer(this);
 
     /// <summary>Sets a bar to a range.</summary>
     /// <param name="bar">The bar.</param>
@@ -107,5 +117,22 @@ public partial class TextAreaHost : Grid
         }
 
         ShowRanges();
+    }
+
+    /// <summary>
+    /// What UI Automation sees of the text area with its bars: a document named as Windows names
+    /// Notepad's edit control. Narrator's reading of the text is stage 20's (R-061).
+    /// </summary>
+    /// <param name="owner">The host.</param>
+    private sealed class TextAreaHostAutomationPeer(TextAreaHost owner) : FrameworkElementAutomationPeer(owner)
+    {
+        /// <inheritdoc/>
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
+
+        /// <inheritdoc/>
+        protected override string GetClassNameCore() => nameof(TextAreaHost);
+
+        /// <inheritdoc/>
+        protected override string GetNameCore() => Strings.TextAreaName;
     }
 }

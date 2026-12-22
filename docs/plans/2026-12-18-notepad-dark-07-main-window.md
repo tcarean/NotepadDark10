@@ -105,4 +105,53 @@ App:
 
 ## What deviated
 
-(filled at wrap-up)
+- **Measure first** (2026-12-22). The fixtures held every rectangle the stage needs. The one fact
+  to measure, the escaping of the Search with Bing address (R-034), was measured on
+  `System32\notepad.exe` run in a job object by a scratch program, which suspended the browser
+  process Notepad started, read its command line and ended it, so that no page opened: Notepad
+  cuts the selection to 127 UTF-16 code units, then takes spaces, tabs, CR and LF off both ends,
+  then escapes every UTF-8 byte but those of letters, digits and `-._~` (`weather%20Cluj`). That
+  is more than the plan's `Uri.EscapeDataString` of the selection: R-034's row now says it, the
+  reference holds the cases, and `BingSearch` writes the escapes itself, as a pair cut at 127
+  gives `%EF%BF%BD` in Notepad. The menus' geometry was derived from the fixtures and the texts'
+  widths in GDI (a menu is 84 px wider than its longest text and shortcut together), and three
+  Light colours the screenshots show differently from stage 01's table were added to the
+  reference: the menus' gutter `#F0F0F0`, the highlight `#90C8F6` over it, and the check mark's
+  22 px square `#90C8F6`.
+- **Red runs.** Core's tests ran red against stubs first: 117 of 122 failed, the other five
+  asserting what an empty menu definition holds not. The App was built before its in-process
+  tests, to bring its pixels to Notepad's in turns; those tests were then checked to fail with the
+  window's handlers for keys and the model's changes unhooked: 4 of 9 failed, the others checking
+  the menus' structure and the assemblies' references.
+- **Beside Notepad, by hand and by pixel.** The window at 800 x 600 px at 100,100, read from the
+  screen, differs from `main-empty.png` in no pixel of the menu bar, the text area, the scroll
+  bars or the status bar; the menus File, Format and Zoom in no pixel, View in one of the check
+  mark, Edit in its states (an empty text, text on the clipboard) and in which item a menu opened
+  from the keyboard highlights. What still differs is in `docs/design/window-model.md`, "Where it
+  differs from Notepad": that highlight and Notepad's arrow keys stopping on grey items (stage
+  20), the menus' drop shadow, the context menu's place after Shift+F10 (not measured).
+- **`Category=Desktop`, 7 green** (2026-12-22): `R006_TheMainWindowMatchesNotepad` (every menu
+  bar item, every item of every open menu, Help's first item without its width, every status bar
+  part and the text area within 2 px; the context menu's items from the click),
+  `R033_TheEditMenu_CutsAndPastes_ByItsAccessKeys` (Alt+E, T and Alt+E, P),
+  `R012_ShiftF10AndTheMenuKey_OpenTheContextMenu`, `R045_CtrlWithTheWheel_Zooms`, and stage 05's
+  three. What the runs found: the menu bar put the text area 20 px lower, so `DesktopInput` reads
+  the text's corner through UI Automation, or stage 05's drag would have pressed on the menu bar;
+  WPF reads the keys held when it takes a turn of the wheel, so `DesktopInput.Wheel` sends them
+  before it; another program's window stands over part of the owner's screen, where a turn of the
+  wheel went, so `DesktopInput` refuses a mouse action where the program's window is not on top,
+  and the window is placed where the fixtures put Notepad's.
+- **Additions to the design.** WPF turns its menu placements right-aligned when Windows drops
+  menus to the left of the hand, as on the reference machine, where Notepad's menu bar menus do
+  not: `MenuPlacement` places them by hand. The window takes the accelerators before the text area
+  sees a key, and the text area keeps its own Ctrl+A, C, V, X and Z of stage 05, never reached in
+  the window, so that its tests and a text area hosted alone keep them. A template's part the
+  mouse must hit is filled with the palette key `HitArea`, transparent, since the colour scan
+  counts `Transparent` as a colour. New Window starts the program again already (`IShell`), with
+  an `R021_` test; R-021 closes in stage 09. The text area and the status bar are named for UI
+  Automation as Notepad's are (`Text Editor`, `Status Bar`, `StatusBar.Pane0` to `4`).
+- **Not closed here.** R-075 stays `draft`: the owner's answer had not come at wrap-up. The
+  context menu holds no input method items either way (WPF's menus get none from Windows), and
+  `R075_` checks the definition. R-011's Go To greyed by Word Wrap waits for stage 14, which can
+  turn it on. The context menu greys Select All in an empty text too, by Windows' edit control's
+  rule, not measured in Notepad.

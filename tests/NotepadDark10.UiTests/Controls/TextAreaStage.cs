@@ -231,7 +231,7 @@ internal sealed class TextAreaStage : IDisposable
     }
 
     /// <summary>A keyboard on which only what the test holds is down.</summary>
-    private sealed class HeldKeys() : KeyboardDevice(InputManager.Current)
+    internal sealed class HeldKeys() : KeyboardDevice(InputManager.Current)
     {
         /// <summary>What is held.</summary>
         public ModifierKeys Held { get; set; }

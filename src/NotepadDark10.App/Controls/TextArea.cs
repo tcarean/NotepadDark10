@@ -138,7 +138,7 @@ public class TextArea : FrameworkElement
     /// <summary>Raised when what is shown has been brought up to date.</summary>
     internal event EventHandler? Updated;
 
-    /// <summary>What is on the screen; null until <see cref="Attach"/>.</summary>
+    /// <summary>What is on the screen; null until <see cref="Attach(EditorView, IClipboard)"/>.</summary>
     internal EditorView? View { get; private set; }
 
     /// <summary>The font as it is drawn, for what has to match it.</summary>
@@ -154,7 +154,13 @@ public class TextArea : FrameworkElement
     /// <param name="editor">The editor.</param>
     /// <param name="clipboard">The clipboard of Cut, Copy and Paste.</param>
     /// <exception cref="InvalidOperationException">The control shows an editor already.</exception>
-    public void Attach(Editor editor, IClipboard clipboard)
+    public void Attach(Editor editor, IClipboard clipboard) => Attach(new EditorView(editor, Measurer), clipboard);
+
+    /// <summary>Shows a view of an editor's text, once for the life of the control; the view takes this control's font.</summary>
+    /// <param name="view">The view, which nothing else lays out from now on.</param>
+    /// <param name="clipboard">The clipboard of Cut, Copy and Paste.</param>
+    /// <exception cref="InvalidOperationException">The control shows an editor already.</exception>
+    public void Attach(EditorView view, IClipboard clipboard)
     {
         if (View is not null)
         {
@@ -162,10 +168,22 @@ public class TextArea : FrameworkElement
         }
 
         this.clipboard = clipboard;
+        View = view;
+
         // After what the user does meanwhile: many maps can come at once.
-        View = new EditorView(editor, Measurer) { Post = action => Dispatcher.BeginInvoke(DispatcherPriority.Background, action) };
-        View.Changed += (_, _) => InvalidateArrange();
+        view.Post = action => Dispatcher.BeginInvoke(DispatcherPriority.Background, action);
+        view.Changed += (_, _) => InvalidateArrange();
         InvalidateArrange();
+    }
+
+    /// <summary>Changes the zoom alone (R-045): the text's size, never the font.</summary>
+    /// <param name="zoomPercent">The zoom, from 10 to 500.</param>
+    public void SetZoom(int zoomPercent)
+    {
+        if (zoomPercent != zoom)
+        {
+            SetFont(fontFamily, fontPoints, zoomPercent);
+        }
     }
 
     /// <summary>Changes the font (R-044) and the zoom (R-045).</summary>

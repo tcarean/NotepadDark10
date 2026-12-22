@@ -30,6 +30,8 @@ public class TypingTests
     private const ushort Enter = 0x0D;
     private const ushort Left = 0x25;
     private const ushort End = 0x23;
+    private const ushort Home = 0x24;
+    private const ushort Alt = 0x12;
 
     /// <summary>The formats of plain text, which Windows makes of one another.</summary>
     private static readonly string[] PlainText =
@@ -66,6 +68,25 @@ public class TypingTests
             (int x, int y) = input.TextOrigin;
             input.Drag((x + (8 * 2) + 1, y + 9), (x + (8 * 8) + 1, y + 9));
             input.Press(0x2E); // Delete
+        }));
+    }
+
+    /// <summary>
+    /// Types, then cuts and pastes through the Edit menu opened with its access key: Alt+E, T
+    /// cuts the last word, and Alt+E, P pastes it at the start (R-033).
+    /// </summary>
+    [Fact]
+    public void R033_TheEditMenu_CutsAndPastes_ByItsAccessKeys()
+    {
+        Assert.Equal("betaalpha ", Edited(input =>
+        {
+            input.Type("alpha beta");
+            input.Press(Left, Shift, Control);
+            input.Press('E', Alt);
+            input.Press('T');
+            input.Press(Home);
+            input.Press('E', Alt);
+            input.Press('P');
         }));
     }
 

@@ -1,8 +1,10 @@
 # The text area
 
-**Covers:** `src/NotepadDark10.Core/Layout/`, `src/NotepadDark10.App/Controls/`,
-`src/NotepadDark10.App/Interop/Gdi32.cs`, `src/NotepadDark10.App/Services/WpfClipboard.cs` and
-`src/NotepadDark10.App/Themes/`.
+**Covers:** `src/NotepadDark10.Core/Layout/`, `src/NotepadDark10.App/Controls/TextArea.cs`,
+`src/NotepadDark10.App/Controls/TextAreaHost.xaml`, `src/NotepadDark10.App/Controls/TextAreaHost.xaml.cs`,
+`src/NotepadDark10.App/Controls/PlainLineFormatter.cs`, `src/NotepadDark10.App/Controls/WpfTextMeasurer.cs`,
+`src/NotepadDark10.App/Interop/Gdi32.cs`, `src/NotepadDark10.App/Services/WpfClipboard.cs`,
+`src/NotepadDark10.App/Themes/Palettes/` and `src/NotepadDark10.App/Themes/ThemeKeys.cs`.
 
 What shows a text and takes the keys and the mouse. Stage 05 of the plan built it, with Word Wrap
 off, on the editing model (`editing.md`) and the text model (`text-model.md`). What Notepad does,
@@ -18,7 +20,12 @@ editing".
 | `RowLayout` (Core) | where the characters of one row stand |
 | `ITextMeasurer` (Core), `WpfTextMeasurer` (App) | the widths and the line height of one font at one size, zoom and scaling |
 | `TextArea` (App) | the drawing, the caret's blinking, and which key or gesture is which move or edit |
-| `TextAreaHost` (App) | the two scroll bars, which show and move the view's two `ScrollRange`s |
+| `TextAreaHost` (App) | the two scroll bars, which show and move the view's two `ScrollRange`s, and what UI Automation sees of the text area: a document named `Text Editor`, as Notepad's |
+
+In the main window the view is the window model's (`window-model.md`): `TextArea.Attach` takes it
+and lays it out in the text area's own font from then on, and the window sets the zoom
+(`SetZoom`). The window takes the accelerators before the text area sees a key, so its own Ctrl+A,
+C, V, X and Z serve a text area hosted alone, as the tests host it.
 
 A key ends in a scroll to the caret: the view's own moves do it themselves, and `TextArea.Press`
 calls `EditorView.EnsureCaretVisible` after an editor's; Select All, Copy and the keys that only
@@ -214,7 +221,9 @@ the rows (one visual each, cut at the margins), over them the selection with its
 in the selection's colour and cut to its rectangles, and over both the caret, whose opacity
 blinks. Every colour comes in through a `DynamicResource` key of `ThemeKeys`;
 `AppColoursTests` finds a colour written anywhere but in `Themes/Palettes/`. The palette
-`Light.xaml` takes Windows' system colours. Its brushes follow them, so they cannot be frozen, and
+`Light.xaml` takes Windows' system colours, and where Windows' visual style draws the menus, the
+status bar and the scroll bars in colours of its own, those (`window-model.md`). The brushes that
+follow Windows' colours cannot be frozen, and
 WPF draws text three to five times as slowly with such a brush: `DrawText` takes a frozen copy,
 and a brush that changes in place has the rows drawn again (`Forget`).
 

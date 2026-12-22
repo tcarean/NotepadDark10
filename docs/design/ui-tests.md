@@ -64,9 +64,15 @@ would hold it), and deletes the `APPDATA` folder; a folder still held open is le
 
 ## DesktopInput
 
-`DesktopInput.To(window)` brings the program's window to the front and sends it keys, characters
-and drags with `SendInput`. Before each it checks that the window is still in front and throws
-otherwise, so that nothing is typed into the owner's other programs. The keys from Page Up to
+`DesktopInput.To(window)` brings the program's window to the front and sends it keys, characters,
+drags, right-clicks and turns of the wheel with `SendInput`, and moves and sizes it as a fixture
+of the reference measured Notepad's (`Place`). Before each input it checks that the window is
+still in front and throws otherwise, so that nothing is typed into the owner's other programs;
+before the mouse acts at a point, that the window there is the program's, as another program's
+window can stand over part of the screen (the owner's does). The keys held with a turn of the
+wheel are sent before it and let go after it, each taken in turn: WPF asks for the keys held when
+it takes the turn. `TextOrigin`, the first character's cell, is the text area's corner, read
+through UI Automation, and the left margin. The keys from Page Up to
 Down, Insert and Delete are sent as extended keys: as the numeric keypad's, Windows lets go of
 Shift for them. A test that uses the clipboard puts the owner's text back, refuses to run when
 the clipboard holds anything but text, and empties it first, so that no failure prints it.
@@ -82,6 +88,10 @@ mouse, so the stage's tests call `PointerDown`, `PointerMove`, `PointerUp` and `
 control's mouse events call; the real events are the desktop test's. The control says whether it
 has the keyboard through `IsActive`, which the stage overrides.
 A stage shows typed text, or a document of the test's, such as a file opened with `FileOpener`.
+`MainWindowTests` presses keys on a main window, never shown, through the same keyboard
+(`TextAreaStage.HeldKeys`): a key tunnels from the window down to the text area, as Windows'
+would. Without an `Application` that window has WPF's own templates, not the program's: the
+desktop tests see those.
 The map of a line over 1 MiB comes back from a worker through the dispatcher (`EditorView.Post`),
 which cannot run while the test's body holds the STA thread: `WaitForMaps` pushes dispatcher
 frames until the view waits for no map, then lays the control out again.
