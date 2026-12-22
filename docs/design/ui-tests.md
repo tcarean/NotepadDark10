@@ -1,7 +1,8 @@
 # The tests that need WPF
 
 **Covers:** `tests/NotepadDark10.UiTests/StaThread.cs`, `tests/NotepadDark10.UiTests/AppProcess.cs`,
-`tests/NotepadDark10.UiTests/DesktopInput.cs`, `tests/NotepadDark10.UiTests/Controls/TextAreaStage.cs`,
+`tests/NotepadDark10.UiTests/DesktopInput.cs`, `tests/NotepadDark10.UiTests/Fixtures.cs`,
+`tests/NotepadDark10.UiTests/Controls/TextAreaStage.cs`,
 `tests/NotepadDark10.UiTests/AssemblyInfo.cs`, `tests/NotepadDark10.UiTests/ValidationTests.cs` and `tests/NotepadDark10.UiTests/NotepadDark10.UiTests.csproj`.
 
 `NotepadDark10.UiTests` holds the tests that cannot run without WPF or the desktop. Why they are a
@@ -58,9 +59,20 @@ that it reads and writes no settings of the owner's (stage 10 keeps them in
 Automation shows a top-level window of the process, and returns with it as `MainWindow`; a
 program that ends first, or shows nothing in time, fails the test and is killed.
 
-Disposing closes the program as its close button would (`CloseMainWindow`, a `WM_CLOSE`), kills
-it and what it started if it is still running 5 s later (a save prompt, once there is one,
-would hold it), and deletes the `APPDATA` folder; a folder still held open is left to `%TEMP%`.
+`WaitForDialog(title)` gives a window of the program over its main one, a box of its own or one of
+Windows' dialogs, which UI Automation shows under the window that owns it; `Press` and `PressWhenShown`
+press a button through UI Automation, so that a test takes the keyboard only for what it tests.
+
+Disposing closes the program as its close button would (`CloseMainWindow`, a `WM_CLOSE`), answers
+the save prompt with Don't Save, kills the program and what it started if it is still running 5 s
+later (another dialog holds it), and deletes the `APPDATA` folder; a folder still held open is left to
+`%TEMP%`.
+
+## Fixtures
+
+`Fixtures.Read(name)` reads a fixture of the Notepad reference from the repository above the tests, and
+`RectOf` and `Size` turn its arrays into WPF's: the layout tests compare the program with them, in the
+gate and on the desktop.
 
 ## DesktopInput
 
@@ -76,6 +88,9 @@ through UI Automation, and the left margin. The keys from Page Up to
 Down, Insert and Delete are sent as extended keys: as the numeric keypad's, Windows lets go of
 Shift for them. A test that uses the clipboard puts the owner's text back, refuses to run when
 the clipboard holds anything but text, and empties it first, so that no failure prints it.
+Run from a command left in the background, the tests once found no window of the program let to the
+front (2026-12-22): 12 of 13 stopped at that check. Run in the foreground right after, none did. That
+failure says nothing of the program.
 
 ## TextAreaStage
 

@@ -81,6 +81,13 @@ How each part was measured:
   `EM_GETFIRSTVISIBLELINE`, `EM_GETSEL` and `GetGUIThreadInfo` after each. A drag held outside the
   window was also made with the real mouse (`SendInput`). Notepad was killed after each run and
   its registry key read back unchanged.
+- How Windows sizes and places its message boxes and the save prompt, and what Notepad shows when a
+  file fails (stage 08, 2026-12-22): by a scratch program on a desktop of its own (`CreateDesktop`),
+  so that nothing showed on the owner's. It called `MessageBoxW` and `TaskDialogIndirect` with some
+  60 texts and read each window; the boxes it got for the texts of the fixtures were the fixtures'
+  to the pixel. The wrapping rules were compared with `DrawTextEx` on thousands of random texts. The
+  failures and the prompt's place are the renamed copy's, driven as in stage 04, its Save As and
+  Open dialogs by their name box and buttons, and killed after each case.
 
 ## Menus
 
@@ -217,11 +224,16 @@ in a message box captioned `Notepad` with the warning icon and `OK`.
 | When | Text |
 | --- | --- |
 | Opening a file another process holds without sharing (where string 1 might be expected) | `The process cannot access the file because it is being used by another process.` (no path) |
+| Opening a file that is gone by the time Notepad opens it | `The system cannot find the file specified.` |
+| Save As into a folder that is gone by the time Notepad writes (where string 14 might be expected) | `The system cannot find the path specified.` |
+| Save As over a file whose bytes another process has locked, so that the write fails | `The operation completed successfully.` |
 | A name with a character Windows forbids, on the command line (`a\|b.txt`, `a<b.txt`; where string 13 might be expected) | `The filename, directory name, or volume label syntax is incorrect.` |
 | After Cancel in string 27 | `The operation completed successfully.` |
 
-Strings 1, 13, 14 and 15 did not show in any case tried on 2026-12-18, and no case tried string
-7 (see "To measure").
+Strings 1, 13, 14 and 15 did not show in any case tried on 2026-12-18, nor 1 and 14 in those of
+2026-12-22: a file error is string 26 when Windows denies access, on opening and on saving, and else
+Windows' own text. String 7 shows when the edit control reports that it has no memory
+(`EN_ERRSPACE`) or is full (`EN_MAXTEXT`), captioned `Notepad`, with the warning icon and `OK`.
 
 ## Main window and text area
 
@@ -580,6 +592,13 @@ Cancel deletes it, saves nothing, and then shows `The operation completed succes
 | Ctrl+S on a file another process has open for writing, sharing reads and writes | Save As opens; no message |
 | Ctrl+S on a file the user may write but not delete | saved, no message |
 | Ctrl+S on a file the user may write, in a folder where they may not add files | saved, no message |
+| Ctrl+S on a file whose folder is gone | Save As opens; no message |
+| Ctrl+S on a file that is gone, its folder there | saved: the file is made again, no message |
+| Ctrl+S on a file whose bytes another process has locked, so that the write fails | Save As opens; no message |
+| Save As over a file the user may not write (its permissions deny it) | the dialog asks to replace it; after Yes, string 26 |
+| Save As into a folder deleted once the dialog had taken the name | Windows' text (see "Strings"); the text keeps its `*` |
+| Save As over a file whose bytes are locked | after Yes, Windows' text for no error at all (see "Strings"); the file keeps its bytes, the text its `*` |
+| Opening a file deleted once the dialog had taken its name | Windows' text (see "Strings"); the text before stays |
 | Save As into a folder the user may not write | Windows' file dialog answers itself (`You don't have permission to save in this location ... Would you like to save in the Pictures folder instead?`, Yes, No) |
 | Opening a file the user may not read | string 26 |
 | Opening a file another process holds without sharing | Windows' text for it (see "Strings") |
@@ -590,7 +609,16 @@ Cancel deletes it, saves nothing, and then shows `The operation completed succes
 | Case | Measured |
 | --- | --- |
 | New Window | a new process whose window opens at the place and size of the settings (`iWindowPosX` ...: 2035,58, 1760 x 957 on the reference machine), with the settings' Word Wrap and status bar, whatever the first window shows; the first window is unchanged |
-| Message boxes, the save prompt | centred on the monitor that shows the main window, not on the window |
+| Message boxes, the save prompt | near the centre of the monitor that shows the main window, not of the window: a message box 8 px right of the exact centre and 11 below it, the save prompt 8 px left of it and 51 above (1920 x 1080 monitors, whatever the box's size, the taskbar not counted) |
+
+### Changes to save
+
+| Case | Title | New |
+| --- | --- | --- |
+| `Untitled`, a letter typed | `*Untitled - Notepad` | asks |
+| `Untitled`, emptied again, by Undo or by Delete | `Untitled - Notepad` | asks nothing |
+| `a.txt`, a letter typed, then Undo | `*a.txt - Notepad` | asks |
+| `a.txt`, emptied | `*a.txt - Notepad` | asks |
 
 ## Dialogs
 
@@ -775,10 +803,28 @@ The buttons sit at the bottom right: `&Save` 72 x 23, `Do&n't Save` 92 x 23, `Ca
 6 px apart; a long path wraps the instruction onto a second line and makes the window 21 px
 taller.
 
+The client area is 350 px wide whatever the path. The instruction is in Segoe UI 12 pt (16 px),
+`#003399`, at 10,10, in lines of 21 px at most 330 px wide; the buttons' text in Segoe UI 9 pt. With
+n lines the client area is 81 + 21n px high and the buttons are at 49 + 21n; under the instruction
+comes a line of `#DFDFDF`, 41 px above the bottom, and under it the strip of the buttons, `#F0F0F0`.
+
+The instruction breaks at spaces only, a space that does not fit being dropped, one alone. A word
+wider than 330 px, which starts a line, is drawn shortened, while UI Automation reads it whole:
+
+- Of a word with a `\`, what follows the last one is kept, and as much of the start as fits before
+  `...` and it: `C:\Users\User\AppData\Local\Temp\claude\s\522601452940\scratchpad\files\test.txt?`
+  is drawn `C:\Users\User\AppData\Local\Temp\c...\test.txt?`.
+- That is done only when more than 3 characters go. Otherwise, and when the word is still too wide,
+  its end is cut and `...` put there: `...\nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn...`.
+
+So a path of 200 characters without a space takes one line, the window 366 x 162 px, and one with
+spaces takes as many as it needs: 203 characters, 6 lines, 366 x 246 px.
+
 ### Message boxes
 
-Windows' message boxes, the text in Segoe UI 9 pt. Sizes in px; the sound is the one Windows
-plays for the icon (not heard: the workstation was locked).
+Windows' message boxes, the text and the buttons in Segoe UI 8 pt (11 px, `WM_GETFONT`; corrected
+2026-12-22, it read 9 pt), in lines of 13 px. Sizes in px; the sound is the one Windows plays for
+the icon (not heard: the workstation was locked).
 
 | Box | Icon | Buttons (default first) | Window, client | Text area |
 | --- | --- | --- | --- | --- |
@@ -791,6 +837,24 @@ plays for the icon (not heard: the workstation was locked).
 | String 31, captioned `Notepad - Goto Line` | none | `OK` | 327 x 140, 311 x 101 | 11,23,270,15 |
 | Sharing violation (Windows' text) | warning | `OK` | 427 x 159, 411 x 120 | 62,26,321,28 |
 | `Size must be a number.`, captioned `Font` | information | `OK` | 228 x 159, 212 x 120 | 62,33,120,15 |
+| String 7 | warning | `OK` | 418 x 166, 402 x 127 | 62,23,312,41 |
+
+The rule behind them (2026-12-22). Windows adds the box up in pixels, then turns each number into
+whole dialog units, 1.5 px across and 1.625 px down, and those back into pixels, each time to the
+nearest:
+
+- The text wraps at 319 px with an icon and 369 without: at spaces, a space that does not fit being
+  dropped, one alone; a word wider than that is cut where the line ends. A last line break adds no
+  line. Its width t is its widest line's, its height h 13 px a line.
+- With b buttons, the client area is 42 px wider than the larger of the buttons, 83b - 8 px, and the
+  text, t px, or t + 50 with an icon. H being the larger of h and the icon's 32 px, it is H + 88 px
+  high.
+- The icon is at 21,23, 32 x 32 px. The text starts at x 62 with an icon, 11 without, and at y 23, or
+  as much further down as centres it on an icon higher than it. Its rectangle is as wide as the
+  client area less 42 px, or 92 with an icon, and h high, each a dialog unit larger.
+- The buttons are 75 x 23 px, 83 px apart, the last one 90 px from the client area's right edge, all
+  H + 55 px from its top. Their strip is the client area's last 42 px, `#F0F0F0`, with no line above
+  it. A button's face is drawn 1 px inside its rectangle, as the save prompt's are.
 
 ## Settings
 
@@ -901,9 +965,8 @@ it builds it, and adds it above.
 - Stage 16, the Font dialog: the largest typed size Notepad draws as typed (5000 drew a 7,806 px
   line, 99999 a 16 px line), and what the text area draws when the zoom brings a size under
   1 px (1 pt at 10 %).
-- Not provoked on 2026-12-18, for the stage that builds the case: string 1 (a disk not ready),
-  string 7 (memory running out; its box's icon and buttons, for stage 08's `Messages`),
-  string 13, string 14 (a save that fails after the dialog accepted the name: a full disk, a
-  folder removed meanwhile) and string 15 (stage 14 or 15, with a file large enough); which
-  names get `.txt` with the
+- Not provoked on 2026-12-18 nor on 2026-12-22, for the stage that builds the case: strings 1 and 14
+  (no file error tried shows them), string 13, what a full disk shows (no small volume at hand; a
+  write that fails for another reason: "Saving and opening errors") and string 15 (stage 14 or 15,
+  with a file large enough); which names get `.txt` with the
   filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input).

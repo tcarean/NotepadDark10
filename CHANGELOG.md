@@ -51,6 +51,15 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   nothing yet (R-009, R-012, R-032 to R-034, R-039, R-045, R-075; R-006, R-008, R-010, R-011,
   R-046 and R-071 in part). Search with Bing escapes the selection as Notepad does, measured. The
   context menu leaves out the input method items Windows adds to Notepad's (ADR 0054).
+- Files: New, Open, Save and Save As work, and closing a window with changes, or Windows ending the
+  session, first asks to save them (R-004, R-020, R-026, R-029 to R-031, R-077, R-078; R-015, R-022,
+  R-025, R-052, R-054, R-056 and R-073 in part). The save prompt and Notepad's messages are
+  the program's own windows, sized by the rules measured for Windows' and within 2 px of Notepad's.
+  A file that cannot be opened or saved shows what Notepad shows, string 26 or Windows' text for the
+  error; a save that fails while it writes, as on a full disk, shows the real error, where Notepad
+  shows the text of none (ADR 0055). Files over 16 MiB are
+  opened and saved while the window stays live. Open and Save As are Windows' dialogs without
+  Notepad's Encoding list for now. V-003 now measures the window's own Save (9.0 s).
 
 ### Changed
 

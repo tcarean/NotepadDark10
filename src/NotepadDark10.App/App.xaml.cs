@@ -16,13 +16,34 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Windows;
+using System.Windows.Threading;
+using NotepadDark10.App.Windows;
 
 namespace NotepadDark10.App;
 
 /// <summary>
 /// The application: it opens the main window at start and ends when that window closes
-/// (App.xaml).
+/// (App.xaml), or when Windows ends the session and the window lets it.
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>Makes the application; a file it can no longer read ends in a message, not in the program's end.</summary>
+    public App() => DispatcherUnhandledException += OnUnhandledException;
+
+    /// <summary>Asks the window before the session ends, which it may hold to save its changes (R-026).</summary>
+    /// <param name="e">Cancelled to hold the session.</param>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        e.Cancel = e.Cancel || (MainWindow is MainWindow window && !window.ConfirmSessionEnd());
+    }
+
+    /// <summary>
+    /// Tells the user of a file that a key or a command could not read (R-078): the editor is then as
+    /// it was before (docs/design/editing.md), and the window goes on. Any other error ends the program.
+    /// </summary>
+    /// <param name="sender">The dispatcher.</param>
+    /// <param name="e">The error.</param>
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e) =>
+        e.Handled = MainWindow is MainWindow window && window.Model.ReportReadError(e.Exception);
 }

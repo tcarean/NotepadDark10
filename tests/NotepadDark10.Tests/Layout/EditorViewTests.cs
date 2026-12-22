@@ -509,6 +509,39 @@ public class EditorViewTests
         Assert.Equal(1, before.Zip(after).Count(p => !ReferenceEquals(p.First, p.Second)));
     }
 
+    /// <summary>
+    /// After a save that reads the text anew, before its lines are counted, the view goes on from
+    /// where the saver found its top line: what was typed above has other positions in the file. The
+    /// view can have been scrolled while the file was written, further down or back to the start.
+    /// </summary>
+    [Theory]
+    [InlineData(100, "line 101")]
+    [InlineData(150, "line 151")]
+    [InlineData(0, "xxxxxxxx")]
+    public void ASaveThatReadsTheTextAnew_KeepsTheTopLine_BeforeTheLinesAreCounted(long scrolledTo, string top)
+    {
+        string typed = new('\u0103', 30);
+        EditorView view = Open(Long);
+        view.Editor.MoveTo(Offset(view, 3, 1), extend: false);
+        view.Editor.TypeText(typed);
+        view.ScrollTo(100);
+        Assert.Equal("line 101", view.Rows[0].Layout.Text);
+        SaveRequest request = view.Editor.PrepareSave("saved.txt", TextEncodingKind.Utf8) with { ViewTop = view.TopOffset };
+        view.ScrollTo(scrolledTo);
+
+        // Each of the 30 characters is one position typed and 2 bytes in the file.
+        byte[] saved = Encoding.UTF8.GetBytes(Docs.Text(view.Editor.Document));
+        FileText file = new(new MemoryByteSource(saved), TextCodec.For(TextEncodingKind.Utf8, 1252), TextEncodingKind.Utf8, 0);
+        view.Editor.CompleteSave(request, new SaveResult(TextDocument.FromFile(file, "saved.txt", 1252), SaveError.None, 0, null)
+        {
+            Caret = request.Caret + 30,
+            Anchor = request.Anchor + 30,
+            ViewTop = request.ViewTop + 30,
+        });
+
+        Assert.Equal(top, view.Rows[0].Layout.Text[..8]);
+    }
+
     /// <summary>A line of up to 8,192 positions is laid out whole; a longer one around the view (LongLineViewTests).</summary>
     [Fact]
     public void ALineOf8192Positions_IsLaidOutWhole()

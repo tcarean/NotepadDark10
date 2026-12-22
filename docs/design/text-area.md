@@ -32,6 +32,12 @@ calls `EditorView.EnsureCaretVisible` after an editor's; Select All, Copy and th
 scroll do not.
 Whoever loads another text into the editor calls it too: the view keeps its top line until then.
 
+Three things the text area leaves to the window (`window-model.md`, "The files"): it says that an edit
+or a copy was refused as over a limit (`EditRefused`), and that the text could not be read from its file
+(`ReadFailed`), and it takes no key, character or press of the mouse while `TakesInput` is false, as
+a large file is saved; the wheel and the scroll bars go on. A layout pass that cannot read the file
+keeps what was drawn before, and `ReadFailed` comes after the pass, once until a pass can read again.
+
 ## Pixels
 
 Core counts in whole device pixels, as GDI does; `TextArea` divides by `PixelsPerDip` when it

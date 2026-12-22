@@ -124,7 +124,7 @@ public sealed class Editor
         TextEdit? edit = ReferenceEquals(result.Document.Tree, before.Tree) ? new TextEdit(0, 0, 0) : null;
         try
         {
-            Set(result.Document, result.Undo, result.Anchor, result.Caret, modified: false, edit);
+            Set(result.Document, result.Undo, result.Anchor, result.Caret, modified: false, edit, (request.ViewTop, result.ViewTop));
         }
         finally
         {
@@ -521,7 +521,15 @@ public sealed class Editor
     /// <param name="caret">The caret.</param>
     /// <param name="modified">Whether there are changes to save.</param>
     /// <param name="edit">Where the text changed when <paramref name="document"/> is another; null when it may have changed anywhere.</param>
-    private void Set(TextDocument document, UndoStep? undo, long anchor, long caret, bool modified, TextEdit? edit = null)
+    /// <param name="viewTop">After a save, where the view's top line was and is.</param>
+    private void Set(
+        TextDocument document,
+        UndoStep? undo,
+        long anchor,
+        long caret,
+        bool modified,
+        TextEdit? edit = null,
+        (long Before, long After)? viewTop = null)
     {
         EditorChanges changes = EditorChanges.None;
         if (!ReferenceEquals(document, Document))
@@ -549,7 +557,7 @@ public sealed class Editor
 
         if (changes != EditorChanges.None)
         {
-            Changed?.Invoke(this, new EditorChangedEventArgs(changes, edit));
+            Changed?.Invoke(this, new EditorChangedEventArgs(changes, edit, viewTop));
         }
     }
 }

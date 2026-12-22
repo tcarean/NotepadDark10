@@ -1,0 +1,79 @@
+<!--
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Copyright (C) 2026 Tudor Carean
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!-- A button as Windows' visual style draws those of its dialogs: 1 px inside its rectangle, a
+     border of 1 px, or of 2 px on the default button and on the one with the keyboard, and the
+     dotted rectangle while the keyboard is used (docs/design/app-windows.md). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:NotepadDark10.App.Themes">
+    <Style x:Key="ButtonFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <!-- Half a dash in, as the line starts in the middle of a pixel. -->
+                    <Rectangle Margin="3" StrokeThickness="1" StrokeDashArray="1 1" StrokeDashOffset="0.5"
+                               SnapsToDevicePixels="True" RenderOptions.EdgeMode="Aliased"
+                               Stroke="{DynamicResource {x:Static themes:ThemeKeys.ButtonFocus}}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ButtonFocusVisual}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonText}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="{DynamicResource {x:Static themes:ThemeKeys.HitArea}}" SnapsToDevicePixels="True">
+                        <Border x:Name="Face" Margin="1" BorderThickness="1"
+                                Background="{DynamicResource {x:Static themes:ThemeKeys.ButtonBackground}}"
+                                BorderBrush="{DynamicResource {x:Static themes:ThemeKeys.ButtonBorder}}" />
+                        <ContentPresenter RecognizesAccessKey="True" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDefaulted" Value="True">
+                            <Setter TargetName="Face" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonDefaultBorder}}" />
+                        </Trigger>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Face" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonDefaultBorder}}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="BorderThickness" Value="1" />
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonHotBackground}}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonHotBorder}}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="BorderThickness" Value="1" />
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonPressedBackground}}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonPressedBorder}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonDisabledBackground}}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonDisabledBorder}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static themes:ThemeKeys.ButtonDisabledText}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

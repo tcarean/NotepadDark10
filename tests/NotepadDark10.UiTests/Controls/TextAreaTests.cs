@@ -15,11 +15,14 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using NotepadDark10.App.Controls;
 using NotepadDark10.App.Interop;
 using NotepadDark10.App.Themes;
@@ -518,6 +521,113 @@ public class TextAreaTests
     }
 
     /// <summary>Light is Windows' colours, not copies of them, or its visual style's where Notepad's are those (R-014).</summary>
+    /// <summary>While a large file is saved nothing edits the text or moves the caret (R-056); the wheel scrolls.</summary>
+    [Fact]
+    public void R056_WhileItTakesNoInput_TheTextAndTheCaretStay()
+    {
+        Ui.Run(() =>
+        {
+            using TextAreaStage stage = new(string.Concat(Enumerable.Repeat("alpha\r\n", 200)));
+            stage.Select(0, 3);
+            string before = stage.State;
+            stage.Area.PointerDown(new Point(20, 20), 1, shift: false);
+            stage.Select(0, 3);
+            stage.Area.TakesInput = false;
+
+            stage.Area.PointerMove(new Point(60, 60));
+            stage.Area.PointerDown(new Point(60, 60), 1, shift: false);
+            stage.Type("x");
+            Assert.All(new[] { Key.Delete, Key.Enter, Key.Right, Key.Down, Key.PageDown, Key.Tab }, k => Assert.True(stage.Press(k), k.ToString()));
+            stage.Press(Key.V, ModifierKeys.Control);
+            Assert.Equal(before, stage.State);
+
+            stage.Area.Wheel(-120);
+            Assert.NotEqual(0, stage.Area.View!.TopOffset);
+            stage.Area.TakesInput = true;
+            stage.Type("x");
+            Assert.StartsWith("x|ha", stage.State, StringComparison.Ordinal);
+        });
+    }
+
+    /// <summary>An edit or a copy over a limit, by any key, is told once and changes nothing (R-052, R-054).</summary>
+    [Fact]
+    public void R052_AnEditOverTheLimit_IsTold()
+    {
+        Ui.Run(() =>
+        {
+            using TextAreaStage stage = new(TextDocument.CreateEmpty(1252), new EditorLimits { MaxFileBytes = 3, MaxClipboardUnits = 2 });
+            int refused = 0;
+            stage.Area.EditRefused += (_, _) => refused++;
+            stage.Type("abc");
+            Assert.Equal(0, refused);
+
+            stage.Type("d");
+            stage.Press(Key.Enter);
+            stage.Clipboard.Held = "xy";
+            stage.Press(Key.V, ModifierKeys.Control);
+            stage.Press(Key.A, ModifierKeys.Control);
+            stage.Press(Key.C, ModifierKeys.Control);
+            stage.Press(Key.X, ModifierKeys.Control);
+
+            Assert.Equal((5, "[abc]", "xy"), (refused, stage.State, stage.Clipboard.Held));
+        });
+    }
+
+    /// <summary>A file that cannot be read while it is drawn is told once, until it can be drawn again; the control stays (R-078).</summary>
+    [Fact]
+    public void R078_AFileThatCannotBeRead_IsToldOnce_UntilItCanBeDrawnAgain()
+    {
+        Ui.Run(() =>
+        {
+            FailingSource source = new(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("alpha\r\n", 5000))));
+            FileText file = new(source, TextCodec.For(TextEncodingKind.Utf8, 1252), TextEncodingKind.Utf8, 0);
+            file.Scan(long.MaxValue);
+            using TextAreaStage stage = new(TextDocument.FromFile(file, "big.log", 1252));
+            List<Exception> told = [];
+            stage.Area.ReadFailed += told.Add;
+
+            // Another font has the layout pass read the rows again.
+            source.Fails = true;
+            stage.Area.SetZoom(110);
+            stage.Update();
+            Assert.Empty(told);
+            RunWhatWaits();
+            stage.Area.InvalidateArrange();
+            stage.Update();
+            RunWhatWaits();
+            Assert.IsType<IOException>(Assert.Single(told));
+
+            source.Fails = false;
+            stage.Area.InvalidateArrange();
+            stage.Update();
+            source.Fails = true;
+            stage.Area.SetZoom(120);
+            stage.Update();
+            RunWhatWaits();
+            Assert.Equal(2, told.Count);
+        });
+
+        static void RunWhatWaits() => Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, () => { });
+    }
+
+    /// <summary>A file in memory whose reads fail when the test says so.</summary>
+    private sealed class FailingSource(byte[] bytes) : IByteSource
+    {
+        public bool Fails { get; set; }
+
+        public long Length => bytes.Length;
+
+        public void Read(long offset, Span<byte> destination)
+        {
+            if (Fails)
+            {
+                throw new IOException("gone");
+            }
+
+            bytes.AsSpan((int)offset, destination.Length).CopyTo(destination);
+        }
+    }
+
     [Fact]
     public void ThePaletteLight_HoldsEveryKey_InWindowsColours()
     {
@@ -572,6 +682,25 @@ public class TextAreaTests
                 [ThemeKeys.ScrollBarArrowPressedBackground] = Rgb(0x606060),
                 [ThemeKeys.ScrollBarArrowDisabled] = Rgb(0xBFBFBF),
                 [ThemeKeys.HitArea] = Colors.Transparent,
+
+                // The message boxes and the save prompt.
+                [ThemeKeys.BoxBackground] = SystemColors.WindowColor,
+                [ThemeKeys.BoxText] = SystemColors.WindowTextColor,
+                [ThemeKeys.BoxInstruction] = Rgb(0x003399),
+                [ThemeKeys.BoxStrip] = SystemColors.ControlColor,
+                [ThemeKeys.BoxStripLine] = Rgb(0xDFDFDF),
+                [ThemeKeys.ButtonBackground] = Rgb(0xE1E1E1),
+                [ThemeKeys.ButtonBorder] = Rgb(0xADADAD),
+                [ThemeKeys.ButtonText] = SystemColors.ControlTextColor,
+                [ThemeKeys.ButtonHotBackground] = Rgb(0xE5F1FB),
+                [ThemeKeys.ButtonHotBorder] = Rgb(0x0078D7),
+                [ThemeKeys.ButtonPressedBackground] = Rgb(0xCCE4F7),
+                [ThemeKeys.ButtonPressedBorder] = Rgb(0x005499),
+                [ThemeKeys.ButtonDefaultBorder] = Rgb(0x0078D7),
+                [ThemeKeys.ButtonDisabledBackground] = Rgb(0xCCCCCC),
+                [ThemeKeys.ButtonDisabledBorder] = Rgb(0xBFBFBF),
+                [ThemeKeys.ButtonDisabledText] = Rgb(0x838383),
+                [ThemeKeys.ButtonFocus] = SystemColors.ControlTextColor,
             };
             string[] keys = [.. typeof(ThemeKeys).GetFields().Select(f => (string)f.GetRawConstantValue()!)];
             Assert.Equal(keys.Order(), expected.Keys.Order());

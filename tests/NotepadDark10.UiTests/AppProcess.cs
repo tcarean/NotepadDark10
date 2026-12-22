@@ -36,6 +36,9 @@ internal sealed class AppProcess : IDisposable
     /// <summary>How long it may take to end once asked to close.</summary>
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(5);
 
+    /// <summary>How long a dialog may take to show; Windows' file dialogs are slow the first time.</summary>
+    private static readonly TimeSpan DialogTimeout = TimeSpan.FromSeconds(10);
+
     private readonly Process process;
     private readonly string appData;
 
@@ -88,7 +91,78 @@ internal sealed class AppProcess : IDisposable
         }
     }
 
-    /// <summary>Closes the program as its close button would, kills it if it is still running after 5 s, and deletes its <c>APPDATA</c> folder.</summary>
+    /// <summary>Waits, up to 10 s, for a window of the program over its main one: a message box, the save prompt, or one of Windows' dialogs.</summary>
+    /// <param name="title">Its title.</param>
+    /// <returns>The window.</returns>
+    /// <exception cref="TimeoutException">None showed.</exception>
+    public AutomationElement WaitForDialog(string title)
+    {
+        Stopwatch waited = Stopwatch.StartNew();
+        while (waited.Elapsed < DialogTimeout)
+        {
+            if (FindDialog(title) is { } dialog)
+            {
+                return dialog;
+            }
+
+            Thread.Sleep(50);
+        }
+
+        throw new TimeoutException($"No window titled \"{title}\" showed within {DialogTimeout.TotalSeconds} s.");
+    }
+
+    /// <summary>The window of the program over its main one with a title.</summary>
+    /// <param name="title">The title.</param>
+    /// <returns>The window; null when there is none.</returns>
+    public AutomationElement? FindDialog(string title)
+    {
+        // UI Automation shows an owned window under its owner, one under another dialog included.
+        AndCondition titled = new(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window),
+            new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id),
+            new PropertyCondition(AutomationElement.NameProperty, title));
+        return MainWindow.FindFirst(TreeScope.Descendants, titled);
+    }
+
+    /// <summary>Presses a button of a window through UI Automation, wherever the keyboard and the mouse are.</summary>
+    /// <param name="dialog">The window.</param>
+    /// <param name="button">The button's name.</param>
+    public static void Press(AutomationElement dialog, string button) =>
+        ((InvokePattern)dialog.FindFirst(TreeScope.Descendants, new AndCondition(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+            new PropertyCondition(AutomationElement.NameProperty, button))).GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+
+    /// <summary>Waits, up to 10 s, for a button in any window over the main one, and presses it: for a box whose title is that of the dialog under it.</summary>
+    /// <param name="button">The button's name.</param>
+    /// <exception cref="TimeoutException">None showed.</exception>
+    public void PressWhenShown(string button)
+    {
+        AndCondition named = new(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+            new PropertyCondition(AutomationElement.NameProperty, button));
+        Stopwatch waited = Stopwatch.StartNew();
+        while (waited.Elapsed < DialogTimeout)
+        {
+            if (MainWindow.FindFirst(TreeScope.Descendants, named) is { } found)
+            {
+                ((InvokePattern)found.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                return;
+            }
+
+            Thread.Sleep(50);
+        }
+
+        throw new TimeoutException($"No button \"{button}\" showed within {DialogTimeout.TotalSeconds} s.");
+    }
+
+    /// <summary>Waits, up to 5 s, for the program to end.</summary>
+    /// <returns>Whether it has.</returns>
+    public bool WaitForExit() => process.WaitForExit(CloseTimeout);
+
+    /// <summary>
+    /// Closes the program as its close button would, answering the save prompt with Don't Save,
+    /// kills it if it is still running after 5 s, and deletes its <c>APPDATA</c> folder.
+    /// </summary>
     public void Dispose()
     {
         try
@@ -96,16 +170,35 @@ internal sealed class AppProcess : IDisposable
             if (!process.HasExited)
             {
                 process.CloseMainWindow();
-                if (!process.WaitForExit(CloseTimeout))
+                Stopwatch waited = Stopwatch.StartNew();
+                while (!process.WaitForExit(100) && waited.Elapsed < CloseTimeout)
                 {
-                    Stop(process);
+                    GiveUpChanges();
                 }
+
+                Stop(process);
             }
         }
         finally
         {
             process.Dispose();
             DeleteFolder(appData);
+        }
+    }
+
+    /// <summary>Presses Don't Save when the save prompt shows.</summary>
+    private void GiveUpChanges()
+    {
+        try
+        {
+            if (FindDialog("Notepad Dark for Windows 10") is { } prompt)
+            {
+                Press(prompt, "Don't Save");
+            }
+        }
+        catch (Exception e) when (e is ElementNotAvailableException or NullReferenceException or InvalidOperationException)
+        {
+            // The window went away meanwhile, or it is a message box: the program is killed in the end.
         }
     }
 

@@ -19,8 +19,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using NotepadDark10.Core.Editing;
+using NotepadDark10.Core.Shell;
 using NotepadDark10.Core.Text;
 using NotepadDark10.Tests.Editing;
+using NotepadDark10.Tests.Layout;
+using NotepadDark10.Tests.Shell;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -129,7 +132,7 @@ public class ValidationTests(ITestOutputHelper output)
         return seconds;
     }
 
-    /// <summary>V-003: a copy of big-1g.txt saved over itself after one x typed at line 1.</summary>
+    /// <summary>V-003: a copy of big-1g.txt saved over itself by the window's Save after one x typed at line 1, until the title has lost its *.</summary>
     private static double SecondsToSaveBigAfterOneEdit()
     {
         string copy = Path.Combine(TestData.LargeFolder, $"save-{Guid.NewGuid():N}.txt");
@@ -143,16 +146,18 @@ public class ValidationTests(ITestOutputHelper output)
                 settled.Flush(flushToDisk: true);
             }
 
-            Editor editor = new(FileOpener.Open(copy, null, Options).Document!);
+            FakeFiles files = new();
+            WindowModel model = new(FileOpener.Open(copy, null, Options).Document!, new FixedMeasurer(), files.Services(new FakeClipboard(), null!, null!));
+            model.View.Resize(767, 524, 4, 3);
+            Editor editor = model.Editor;
             editor.Document.File!.Completion.Wait();
             editor.TypeText("x");
-            SaveRequest request = editor.PrepareSave(copy, editor.Document.Encoding);
+            Assert.StartsWith("*", model.Title, StringComparison.Ordinal);
             Stopwatch clock = Stopwatch.StartNew();
-            SaveResult result = DocumentSaver.Save(request, new SaveOptions(new WindowsPermissions()));
-            editor.CompleteSave(request, result);
+            model.Execute(CommandId.Save);
             double seconds = clock.Elapsed.TotalSeconds;
-            Assert.Equal(SaveError.None, result.Error);
-            Assert.False(editor.IsModified);
+            Assert.Equal(["background"], files.Log);
+            Assert.False(model.Title.StartsWith('*'), "the title keeps its * after Save");
             Assert.Equal((LargeFiles.BigLength + 1, 1L), (editor.Document.Length, editor.Caret));
             editor.Document.Dispose();
             Assert.Equal(LargeFiles.BigLength + 1, new FileInfo(copy).Length);

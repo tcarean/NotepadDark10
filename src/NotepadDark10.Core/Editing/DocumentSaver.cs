@@ -131,6 +131,7 @@ public static class DocumentSaver
                 {
                     Caret = request.Caret,
                     Anchor = request.Anchor,
+                    ViewTop = request.ViewTop,
                     Undo = request.Undo,
                 };
         }
@@ -308,7 +309,7 @@ public static class DocumentSaver
         }
 
         UndoStep? undo = request.Undo;
-        long[] places = [request.Caret, request.Anchor, undo?.Start ?? 0, undo is null ? 0 : undo.Start + undo.InsertedLength];
+        long[] places = [request.Caret, request.Anchor, undo?.Start ?? 0, undo is null ? 0 : undo.Start + undo.InsertedLength, request.ViewTop];
         EncodedTextWriter writer = new(document, request.Encoding, stream, places, written =>
         {
             progress?.Report(written);
@@ -475,6 +476,7 @@ public static class DocumentSaver
             {
                 Caret = caret,
                 Anchor = anchor,
+                ViewTop = reader.CharacterStart(writer.Positions[4]),
                 Undo = undo,
             };
         }

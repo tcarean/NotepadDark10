@@ -936,7 +936,11 @@ public sealed class EditorView
                 UpdateLongLines(edit, before);
             }
 
-            TopOffset = known && reader.TryGetLineStart(line, out long start) ? start : LineStartNear(TopOffset);
+            // While a large file was saved the view may have been scrolled: further down it moved by
+            // as much as the line it showed as the save began; above that line, what was typed is
+            // more likely below it.
+            long top = e.ViewTop is { } moved && TopOffset >= moved.Before ? TopOffset + moved.After - moved.Before : TopOffset;
+            TopOffset = known && reader.TryGetLineStart(line, out long start) ? start : LineStartNear(top);
             PullBack();
             if (e.Edit is null)
             {

@@ -27,7 +27,7 @@
       "id": "V-003",
       "requirement": "R-056",
       "file": "big-1g.txt",
-      "measures": "seconds to save a copy of the file over itself after one x typed at line 1, from DocumentSaver.Save until the text reads from the saved file",
+      "measures": "seconds to save a copy of the file over itself after one x typed at line 1, from the window model's Save until the text reads from the saved file and the title has lost its * (from DocumentSaver.Save until 2026-12-22)",
       "unit": "s",
       "limit": 15.0,
       "expected": 7.0,

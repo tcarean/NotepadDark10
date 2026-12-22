@@ -31,6 +31,9 @@ public sealed record SaveRequest(TextDocument Document, string Path, TextEncodin
     /// <summary>The selection's other end.</summary>
     public long Anchor { get; init; }
 
+    /// <summary>The start of the line at the top of the view, whose place in the saved text the view goes on from.</summary>
+    public long ViewTop { get; init; }
+
     /// <summary>The edit Undo reverts, or null.</summary>
     internal UndoStep? Undo { get; init; }
 }

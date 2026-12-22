@@ -15,7 +15,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Automation;
@@ -78,11 +77,11 @@ public class MainWindowLayoutTests
         // The menu bar.
         AutomationElement menuBar = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "MenuBar"));
         AutomationElement[] barItems = [.. MenuItems(menuBar)];
-        JsonElement[] barFixture = [.. Fixture("notepad-menu-bar.json").GetProperty("items").EnumerateArray()];
+        JsonElement[] barFixture = [.. Fixtures.Read("notepad-menu-bar.json").GetProperty("items").EnumerateArray()];
         Assert.Equal(barFixture.Length, barItems.Length);
         for (int i = 0; i < barItems.Length; i++)
         {
-            Compare($"menu bar item {i}", Moved(RectOf(barFixture[i]), NotepadClient), Relative(barItems[i]));
+            Compare($"menu bar item {i}", Moved(Fixtures.RectOf(barFixture[i]), NotepadClient), Relative(barItems[i]));
         }
 
         // Each menu, opened from the keyboard.
@@ -90,13 +89,13 @@ public class MainWindowLayoutTests
         foreach ((char key, string name, int index) in menus)
         {
             input.Press(key, Alt);
-            JsonElement fixture = Fixture($"notepad-menu-{name}.json");
+            JsonElement fixture = Fixtures.Read($"notepad-menu-{name}.json");
             CompareMenu(name, fixture, [.. Entries(barItems[index])], help: name == "help");
             if (name == "view")
             {
                 input.Press('Z');
                 AutomationElement zoom = MenuItems(barItems[index]).First();
-                CompareMenu("zoom", Fixture("notepad-menu-zoom.json"), [.. Entries(zoom)], help: false);
+                CompareMenu("zoom", Fixtures.Read("notepad-menu-zoom.json"), [.. Entries(zoom)], help: false);
                 input.Press(Escape);
             }
 
@@ -105,21 +104,21 @@ public class MainWindowLayoutTests
         }
 
         // The status bar and the text area, against the empty window's fixture.
-        JsonElement main = Fixture("notepad-main-empty.json");
+        JsonElement main = Fixtures.Read("notepad-main-empty.json");
         foreach (JsonElement part in main.GetProperty("uiaElements").EnumerateArray()
             .Where(e => e.GetProperty("automationId").GetString()!.StartsWith("StatusBar.Pane", StringComparison.Ordinal)))
         {
             string id = part.GetProperty("automationId").GetString()!;
             AutomationElement ours = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
-            Compare(id, Moved(RectOf(part), NotepadClient), Relative(ours));
+            Compare(id, Moved(Fixtures.RectOf(part), NotepadClient), Relative(ours));
         }
 
         JsonElement edit = main.GetProperty("controls").EnumerateArray().Single(c => c.GetProperty("class").GetString() == "Edit");
         AutomationElement textArea = window.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document));
-        Compare("text area", Moved(RectOf(edit), NotepadClient), Relative(textArea));
+        Compare("text area", Moved(Fixtures.RectOf(edit), NotepadClient), Relative(textArea));
 
         // The context menu, after a right-click where Notepad's was measured.
-        JsonElement context = Fixture("notepad-context-menu-nothing-selected.json");
+        JsonElement context = Fixtures.Read("notepad-context-menu-nothing-selected.json");
         Rect area = textArea.Current.BoundingRectangle;
         Point click = new(area.X + 300, area.Y + 200);
         input.RightClick(((int)click.X, (int)click.Y));
@@ -132,14 +131,14 @@ public class MainWindowLayoutTests
 
         Assert.NotNull(menu);
         AutomationElement[] contextItems = [.. Entries(menu)];
-        Rect frame = RectOf(context.GetProperty("windowRect"));
+        Rect frame = Fixtures.RectOf(context.GetProperty("windowRect"));
         Point notepadClick = new(NotepadWindow.X + 8 + 300, NotepadWindow.Y + 51 + 200);
         JsonElement[] contextFixture = [.. context.GetProperty("items").EnumerateArray().Take(contextItems.Length)];
         for (int i = 0; i < contextItems.Length; i++)
         {
             // Measured from the click: Notepad's menu ends at it (Windows drops menus to the left of
             // the hand here) and starts at its height; ours is as wide as its own texts.
-            Rect expected = Moved(RectOf(contextFixture[i]), RectOf(context.GetProperty("clientOrigin")).TopLeft - notepadClick);
+            Rect expected = Moved(Fixtures.RectOf(contextFixture[i]), Fixtures.RectOf(context.GetProperty("clientOrigin")).TopLeft - notepadClick);
             Rect actual = contextItems[i].Current.BoundingRectangle;
             actual.Offset(-click.X, -click.Y);
             double expectedRight = frame.Right - 3 - notepadClick.X;
@@ -155,12 +154,12 @@ public class MainWindowLayoutTests
 
         void CompareMenu(string name, JsonElement fixture, AutomationElement[] entries, bool help)
         {
-            Vector menuClient = RectOf(fixture.GetProperty("clientOrigin")).TopLeft - NotepadWindow;
+            Vector menuClient = Fixtures.RectOf(fixture.GetProperty("clientOrigin")).TopLeft - NotepadWindow;
             JsonElement[] items = [.. fixture.GetProperty("items").EnumerateArray()];
             if (help)
             {
                 // Ours holds About alone, where Notepad's View Help is.
-                Compare($"{name} item 0", Moved(RectOf(items[0]), menuClient), Relative(entries.Single()), width: false);
+                Compare($"{name} item 0", Moved(Fixtures.RectOf(items[0]), menuClient), Relative(entries.Single()), width: false);
                 return;
             }
 
@@ -173,7 +172,7 @@ public class MainWindowLayoutTests
             Assert.Equal(items.Length, entries.Length);
             for (int i = 0; i < items.Length; i++)
             {
-                Compare($"{name} item {i}", Moved(RectOf(items[i]), menuClient), Relative(entries[i]));
+                Compare($"{name} item {i}", Moved(Fixtures.RectOf(items[i]), menuClient), Relative(entries[i]));
             }
         }
     }
@@ -301,31 +300,6 @@ public class MainWindowLayoutTests
         return AutomationElement.RootElement.FindAll(TreeScope.Children, ofTheProgram).Cast<AutomationElement>()
             .Select(w => w.FindFirst(TreeScope.Subtree, aMenu))
             .FirstOrDefault(m => m is not null);
-    }
-
-    /// <summary>A fixture of the reference.</summary>
-    private static JsonElement Fixture(string name)
-    {
-        DirectoryInfo? dir = new(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "NotepadDark10.sln")))
-        {
-            dir = dir.Parent;
-        }
-
-        string path = Path.Combine(dir?.FullName ?? throw new InvalidOperationException("No NotepadDark10.sln above the tests."), "tests", "testdata", "fixtures", name);
-        return JsonDocument.Parse(File.ReadAllText(path)).RootElement;
-    }
-
-    /// <summary>A fixture's <c>[x, y, width, height]</c> or <c>[x, y]</c>, or an item's or an element's <c>rect</c>.</summary>
-    private static Rect RectOf(JsonElement value)
-    {
-        if (value.ValueKind == JsonValueKind.Object)
-        {
-            return RectOf(value.GetProperty("rect"));
-        }
-
-        int[] n = [.. value.EnumerateArray().Select(v => v.GetInt32())];
-        return n.Length == 4 ? new Rect(n[0], n[1], n[2], n[3]) : new Rect(n[0], n[1], 0, 0);
     }
 
     /// <summary>A rectangle moved.</summary>

@@ -57,6 +57,9 @@ public sealed record SaveResult(TextDocument? Document, SaveError Error, int Win
     /// <summary>The place of the selection's other end.</summary>
     public long Anchor { get; init; }
 
+    /// <summary>The place of <see cref="SaveRequest.ViewTop"/>.</summary>
+    public long ViewTop { get; init; }
+
     /// <summary>The edit Undo reverts in <see cref="Document"/>; null when there is none or it was too large to keep.</summary>
     internal UndoStep? Undo { get; init; }
 }

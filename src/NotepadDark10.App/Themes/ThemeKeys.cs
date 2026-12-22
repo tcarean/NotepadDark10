@@ -148,4 +148,55 @@ public static class ThemeKeys
     /// space or a scroll bar's track, so that what is behind it shows.
     /// </summary>
     public const string HitArea = "HitArea";
+
+    /// <summary>The background of a message box and of the save prompt.</summary>
+    public const string BoxBackground = "Box.Background";
+
+    /// <summary>The text of a message box.</summary>
+    public const string BoxText = "Box.Text";
+
+    /// <summary>The save prompt's instruction.</summary>
+    public const string BoxInstruction = "Box.Instruction";
+
+    /// <summary>The strip under both, where the buttons are.</summary>
+    public const string BoxStrip = "Box.Strip";
+
+    /// <summary>The line above the save prompt's strip.</summary>
+    public const string BoxStripLine = "Box.StripLine";
+
+    /// <summary>A button.</summary>
+    public const string ButtonBackground = "Button.Background";
+
+    /// <summary>Its border.</summary>
+    public const string ButtonBorder = "Button.Border";
+
+    /// <summary>Its text.</summary>
+    public const string ButtonText = "Button.Text";
+
+    /// <summary>A button under the mouse.</summary>
+    public const string ButtonHotBackground = "Button.Hot.Background";
+
+    /// <summary>Its border.</summary>
+    public const string ButtonHotBorder = "Button.Hot.Border";
+
+    /// <summary>A button pressed.</summary>
+    public const string ButtonPressedBackground = "Button.Pressed.Background";
+
+    /// <summary>Its border.</summary>
+    public const string ButtonPressedBorder = "Button.Pressed.Border";
+
+    /// <summary>The border, 2 px, of the default button and of the one with the keyboard.</summary>
+    public const string ButtonDefaultBorder = "Button.Default.Border";
+
+    /// <summary>A disabled button.</summary>
+    public const string ButtonDisabledBackground = "Button.Disabled.Background";
+
+    /// <summary>Its border.</summary>
+    public const string ButtonDisabledBorder = "Button.Disabled.Border";
+
+    /// <summary>Its text.</summary>
+    public const string ButtonDisabledText = "Button.Disabled.Text";
+
+    /// <summary>The dotted rectangle in the button with the keyboard, shown while the keyboard is used.</summary>
+    public const string ButtonFocus = "Button.Focus";
 }

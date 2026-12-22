@@ -93,4 +93,37 @@ App:
 
 ## What deviated
 
-(filled at wrap-up)
+- **Measured on a desktop of its own.** `MessageBoxW` and `TaskDialogIndirect` called from a scratch
+  program gave the fixtures' boxes to the pixel, so the rules were read from some 60 boxes made for it,
+  on a separate Windows desktop that showed nothing on the owner's, and the wrapping from
+  `DrawTextEx`. The reference had the message boxes' font wrong: Segoe UI 8 pt, not 9.
+- **String 14 is never shown for a file error, nor string 1.** Notepad shows string 26 when Windows
+  denies access, on saving too, and else Windows' text for the error. R-030 says so now. Both strings
+  stay in `Messages` for an error that has no code.
+- **A write that fails** shows, in Notepad, the text of no error. Not copied: ADR 0055, a departure the
+  owner accepted on 2026-12-22.
+- **Two new rows, put to the owner as drafts and accepted on 2026-12-22:** an empty `Untitled` text has
+  no changes (R-077, as measured in Notepad, against the letter of R-004 and R-026), and what a held
+  file that can no longer be read shows (R-078), which the Progress table had left to this stage. Both
+  are `implemented`.
+- **The prompt shortens a long path**, which stage 01 had not noted: UI Automation reads it whole. The
+  rule is in the reference, and `BoxText` follows it.
+- **`IBackgroundRunner.Run(work)` gives the result back** instead of calling `whenDone`: it runs the
+  dispatcher meanwhile, as a dialog does, so every flow is a plain method that answers whether it was
+  done, and the end of the session can wait for a save. Small files are saved on the UI thread too, not
+  on the runner, so that what is typed right after Ctrl+S is not refused.
+- **`ShowOpen` takes no request, and `SaveAsRequest` no folder**: Notepad's dialogs open in the folder
+  Windows last used them in.
+- **The desktop test of a file that cannot be written** saves over one whose permissions deny it: over a
+  read-only file Windows' dialog itself refuses. It reads string 26 from the box, not string 14.
+- **V-003** now measures the window model's Save: 8.998 s, its recorded figure kept.
+- **Beside Notepad by hand:** the prompt and the box of string 26, read from the screen; the other
+  boxes against their fixtures, in the gate, not by eye.
+- **Added on the way:** the view keeps its top line across a save that reads the text anew
+  (`SaveRequest.ViewTop`), and `AppProcess` answers the save prompt when a test ends.
+- **A desktop test of stage 07 is red, a finding for the owner:** `R010_TiltingTheWheel_ScrollsAcross`
+  gave 0 where it expects 24, five runs of five, one of them on stage 07's own build. `DesktopInput.Tilt`
+  moves the pointer and tilts at once, before the program knows that the pointer is over the text; with
+  a `Settle()` between the two it passed twice. Not changed (the rule "No test edited to pass"). The other
+  12 desktop tests are green on this stage's code.
+- **Not done:** Ctrl+C in a message box, which copies its text in Windows' (stage 20).

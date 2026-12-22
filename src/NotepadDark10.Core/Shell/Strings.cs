@@ -43,6 +43,83 @@ public static class Strings
     /// </summary>
     public const string ModifiedMark = "*";
 
+    /// <summary>String 1. <c>{0}</c> is the file's path.</summary>
+    public const string CannotOpenFormat = "Cannot open the {0} file.\n\nMake sure that there is a disk in the drive you specified.";
+
+    /// <summary>String 2. <c>{0}</c> is the path as typed.</summary>
+    public const string CreateNewFileFormat = "Cannot find the {0} file.\n\nDo you want to create a new file?";
+
+    /// <summary>String 6. <c>{0}</c> is the text searched for.</summary>
+    public const string CannotFindFormat = "Cannot find \"{0}\"";
+
+    /// <summary>String 7.</summary>
+    public const string NotEnoughMemory =
+        "Not enough memory available to complete this operation. Quit one or more applications to increase available memory, then try again.";
+
+    /// <summary>String 8. <c>{0}</c> is the file's path.</summary>
+    public const string FileTooLargeFormat = "The {0} file is too large for " + ProgramName + ".\n\nUse another editor to edit the file.";
+
+    /// <summary>String 13.</summary>
+    public const string InvalidFileName = "Not a valid file name.";
+
+    /// <summary>String 14. <c>{0}</c> is the file's path.</summary>
+    public const string CannotCreateFormat = "Cannot create the {0} file.\n\nMake sure that the path and file name are correct.";
+
+    /// <summary>String 15.</summary>
+    public const string TooMuchTextToWrap = "Cannot carry out the Word Wrap command because there is too much text in the file.";
+
+    /// <summary>String 20: the first file type of the Open and Save As dialogs.</summary>
+    public const string FilterTextDocuments = "Text Documents (*.txt)";
+
+    /// <summary>String 21, <c>All Files </c>, as the dialogs show it: with the pattern after a second space.</summary>
+    public const string FilterAllFiles = "All Files  (*.*)";
+
+    /// <summary>String 22: the title of the Open dialog.</summary>
+    public const string OpenTitle = "Open";
+
+    /// <summary>String 23: the title of the Save As dialog.</summary>
+    public const string SaveAsTitle = "Save As";
+
+    /// <summary>String 26. <c>{0}</c> is the file's path.</summary>
+    public const string NoPermissionFormat =
+        "{0}\nYou do not have permission to open this file. See the owner of the file or an administrator to obtain permission.";
+
+    /// <summary>String 27, its second line starting with a space as Notepad's. <c>{0}</c> is the file's path.</summary>
+    public const string LosesUnicodeFormat =
+        "{0}\n This file contains characters in Unicode format which will be lost if you save this file as an ANSI encoded text file. "
+        + "To keep the Unicode information, click Cancel below and then select one of the Unicode options from the Encoding drop down list. "
+        + "Do you want to continue?";
+
+    /// <summary>String 30: the caption of <see cref="LineBeyondTheEnd"/>.</summary>
+    public const string GoToLineCaption = ProgramName + " - Goto Line";
+
+    /// <summary>String 31.</summary>
+    public const string LineBeyondTheEnd = "The line number is beyond the total number of lines";
+
+    /// <summary>String 3001: the save prompt. <c>{0}</c> is the file's full path or <see cref="Untitled"/>.</summary>
+    public const string SavePromptFormat = "Do you want to save changes to {0}?";
+
+    /// <summary>String 3002: the save prompt's first button.</summary>
+    public const string ButtonSave = "&Save";
+
+    /// <summary>String 3003: its second.</summary>
+    public const string ButtonDontSave = "Do&n't Save";
+
+    /// <summary>The button <c>OK</c> of Windows' message boxes.</summary>
+    public const string ButtonOk = "OK";
+
+    /// <summary>The button <c>Cancel</c> of Windows' message boxes and of the save prompt.</summary>
+    public const string ButtonCancel = "Cancel";
+
+    /// <summary>The button <c>Yes</c> of Windows' message boxes.</summary>
+    public const string ButtonYes = "&Yes";
+
+    /// <summary>The button <c>No</c> of Windows' message boxes.</summary>
+    public const string ButtonNo = "&No";
+
+    /// <summary>The name Save As offers for a new text, which its file type makes a pattern (R-025).</summary>
+    public const string NewFileName = "*.txt";
+
     /// <summary>String 32: the encoding of the Windows ANSI code page.</summary>
     public const string EncodingAnsi = "ANSI";
 

@@ -163,12 +163,15 @@ A text read whole whose file is at most 256 MiB goes on as it is, with its undo 
 `ReadFrom` opens the saved file as R-059 says, checks by its size and time that it is the one
 written, and makes a new document over it. The time is read right after the replace, not before:
 `ReplaceFile` copies the target's named streams, as a download's `Zone.Identifier`, into the new
-file, which counts as a write. The caret, the anchor and the two ends of what the
-step put in are marks `EncodedTextWriter` followed while it wrote, so their places are exact in
-any encoding. What the step took out is copied into the new add buffer, as text, when it spans
-at most `SaveOptions.MaxUndoCopy` positions, and the step is dropped otherwise (ADR 0047). All of
-that happens on the saving thread; `CompleteSave` only takes the result on and releases the old
-file.
+file, which counts as a write. The caret, the anchor, the two ends of what the
+step put in and the start of the view's top line (`SaveRequest.ViewTop`, which the window adds) are
+marks `EncodedTextWriter` followed while it wrote, so their places are exact in
+any encoding. The view finds its place by how far that line moved (`EditorChangedEventArgs.ViewTop`),
+since it can be scrolled while the file is written, when the new file's lines are not counted that far
+yet and the line's number does not tell. What the step took out is copied into the new add buffer, as
+text, when it spans at most `SaveOptions.MaxUndoCopy` positions, and the step is dropped otherwise
+(ADR 0047). All of that happens on the saving thread; `CompleteSave` only takes the result on and
+releases the old file.
 
 A place can come to lie inside a character of the new file, where an edit brought two invalid
 halves together, and no position may (`text-model.md`). The caret and the anchor go to the

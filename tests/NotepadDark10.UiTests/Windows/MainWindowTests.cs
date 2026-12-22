@@ -16,12 +16,16 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using NotepadDark10.App.Services;
 using NotepadDark10.App.Windows;
+using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Shell;
+using NotepadDark10.Core.Text;
 using NotepadDark10.UiTests.Controls;
 using Xunit;
 
@@ -123,6 +127,62 @@ public class MainWindowTests
             stage.Press(Key.W, ModifierKeys.Control);
             Assert.True(closed);
         });
+    }
+
+    /// <summary>The window closes only when the save prompt lets it: by Exit, by its close button and when the session ends.</summary>
+    [Fact]
+    public void R026_ClosingWithChanges_Asks_AndCancelKeepsTheWindow()
+    {
+        Ui.Run(() =>
+        {
+            using Stage stage = new();
+            bool closed = false;
+            stage.Window.Closed += (_, _) => closed = true;
+            stage.Window.Model.Editor.TypeText("a");
+            stage.Files.Answer = SaveAnswer.Cancel;
+
+            stage.Window.Close();
+            stage.Press(Key.W, ModifierKeys.Control);
+            Assert.False(stage.Window.ConfirmSessionEnd());
+            Assert.Equal((false, 3), (closed, stage.Files.Asked.Count));
+
+            stage.Files.Answer = SaveAnswer.DontSave;
+            Assert.True(stage.Window.ConfirmSessionEnd());
+
+            // Windows ends the program then, which closes the window without asking again.
+            stage.Window.Close();
+            Assert.True(closed);
+            Assert.Equal(["Untitled", "Untitled", "Untitled", "Untitled"], stage.Files.Asked);
+        });
+    }
+
+    /// <summary>While the model is busy the text area takes no input, and takes it again afterwards (R-056).</summary>
+    [Fact]
+    public void R056_WhileALargeFileIsOpened_TheTextAreaTakesNoInput()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"NotepadDark10.{Guid.NewGuid():N}.txt");
+        byte[] lines = new byte[(16 << 20) + 1];
+        Array.Fill(lines, (byte)'\n');
+        File.WriteAllBytes(path, lines);
+        try
+        {
+            Ui.Run(() =>
+            {
+                using Stage stage = new();
+                bool? meanwhile = null;
+                stage.Files.Opened = new OpenChoice(path, null);
+                stage.Files.Meanwhile = () => meanwhile = stage.Window.TextHost.TextArea.TakesInput;
+
+                stage.Window.Model.Execute(CommandId.Open);
+
+                Assert.Equal((false, true), (meanwhile, stage.Window.TextHost.TextArea.TakesInput));
+                Assert.Equal(Path.GetFileName(path) + " - Notepad Dark for Windows 10", stage.Window.Title);
+            });
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]
@@ -270,7 +330,9 @@ public class MainWindowTests
         /// <summary>Makes the window.</summary>
         public Stage()
         {
-            Window = new MainWindow(new WindowServices(Clipboard, Shell, new FixedClock(), new CultureInfo("en-GB", useUserOverride: false)));
+            Window = new MainWindow(_ => new WindowServices(
+                Clipboard, Shell, new FixedClock(), new CultureInfo("en-GB", useUserOverride: false), Files,
+                new FileServices(Files, Files, Files, new FileOpenOptions(1252, new WindowsTextUnicodeTest()), new SaveOptions(new WindowsFilePermissions()))));
             Window.Closed += (_, _) => closed = true;
         }
 
@@ -279,6 +341,8 @@ public class MainWindowTests
         public TextAreaStage.MemoryClipboard Clipboard { get; } = new();
 
         public RecordingShell Shell { get; } = new();
+
+        public AnsweringFiles Files { get; } = new();
 
         /// <summary>Presses a key in the text area: it tunnels down from the window, then bubbles up.</summary>
         /// <returns>Whether anything took it.</returns>
@@ -319,6 +383,40 @@ public class MainWindowTests
         public void OpenUrl(string address) => Opened.Add(address);
 
         public void StartNewWindow() => NewWindows++;
+    }
+
+    /// <summary>A save prompt that gives the answer set, and a runner, message boxes and dialogs that record what they were asked.</summary>
+    private sealed class AnsweringFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBackgroundRunner
+    {
+        public SaveAnswer Answer { get; set; } = SaveAnswer.DontSave;
+
+        public List<string> Asked { get; } = [];
+
+        public OpenChoice? Opened { get; set; }
+
+        public Action? Meanwhile { get; set; }
+
+        public SaveAnswer Ask(string name)
+        {
+            Asked.Add(name);
+            return Answer;
+        }
+
+        public MessageButton Show(Message message)
+        {
+            Asked.Add(message.Text);
+            return message.EscapeAnswer;
+        }
+
+        public OpenChoice? ShowOpen() => Opened;
+
+        public SaveAsChoice? ShowSaveAs(SaveAsRequest request) => null;
+
+        public T Run<T>(Func<T> work)
+        {
+            Meanwhile?.Invoke();
+            return work();
+        }
     }
 
     /// <summary>18 December 2026, 14:05.</summary>

@@ -71,8 +71,9 @@ internal sealed class TextAreaStage : IDisposable
 
     /// <summary>Lays out a text area that shows a document, a file's for instance.</summary>
     /// <param name="document">The document, which the test disposes.</param>
-    public TextAreaStage(TextDocument document)
-        : this(document, string.Empty, 1)
+    /// <param name="limits">The sizes past which an edit is refused; null for the requirements'.</param>
+    public TextAreaStage(TextDocument document, EditorLimits? limits = null)
+        : this(document, string.Empty, 1, limits)
     {
     }
 
@@ -80,7 +81,8 @@ internal sealed class TextAreaStage : IDisposable
     /// <param name="document">The editor's text before anything is typed.</param>
     /// <param name="text">What is typed into it.</param>
     /// <param name="scale">The display's scaling.</param>
-    private TextAreaStage(TextDocument document, string text, double scale)
+    /// <param name="limits">The sizes past which an edit is refused; null for the requirements'.</param>
+    private TextAreaStage(TextDocument document, string text, double scale, EditorLimits? limits = null)
     {
         this.scale = scale;
         source = new HwndSource(new HwndSourceParameters("TextAreaStage") { WindowStyle = 0 });
@@ -91,7 +93,7 @@ internal sealed class TextAreaStage : IDisposable
             root.Resources.Add(key, new SolidColorBrush(color));
         }
 
-        Editor = new Editor(document);
+        Editor = new Editor(document, limits);
         Editor.TypeText(text);
         Editor.MoveToStart(extend: false);
         root.Children.Add(Area);
