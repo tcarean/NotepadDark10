@@ -30,4 +30,9 @@
     <Content Include="..\..\docs\requirements.md" Link="docs\requirements.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\Directory.Build.props" Link="Directory.Build.props" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Each test runs on a thread of its own, not one of the pool, so a test that waits for a
+         scan or a map never holds a thread that work needs (ADR 0053). -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

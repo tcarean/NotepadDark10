@@ -34,30 +34,102 @@ internal sealed class FixedMeasurer : ITextMeasurer
     /// <summary>The runs measured so far.</summary>
     public List<string> ComplexRuns { get; } = [];
 
-    /// <summary>The simple characters whose width was asked for.</summary>
-    public HashSet<char> SimpleMeasured { get; } = [];
+    /// <summary>The simple characters whose width was asked for, or taken from a measurer of another thread.</summary>
+    public HashSet<char> SimpleMeasured { get; private init; } = [];
+
+    /// <summary>How many simple characters were asked for the first time: what WPF would have measured.</summary>
+    public int FirstMeasured { get; private set; }
+
+    /// <summary>Whether <c>i</c> and <c>l</c> are 4 px wide and <c>m</c> and <c>w</c> 12 px, as in a proportional font.</summary>
+    public bool Proportional { get; init; }
+
+    /// <summary>The width of a complex character; 8 px is what the horizontal bar guesses.</summary>
+    public int ComplexWidth { get; init; } = 10;
+
+    /// <summary>Whether what is shaped together is written from right to left.</summary>
+    public bool RightToLeft { get; init; }
+
+    /// <summary>Called on its thread each time a measurer made by <see cref="ForOtherThreads"/> asks for a character the first time; null for nothing.</summary>
+    public Action? WorkersMeasuringFirst { get; init; }
+
+    /// <summary>Called each time this measurer asks for a character the first time.</summary>
+    private Action? measuringFirst;
 
     public bool TryGetSimpleAdvance(char c, out int advance)
     {
         bool simple = CharClass.IsSimple(c);
-        if (simple)
+        if (simple && SimpleMeasured.Add(c))
         {
-            SimpleMeasured.Add(c);
+            FirstMeasured++;
+            measuringFirst?.Invoke();
         }
 
-        advance = simple ? 8 : 0;
+        advance = !simple ? 0 : !Proportional ? 8 : c switch
+        {
+            'i' or 'l' => 4,
+            'm' or 'w' => 12,
+            _ => 8,
+        };
         return simple;
+    }
+
+    public bool IsSimple(char c) => CharClass.IsSimple(c);
+
+    public bool KnowsAdvance(char c) => !CharClass.IsSimple(c) || SimpleMeasured.Contains(c);
+
+    public void TakeWidths(ITextMeasurer other)
+    {
+        if (other is FixedMeasurer from && from != this)
+        {
+            SimpleMeasured.UnionWith(from.SimpleMeasured);
+        }
+    }
+
+    /// <summary>Starts the other thread's measurer with the characters measured here, as the App's does.</summary>
+    public Func<ITextMeasurer> ForOtherThreads()
+    {
+        HashSet<char> known = [.. SimpleMeasured];
+        Action? hook = WorkersMeasuringFirst;
+        return () => new FixedMeasurer
+        {
+            LineHeight = LineHeight,
+            Proportional = Proportional,
+            RightToLeft = RightToLeft,
+            ComplexWidth = ComplexWidth,
+            SimpleMeasured = known,
+            measuringFirst = hook,
+        };
     }
 
     public int MeasureComplex(ReadOnlySpan<char> run, Span<int> leadingEdges, Span<int> trailingEdges)
     {
         ComplexRuns.Add(run.ToString());
+        if (RightToLeft)
+        {
+            int width = 0;
+            foreach (char c in run)
+            {
+                width += CharClass.Attaches(c) || char.IsLowSurrogate(c) ? 0 : ComplexWidth;
+            }
+
+            int right = width;
+            for (int i = 0; i < run.Length; i++)
+            {
+                bool shares = CharClass.Attaches(run[i]) || char.IsLowSurrogate(run[i]);
+                leadingEdges[i] = shares ? right + ComplexWidth : right;
+                right -= shares ? 0 : ComplexWidth;
+                trailingEdges[i] = right;
+            }
+
+            return width;
+        }
+
         int x = 0;
         for (int i = 0; i < run.Length; i++)
         {
             bool attached = CharClass.Attaches(run[i]) || char.IsLowSurrogate(run[i]);
-            leadingEdges[i] = attached ? x - 10 : x;
-            x += attached ? 0 : 10;
+            leadingEdges[i] = attached ? x - ComplexWidth : x;
+            x += attached ? 0 : ComplexWidth;
             trailingEdges[i] = x;
         }
 

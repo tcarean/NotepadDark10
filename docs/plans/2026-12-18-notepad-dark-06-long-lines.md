@@ -86,4 +86,66 @@ a wait cursor while a move waits for a map.
 
 ## What deviated
 
-(filled at wrap-up)
+- **Measure first** (2026-12-21, reference machine, `LongLineMap.Build` with `WpfTextMeasurer`
+  at 100 %, the file read into memory and indexed, five runs each; the machine was shared with
+  another session's builds and tests, so the slower runs carry its load): 100 MiB of `a` in
+  Consolas 11 0.026 to 0.033 s (target 0.1 s), in Arial 11 0.107 to 0.134 s (target 0.2 s); with a
+  tab every 1,000 characters, Consolas 0.035 to 0.044 s and Arial 0.100 to 0.170 s; with `é` every
+  100 characters, Consolas 0.108 to 0.156 s and Arial 0.188 to 0.243 s, the first run 0.565 s;
+  the places: 1,601 of 24 bytes, 38,424 bytes. Every figure as the plan expected, so R-058 holds
+  for proportional fonts too and no map is built in the background for them alone.
+- **Red runs.** The walker had to exist for "Measure first", so its tests were written after it.
+  The tests of what has a counterpart on `main` (a long line's End, click, selection, Up and Down,
+  horizontal range; the two in-process UI tests) ran red against `main` in a throwaway checkout:
+  7 of 7 failed, e.g. `R058_EndOnA10MiBLine...` expected 83885321 and found 32009, and
+  `ARowFarAlongALine...` could not scroll past 261385 px. The tests of members `main` lacks
+  (the walker, the maps, the column, the worker) could not compile there.
+- **Additions to the design**, each in `docs/design/text-area.md`: a chunk also ends before 1,024
+  code units of runs shaped together, as WPF takes 20 ms and more for 1,000 of them; no span starts
+  in the last 32 code units of a chunk; `RowLayout` lays out a long line's stretch with the walk's
+  runs (`cappedRuns`) and tab stops from the line's start; `ITextMeasurer.ForOtherThreads` makes
+  the worker's measurer, as WPF's formatter belongs to its thread, and `WpfTextMeasurer`'s makes
+  its formatter only when it meets a character not measured yet; the editor tells where an edit
+  changed the text (`EditorChangedEventArgs.Edit`, `docs/design/editing.md`); the scan counts the
+  file's longest line in characters (`FileText.LongestLine`, `docs/design/text-model.md`);
+  `DocumentReader.LineEnd` takes a long line's end from the index, so the editor's End does not
+  read 100 MiB (25 ms); `LineWidths` measures whole lines; `EditorView.CaretColumn` gives the
+  column for stage 07.
+- **V-004 and what it took.** The first version decoded every chunk, plain ASCII too, which
+  the plan's design does not; End then took 0.18 to 0.26 s, over the limit under load. The first
+  map of a process ran the framework's scans before the JIT optimised them (100 to 250 ms, against
+  25 ms once warm); a plain chunk is now counted from its raw units, as the plan designs, by a
+  scan of our own compiled optimised at once (`PlainAscii`), and the editor's End takes the line's
+  end from the index. The test's own `RenderTargetBitmap` once took 140 ms to make after the first
+  End of a process, which the program never spends, so V-004 stops its clock when the layout pass
+  has drawn the caret and reads the pixels after it. V-004: 0.032, 0.047, 0.066 and 0.028 s, with
+  the processor 35 to 76 % busy with another session's builds.
+- **A worker for shaped text of any length.** The plan maps a line of up to 1 MiB on the UI
+  thread. The code review measured 200 KiB of Arabic there: End held the window 5.5 s and each
+  key 2.5 s. The UI thread now shapes at most 3,072 code units for a map and leaves the rest to
+  the worker, whatever the line's length; plain text of up to 1 MiB stays on the UI thread.
+  `LongLineRandomTests` holds a view with a worker to one without and to one made anew. Six
+  rounds of review went into what that brings: a budget for shaping, moves by rows that wait for
+  a map, and rows left blank until one comes. A second loop of review, from the whole diff again,
+  found that a simple character measured for the first time costs WPF as much as some 30 code
+  units shaped, outside the budget: End on 100,000 ideographs held the window seconds. Such a
+  character now counts as 32 against the budget, the end of a run shaped together is found
+  without measuring, and the widths a worker measured come back to the window's measurer, also
+  when its map is given up. Its third round, on those fixes, found only a comment that claimed
+  too much, corrected unreviewed; two low findings were left as they are (the loop's report).
+- **A departure, under ADR 0052, which already counts any difference in the order of right-to-left text as one:** in a long line runs end at white space and after 1,024
+  code units, as the plan designs, so words written from right to left are ordered word by word
+  there, not as one run as in a shorter line.
+- **Tests changed with intent:** `ALineOver4096Characters_IsLaidOutFromItsStart` (stage 05's
+  stopgap) became `ALineOf8192Positions_IsLaidOutWhole`; the calls of `LineWidths.Longest` lost
+  the argument that cut lines at 4,096 characters; `FixedMeasurer` gained a proportional mode and
+  `ForOtherThreads`. One expectation of a new test was wrong before it ever passed (a typed
+  character is one position, not two) and was corrected.
+- **The tests of Core off the pool.** The squash commit before the merge failed the gate once:
+  `FileTextTests.Completion_FailsWhenAProgressHandlerThrows_InsteadOfWaitingForever`, from `main`,
+  waited 10 s for a scan that could not start, as this stage's tests, which xUnit ran on threads of
+  the pool, held every one of them while they waited for workers on it. The tests of Core now run
+  on threads of their own (ADR 0053, `TestRunnerTests`).
+- **A slip:** one run of every Core test, `Category=Validation` included, ran without being
+  announced; it wrote `big-1g.txt` and `one-line-100m.txt` into this worktree's
+  `tests/testdata/large/` (ignored by git), which the later runs read.

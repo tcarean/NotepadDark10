@@ -194,7 +194,7 @@ public class RowLayoutTests
     [Fact]
     public void ASoftHyphen_CountsInTheLongestLine()
     {
-        Assert.Equal(8 * 3, LineWidths.Longest(new DocumentReader(Docs.FromUtf8("a\u00ADb\r\na")), measurer, 100));
+        Assert.Equal(8 * 3, LineWidths.Longest(new DocumentReader(Docs.FromUtf8("a\u00ADb\r\na")), measurer));
     }
 
     /// <summary>Measuring each of the thousands of ideographs of a text takes seconds in WPF.</summary>
@@ -203,7 +203,7 @@ public class RowLayoutTests
     {
         string ideographs = new([.. Enumerable.Range(0x4E00, 3000).Concat(Enumerable.Range(0xAC00, 3000)).Select(c => (char)c)]);
         DocumentReader reader = new(Docs.FromUtf8("abc\r\n" + ideographs));
-        Assert.Equal(6000 * 8, LineWidths.Longest(reader, measurer, 10_000));
+        Assert.Equal(6000 * 8, LineWidths.Longest(reader, measurer));
         Assert.True(measurer.SimpleMeasured.Count < 10, $"{measurer.SimpleMeasured.Count} characters were measured");
     }
 
@@ -222,6 +222,14 @@ public class RowLayoutTests
             return false;
         }
 
+        public bool IsSimple(char c) => false;
+
+        public bool KnowsAdvance(char c) => true;
+
+        public void TakeWidths(ITextMeasurer other)
+        {
+        }
+
         public int MeasureComplex(ReadOnlySpan<char> run, Span<int> leadingEdges, Span<int> trailingEdges)
         {
             int width = (10 * run.Length) + 1;
@@ -236,6 +244,8 @@ public class RowLayoutTests
 
             return width;
         }
+
+        public Func<ITextMeasurer> ForOtherThreads() => () => new GapMeasurer();
     }
 
     [Theory]

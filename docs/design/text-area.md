@@ -20,16 +20,20 @@ editing".
 | `TextArea` (App) | the drawing, the caret's blinking, and which key or gesture is which move or edit |
 | `TextAreaHost` (App) | the two scroll bars, which show and move the view's two `ScrollRange`s |
 
-A key ends in `EditorView.EnsureCaretVisible`, which the view's own moves call themselves and
-`TextArea.Press` calls after an editor's; Select All, Copy and the keys that only scroll do not.
+A key ends in a scroll to the caret: the view's own moves do it themselves, and `TextArea.Press`
+calls `EditorView.EnsureCaretVisible` after an editor's; Select All, Copy and the keys that only
+scroll do not.
 Whoever loads another text into the editor calls it too: the view keeps its top line until then.
 
 ## Pixels
 
 Core counts in whole device pixels, as GDI does; `TextArea` divides by `PixelsPerDip` when it
 draws and multiplies when it takes a point. A font's size is rounded to whole pixels first
-(`PixelSizeOf`, R-006). An x inside a row is an `int`, since a row holds at most 4,096
-characters; the horizontal offset is a `long`.
+(`PixelSizeOf`, R-006). An x inside a row's layout is an `int`, since a layout holds a line of at
+most 8,192 positions or a stretch of a long line a few pages wide; the x of a layout's origin
+along its line (`ViewRow.LayoutX`) and the horizontal offset are `long`s. `TextArea` places a row
+at the difference of the two, found in whole pixels before it becomes one of WPF's units, so that
+a row 800,000,000 px along its line is drawn as sharply as at its start.
 
 The line height and the baseline are GDI's (`GetTextMetrics`), not WPF's: the two differ in some
 fonts, as below. Each stretch of text is drawn so that its baseline falls on GDI's, also when
@@ -104,17 +108,104 @@ vertical range is in lines once the scan knows their number, and by place in the
 
 The horizontal range needs the longest line:
 
-- In a text of up to 1 Mi positions every line is measured again after each edit
+- In a text of up to 1 Mi positions every line is measured whole again after each edit
   (`LineWidths`), a complex character counting as an average one until its row is shown, and an
   ideograph or a Hangul syllable as the first of them: WPF takes about 0.5 ms to measure a
   character for the first time, and a text can hold thousands of these.
-- In a longer text it is the widest row shown so far, so the range grows as the user scrolls,
-  which Notepad's does not.
+- In a longer text it is the widest of: the short rows shown so far, which it does not forget
+  while the text is the same one; every long line as it was last mapped; and the file's longest
+  line, which the scan counts in characters (`FileText.LongestLine`, read each time, as the scan
+  goes on), times the average width. That last is the file's, not the text's: an edit that cuts
+  the file's longest line leaves the range as long until the text is read anew, by opening the
+  file again or by a save of a text over 256 MiB or opened from such a file. A long line shown and not mapped yet counts its characters
+  times the average width, or its positions until the scan has counted it.
 - It never ends before the place the view is at, so deleting at the end of the longest line does
   not move the text.
 
-A line of more than 4,096 characters is laid out from its start alone, and the caret past them
-is drawn at their end, until stage 06.
+## Long lines
+
+A line of more than 8,192 positions (`EditorView.LongLinePositions`) is long: it is laid out only
+around what is shown, and found along by walking it. A shorter line is laid out whole.
+
+`LineMeasurer` walks a line in chunks of 64 KiB of positions and adds up where its characters
+stand, as a layout would place them, in spans. Plain ASCII (`PlainAscii`: from the space to the
+tilde but the grave accent) in a font that gives all of it one width: a chunk that holds nothing
+else, in a file in UTF-8 or an ANSI code page or in typed text, is counted from its raw bytes or
+code units without being decoded (`DocumentReader.CountLeading`), its count times the width;
+elsewhere such a run is counted the same in the decoded chunk, or added up from a table of their
+widths in a font of several; another simple character by its width; a tab to its stop; and anything else in a run shaped
+together that ends before the next simple character, tab or white space, or once it holds 1,024
+code units, but never inside a text element (`RowLayout.EndOfCappedComplex`). A long line's
+stretch is laid out by `RowLayout` with the same runs (`cappedRuns`) and with its origin's x for
+the tab stops, so the walk and the layout place every character alike; `LineMeasurerTests`
+holds the walk to the layout of the whole line. Whether a character is simple can depend on the
+ones after it, so no span starts in the last 32 code units of a chunk, and a run that may go on
+past the chunk is read again with the next one. A chunk also ends before 1,024 code units of runs
+shaped together, so that the places of such text are close: WPF takes 20 ms and more for 1,000
+of them.
+
+Each chunk starts at a place (`LinePlace`: position, code units and x from the line's start) where
+a walk can start again. `LongLineMap` keeps them, and the line's end, its length and width, with
+positions from the line's start, so an edit before the line leaves it as it is.
+
+`EditorView` keeps a `LongLine` for each long line met, by its start: its end, which the index gives
+or one read along it finds, once; its map, or the places known of it; its width when last mapped.
+
+- A row of a long line holds the stretch from a page left of the view to a page right of it
+  (`LongRow`). The stretches of the rows shown are kept while they cover the view and no edit
+  touches their line (`stretches`), so a key lays out its own row alone.
+- A position or an x along it (`Find`) is found by a walk from the nearest place kept: without a
+  whole map, two chunks at most, whose places are kept, and make the map when the walk comes to
+  the line's end; further on the map is made. The caret's
+  x, a click, Up and Down and the selection all go so, and the caret's column comes from a place
+  and `CountChars`. The caret's x comes from the layout of the run it is in, never from where the
+  walk says the run begins: before a word written from right to left the caret is at its right.
+- The map of a line of up to 1 MiB is made on the UI thread, unless the walk has shaped 3,072 code
+  units (`ShapeHereLimit`) and has more to shape: such a line (`IsSlow`) goes to the worker from
+  there on, as WPF would hold the window for seconds. So does a line over 1 MiB. A simple
+  character whose width was never measured (`ITextMeasurer.KnowsAdvance`) counts as 32 code units
+  shaped (`LineMeasurer.FirstMeasureUnits`), as WPF takes as long to measure it: a line of thousands
+  of ideographs or Hangul syllables not met yet goes to the worker too. Where a run shaped together
+  ends is found without measuring the characters looked at (`RowLayout.IsSimpleHere`, which asks
+  `ITextMeasurer.IsSimple`), so the walk's own step is the only one that measures, and counts.
+  Those 3,072 reach from the last place an edit leaves to what the view shows. The rows of the view read together
+  share as many again (`ShapeRowsLimit`), but for the caret's, which has its own: past it a line
+  with more to shape waits for the worker's map, and plain text is walked on. A row left blank by
+  a walk that had all it may shape is not walked again until its map comes or places are found
+  further on (`BlankFrom`); one that had what the others left goes on from there when the rows are
+  read again for a scroll, not at every key typed (`BlankAt`). The caret's row is read again as
+  soon as a move has found the caret's place on it. The first map of a line scrolled
+  past is given up, so that the workers come to those shown. They use half the processors at most
+  (`Mappers`), so that the window and a file's scan have the others. The worker walks over the
+  snapshot of the text, in a measurer of the font made there (`ITextMeasurer.ForOtherThreads`: WPF's
+  formatter belongs to its thread, so `WpfTextMeasurer` gives one that takes the sizes and the
+  widths measured so far and makes a formatter of its own only when it meets a character not
+  measured yet), and posted back by `EditorView.Post`, which `TextArea` gives
+  `Dispatcher.BeginInvoke`. The widths that measurer measured come back with the map, or alone
+  when the map is given up, into the window's measurer of the same font
+  (`ITextMeasurer.TakeWidths`), so the walks and rows there, and the workers started after they
+  come, do not measure them again; the worker an edit starts as it gives a map up begins without
+  them.
+  Meanwhile the window stays live: the caret is not drawn, the scroll across to it waits and is
+  done when the map comes, and so is a move by rows to a line that waits (`pendingRow`), but for
+  its scroll down or up, which is done at once. The
+  moves by rows pressed meanwhile are done after it, in turn (`movesAfter`), so they lead where
+  they would without a worker, one to a posted callback, so that the window paints and takes input
+  between them; a key held down presses no more of them while one waits (`IsMoveWaiting`). A
+  scroll of the user's is done at once and stays: the caret still goes to the row that waits for
+  it, and the moves not begun are given up, as they would scroll on. Any other move, an edit or
+  `ForgetWaitingMoves` gives all that up, and the window calls that before a save. A row whose
+  stretch needs the map is empty
+  (`IsWaiting`) and is read when its own map comes, a click on it does nothing, and `TextArea`
+  shows the wait cursor. It takes the maps in after the user's input (`DispatcherPriority.Background`). A map made for a line an edit has touched
+  since, or in another font, is dropped; a line the worker could not read is not mapped again. A
+  save that reads the text anew from the saved file forgets every map, as its positions are
+  others (`TextEdit`, `docs/design/editing.md`), and a scroll that waited goes on in the new text.
+- An edit before the line moves its start, one after it nothing. One inside it keeps the places
+  more than 1,024 positions before the edit (`EditMargin`), as a place can depend on a text element
+  that goes on after it, and the map is made again from the last of them at once, here or on the
+  worker. What is on the screen never needs a place after the edit, so typing shows at once. An
+  edit that takes or puts a line break, or takes the whole line, drops it.
 
 ## Drawing
 
@@ -145,6 +236,10 @@ Known on 2026-12-20, for stage 19 to settle:
   differed, at the same x to within a pixel.
 - The caret has the text's colour; Notepad's inverts what is under it, which shows where it
   stands on the end of a selection.
+
+In a long line, runs shaped together end at white space and after 1,024 code units, so words
+written from right to left are ordered word by word there, not as one run as in a shorter line,
+and a number after such a word does not join it. A departure under ADR 0052, not for stage 19.
 
 A departure, not for stage 19 (ADR 0052): in right-to-left text WPF's order is not always that
 of Windows, as a closing parenthesis between a right-to-left word and a Latin one, a digit right
@@ -178,3 +273,47 @@ before such a word, or two emoji side by side between two of them.
   rows, the drawing not counted: in 1 MiB, median up to 6.2 ms and at worst 10.9 ms, most of it
   the longest line; in 50 MiB up to 0.7 ms and 1.2 ms; in 300 MiB, read from the disk, up to
   2.9 ms and 6.5 ms.
+
+## What was measured for long lines (2026-12-21, reference machine)
+
+The machine was shared with another session's builds and tests; the slower runs carry its load.
+
+- A whole map of `one-line-100m.txt` (100 MiB of `a`, read into memory and indexed), five runs
+  each: in Consolas 11 at 100 %, 0.026 to 0.033 s; in Arial 11, whose widths differ and are added
+  up, 0.107 to 0.134 s; with a tab every 1,000 characters, 0.035 to 0.044 s and 0.100 to 0.170 s;
+  with `é` every 100 characters, 0.108 to 0.156 s and 0.188 to 0.243 s (0.565 s the first time).
+  Its places: 1,601 of 24 bytes, 38,424 bytes.
+- The parts of End on that line, as first built: the editor's read to the line's end 24 to 28 ms;
+  the map 25 to 50 ms once the process had run it a few times, but 100 to 250 ms the first times,
+  which is what End meets. The framework's own scans (`SearchValues`, `Utf8.ToUtf16`) first run as
+  precompiled or unoptimised code, and the JIT's optimised tier comes only after a quiet 100 ms:
+  with the JIT's quick tier turned off for a run, the first map took 29 ms. Hence the plain chunks
+  are counted from their raw units, by a scan written out with vectors and compiled optimised at
+  once (`PlainAscii`, and the walk's own loop): the first map in a process then takes 20 to 40 ms
+  and later ones 12 to 15 ms; and `DocumentReader.LineEnd` takes a long line's end from the index,
+  0.2 to 0.9 ms.
+- Text shaped together, in a view of 760 px, before the walk had a budget: End held the window 1.6 s
+  in 200 KiB of JSON with Hebrew values and 5.5 s in 200 KiB of Arabic, and each key after it 1.0
+  and 2.5 s. With it, in 160,000 characters of such JSON, 110,000 of Arabic and 33,500 of Arabic:
+  End holds the window 43, 94 and 91 ms and the caret shows after 0.8, 2.4 and 1.1 s; a key takes
+  14 to 64 ms at the line's end and 3 to 26 ms at its start. In 40 lines of 20,000 Arabic
+  characters, 29 of them shown, on a machine other sessions loaded: End takes 63 to 110 ms and the
+  caret shows after 0.5 to 0.8 s, no later step holds the window over 250 ms, and every row shows
+  after 4.9 to 6.7 s; a key typed meanwhile, the workers on every core, takes 56 to 238 ms. Page
+  Down held for 2 s there stops when it is let go.
+- V-004, End until the caret is drawn and the column known: 0.028 to 0.066 s, the processor 35 to
+  76 % busy. Making the test's bitmap after the first End of a process once took 140 ms, in the
+  constructor of `RenderTargetBitmap`, which the program never uses: the bitmap is made after the
+  clock.
+- First measurements against shaping (2026-12-22), in Consolas 11 at 100 %, three runs each: 3,000
+  ideographs never measured, 0.32 to 0.35 ms each; 3,000 Hangul syllables, 0.19 to 0.22 ms each;
+  20 runs of 1,024 code units of Arabic letters with a space every sixth, 8.4 to 10.6 µs a code
+  unit. An ideograph's first measurement costs as much as some 30 to 40 code units shaped, hence 32.
+  Before it counted, End on a typed line of 100,000 ideographs of 3,000 kinds held the window 1.0
+  to 4.5 s, and 0.33 to 2.2 s on one of Hangul syllables of 2,500, as a review measured. With it,
+  in `TextAreaStage`, three runs each: End holds the window 46 to 64 ms and 13 to 68 ms, the caret
+  shows after 1.0 to 1.9 s and 0.37 to 1.6 s, the draw after it takes 6 to 20 ms and a key at the
+  line's end 4 to 35 ms. With an ideographic space after each of 50,000 ideographs, or 「 before
+  each, the end of each one-character run once measured them uncounted: End held the window 1.7
+  to 2.3 s, as the next review measured. Since the end of a run is found without measuring, End
+  holds it 47 to 97 ms, and the caret shows after 2.7 to 5.4 s, the worker shaping 50,000 runs.

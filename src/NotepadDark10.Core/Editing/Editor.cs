@@ -118,10 +118,13 @@ public sealed class Editor
             return;
         }
 
+        // A text read anew from the saved file has other positions: what was typed takes there the
+        // bytes of the encoding.
         TextDocument before = Document;
+        TextEdit? edit = ReferenceEquals(result.Document.Tree, before.Tree) ? new TextEdit(0, 0, 0) : null;
         try
         {
-            Set(result.Document, result.Undo, result.Anchor, result.Caret, modified: false);
+            Set(result.Document, result.Undo, result.Anchor, result.Caret, modified: false, edit);
         }
         finally
         {
@@ -273,7 +276,7 @@ public sealed class Editor
 
         PieceTree inserted = Document.Tree.Slice(step.Start, step.Start + step.InsertedLength);
         UndoStep back = new(step.Start, step.Removed.Length, inserted);
-        Set(after, back, back.Start, back.Start + back.InsertedLength, modified: true);
+        Set(after, back, back.Start, back.Start + back.InsertedLength, modified: true, new TextEdit(step.Start, step.InsertedLength, back.InsertedLength));
         return EditResult.Done;
     }
 
@@ -458,7 +461,7 @@ public sealed class Editor
             after = after.Replace(from, 0, text);
         }
 
-        Set(after, undo, from + text.Length, from + text.Length, modified: true);
+        Set(after, undo, from + text.Length, from + text.Length, modified: true, new TextEdit(from, to - from, text.Length));
         return EditResult.Done;
     }
 
@@ -517,7 +520,8 @@ public sealed class Editor
     /// <param name="anchor">The selection's other end.</param>
     /// <param name="caret">The caret.</param>
     /// <param name="modified">Whether there are changes to save.</param>
-    private void Set(TextDocument document, UndoStep? undo, long anchor, long caret, bool modified)
+    /// <param name="edit">Where the text changed when <paramref name="document"/> is another; null when it may have changed anywhere.</param>
+    private void Set(TextDocument document, UndoStep? undo, long anchor, long caret, bool modified, TextEdit? edit = null)
     {
         EditorChanges changes = EditorChanges.None;
         if (!ReferenceEquals(document, Document))
@@ -545,7 +549,7 @@ public sealed class Editor
 
         if (changes != EditorChanges.None)
         {
-            Changed?.Invoke(this, new EditorChangedEventArgs(changes));
+            Changed?.Invoke(this, new EditorChangedEventArgs(changes, edit));
         }
     }
 }

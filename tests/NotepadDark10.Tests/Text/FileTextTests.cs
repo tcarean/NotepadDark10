@@ -49,6 +49,31 @@ public class FileTextTests
         file.Dispose();
     }
 
+    /// <summary>The scan counts the longest line in UTF-16 code units, across its steps of 1 MiB and in every encoding.</summary>
+    [Theory]
+    [InlineData(TextEncodingKind.Utf8)]
+    [InlineData(TextEncodingKind.Utf16LE)]
+    [InlineData(TextEncodingKind.Utf16BE)]
+    [InlineData(TextEncodingKind.Ansi)]
+    public void TheScan_CountsTheLongestLine(TextEncodingKind kind)
+    {
+        string text = "ab\r\n" + new string('é', 1_500_000) + "\r\n" + new string('x', 1_499_999) + "\nlast\rline \u00E9";
+        System.Text.Encoding encoding = kind switch
+        {
+            TextEncodingKind.Utf8 => new System.Text.UTF8Encoding(false),
+            TextEncodingKind.Utf16LE => System.Text.Encoding.Unicode,
+            TextEncodingKind.Utf16BE => System.Text.Encoding.BigEndianUnicode,
+            _ => System.Text.Encoding.Latin1,
+        };
+        FileText file = new(new MemoryByteSource(encoding.GetBytes(text)), TextCodec.For(kind, 1252), kind, 0);
+        file.Scan(long.MaxValue);
+        Assert.Equal(1_500_000, file.LongestLine);
+
+        FileText last = new(new MemoryByteSource(encoding.GetBytes("a\r\n" + new string('b', 3_000_000))), TextCodec.For(kind, 1252), kind, 0);
+        last.Scan(long.MaxValue);
+        Assert.Equal(3_000_000, last.LongestLine);
+    }
+
     [Fact]
     public void Completion_EndsWhenTheFileIsReleasedAtOnce()
     {

@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NotepadDark10.Tests" />
+    <InternalsVisibleTo Include="NotepadDark10.UiTests" />
   </ItemGroup>
 </Project>

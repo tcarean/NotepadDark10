@@ -50,6 +50,9 @@ public readonly record struct RowSegment(RowSegmentKind Kind, int Start, int Len
 /// </summary>
 public sealed class RowLayout
 {
+    /// <summary>The most code units of a run shaped together in a long line, but for the end of a text element it cuts.</summary>
+    internal const int MostComplexUnits = 1024;
+
     /// <summary>The x of the caret before each code unit, and at the row's end.</summary>
     private readonly int[] edges;
 
@@ -63,6 +66,19 @@ public sealed class RowLayout
     /// <param name="text">The row's characters, without its line break.</param>
     /// <param name="measurer">The font.</param>
     public RowLayout(string text, ITextMeasurer measurer)
+        : this(text, measurer, 0, cappedRuns: false)
+    {
+    }
+
+    /// <summary>
+    /// Lays out a row, or a stretch of a long line that starts where <see cref="LineMeasurer"/>
+    /// can stop: its runs then end as that walk ends them, so that both place every character alike.
+    /// </summary>
+    /// <param name="text">The characters, without a line break.</param>
+    /// <param name="measurer">The font.</param>
+    /// <param name="origin">The x of the first character from its line's start, in device pixels, 0 or more; the tab stops count from the line's start.</param>
+    /// <param name="cappedRuns">Whether a run shaped together ends as in a long line: before white space, and after <see cref="MostComplexUnits"/>.</param>
+    internal RowLayout(string text, ITextMeasurer measurer, long origin, bool cappedRuns)
     {
         Text = text;
         edges = new int[text.Length + 1];
@@ -76,10 +92,10 @@ public sealed class RowLayout
             RowSegmentKind kind;
             if (text[at] == '\t')
             {
-                // The next multiple of the tab width from the row's origin (R-041).
+                // The next multiple of the tab width from the line's start (R-041).
                 kind = RowSegmentKind.Tab;
                 edges[at] = x;
-                x = ((x / measurer.TabStopWidth) + 1) * measurer.TabStopWidth;
+                x = (int)(NextTabStop(origin + x, measurer) - origin);
                 trailing[at++] = x;
             }
             else if (IsSimpleAt(text, at, measurer, out int advance))
@@ -96,7 +112,7 @@ public sealed class RowLayout
             else
             {
                 kind = RowSegmentKind.Complex;
-                at = EndOfComplex(text, at, measurer);
+                at = cappedRuns ? EndOfCappedComplex(text, at, measurer) : EndOfComplex(text, at, measurer);
                 int length = at - start;
                 x += measurer.MeasureComplex(text.AsSpan(start, length), edges.AsSpan(start, length), trailing.AsSpan(start, length));
                 for (int i = start; i < at; i++)
@@ -192,25 +208,73 @@ public sealed class RowLayout
         return (left, right);
     }
 
+    /// <summary>Where the tab after an x ends: at the next multiple of the tab width (R-041).</summary>
+    /// <param name="x">The x from the line's start.</param>
+    /// <param name="measurer">The font.</param>
+    /// <returns>The tab's right edge from the line's start.</returns>
+    internal static long NextTabStop(long x, ITextMeasurer measurer) => ((x / measurer.TabStopWidth) + 1) * measurer.TabStopWidth;
+
     /// <summary>Whether the character at a place can be placed by its width alone: simple, and one text element by itself.</summary>
-    /// <param name="text">The row's characters.</param>
+    /// <param name="text">The characters around it; what lies past their end counts as nothing.</param>
     /// <param name="at">The code unit.</param>
     /// <param name="measurer">The font.</param>
-    /// <param name="advance">Its width.</param>
+    /// <param name="advance">Its width, measured only when it can; 0 when it cannot.</param>
     /// <returns>False for a tab too.</returns>
-    private static bool IsSimpleAt(string text, int at, ITextMeasurer measurer, out int advance) =>
-        measurer.TryGetSimpleAdvance(text[at], out advance)
+    internal static bool IsSimpleAt(ReadOnlySpan<char> text, int at, ITextMeasurer measurer, out int advance)
+    {
+        advance = 0;
+        return IsSimpleHere(text, at, measurer) && measurer.TryGetSimpleAdvance(text[at], out advance);
+    }
+
+    /// <summary>
+    /// Whether the character at a place can be placed by its width alone, as <see cref="IsSimpleAt"/>
+    /// says, without measuring it: WPF takes as long to measure a character the first time as to
+    /// shape some 30, and where a run ends is asked of many.
+    /// </summary>
+    /// <param name="text">The characters around it; what lies past their end counts as nothing.</param>
+    /// <param name="at">The code unit.</param>
+    /// <param name="measurer">The font.</param>
+    /// <returns>False for a tab too.</returns>
+    internal static bool IsSimpleHere(ReadOnlySpan<char> text, int at, ITextMeasurer measurer) =>
+        measurer.IsSimple(text[at])
         && (at + 1 == text.Length || !(CharClass.Attaches(text[at + 1]) || (char.IsHighSurrogate(text[at + 1]) && IsInsideElement(text, at + 1))))
         && (at == 0 || !((CharClass.JoinsNext(text[at - 1]) || char.IsLowSurrogate(text[at - 1])) && IsInsideElement(text, at)));
 
     /// <summary>Whether a place is inside a text element, judged by the code point before it.</summary>
-    /// <param name="text">The row's characters.</param>
+    /// <param name="text">The characters around it.</param>
     /// <param name="at">The place, more than 0.</param>
     /// <returns>True when the two code points beside it are of one element.</returns>
-    private static bool IsInsideElement(string text, int at)
+    internal static bool IsInsideElement(ReadOnlySpan<char> text, int at)
     {
         int before = at > 1 && char.IsSurrogatePair(text[at - 2], text[at - 1]) ? 2 : 1;
-        return CharClass.JoinsNext(text[at - 1]) || StringInfo.GetNextTextElementLength(text.AsSpan(at - before)) > before;
+        return CharClass.JoinsNext(text[at - 1]) || StringInfo.GetNextTextElementLength(text[(at - before)..]) > before;
+    }
+
+    /// <summary>
+    /// Where a run of characters shaped together ends in a long line: before the next simple
+    /// character, tab or white space, and once it holds <see cref="MostComplexUnits"/>, but never
+    /// inside a text element. Unlike <see cref="EndOfComplex"/> it looks only a few characters
+    /// ahead, so that a walk along a line of any length can resume at any end it gave.
+    /// </summary>
+    /// <param name="text">The characters; what lies past their end counts as nothing.</param>
+    /// <param name="start">The run's first code unit, which is not simple and no tab.</param>
+    /// <param name="measurer">The font.</param>
+    /// <returns>The code unit after its last.</returns>
+    internal static int EndOfCappedComplex(ReadOnlySpan<char> text, int start, ITextMeasurer measurer)
+    {
+        int end = start + 1;
+        while (end < text.Length && text[end] != '\t' && !IsSimpleHere(text, end, measurer))
+        {
+            bool boundary = !char.IsLowSurrogate(text[end]) && !IsInsideElement(text, end);
+            if (boundary && (char.IsWhiteSpace(text[end]) || end - start >= MostComplexUnits))
+            {
+                break;
+            }
+
+            end++;
+        }
+
+        return end;
     }
 
     /// <summary>
@@ -230,7 +294,7 @@ public sealed class RowLayout
         bool rightToLeft = false;
         while (true)
         {
-            while (end < text.Length && text[end] != '\t' && !IsSimpleAt(text, end, measurer, out _))
+            while (end < text.Length && text[end] != '\t' && !IsSimpleHere(text, end, measurer))
             {
                 if (rightToLeft && EndsRightToLeft(text, end))
                 {
@@ -245,7 +309,7 @@ public sealed class RowLayout
             // that belong to it and what parts the two; what follows the number does not.
             int afterNumber = end;
             int next = end;
-            while (next < text.Length && !char.IsLetter(text[next]) && IsSimpleAt(text, next, measurer, out _))
+            while (next < text.Length && !char.IsLetter(text[next]) && IsSimpleHere(text, next, measurer))
             {
                 if (CharClass.IsDigit(text[next])
                     || (afterNumber == next && next > end && CharClass.IsNumberSign(text[next])))
@@ -256,7 +320,7 @@ public sealed class RowLayout
                 next++;
             }
 
-            if (next == text.Length || text[next] == '\t' || IsSimpleAt(text, next, measurer, out _))
+            if (next == text.Length || text[next] == '\t' || IsSimpleHere(text, next, measurer))
             {
                 return rightToLeft ? afterNumber : end;
             }

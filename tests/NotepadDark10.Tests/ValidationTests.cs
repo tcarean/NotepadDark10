@@ -48,13 +48,20 @@ public class ValidationTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>The IDs of the cases in docs/validation.json.</summary>
+    /// <summary>The cases that need WPF's text, which NotepadDark10.UiTests' own ValidationTests measures.</summary>
+    private static readonly string[] MeasuredWithWpf = ["V-004"];
+
+    /// <summary>The IDs of the cases in docs/validation.json measured here.</summary>
     public static TheoryData<string> Cases()
     {
         TheoryData<string> ids = [];
         foreach (JsonElement c in Load().RootElement.GetProperty("cases").EnumerateArray())
         {
-            ids.Add(c.GetProperty("id").GetString()!);
+            string id = c.GetProperty("id").GetString()!;
+            if (!MeasuredWithWpf.Contains(id))
+            {
+                ids.Add(id);
+            }
         }
 
         return ids;

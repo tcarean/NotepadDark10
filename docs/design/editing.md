@@ -10,8 +10,12 @@ uses). What Notepad does, which it copies, is in `docs/notepad-reference.md`, "K
 
 `Editor` holds the state of one window's text, on the UI thread: the `TextDocument`, `Caret` and
 `Anchor`, `IsModified` and at most one `UndoStep`. Every change goes through `Set`, which raises
-`Changed` once with what changed. `Load` puts another text in and releases the file of the one
-before.
+`Changed` once with what changed, and with a new text where it changed (`TextEdit`: the range
+taken out and the length put in, so that the view keeps what an edit elsewhere leaves as it was):
+an edit and an Undo give their range, a save that goes on over the same pieces an empty one;
+`Load` and Replace All give none, as the text may have changed anywhere, and neither does a save
+that reads the text anew from the saved file, where typed text takes other positions. `Load`
+puts another text in and releases the file of the one before.
 
 Every edit but Undo and Replace All is `Edit(from, to, text)`: a range taken out, then a text put
 in. `Fits` is asked first, so a refused edit leaves nothing behind. `Set` takes on the document,
@@ -81,7 +85,9 @@ larger than any edit did (ADR 0048).
 
 `Editor.PrepareSave` gives a `SaveRequest`; `DocumentSaver.Save` runs on any thread; its
 `SaveResult` goes back through `Editor.CompleteSave`. Between the two the editor takes no edit
-and no move: `CompleteSave` refuses an edited text, and a move would be lost.
+and no move: `CompleteSave` refuses an edited text, and a move would be lost. A move by rows that
+waits for the map of a long line is such a move, so the window gives it up before `PrepareSave`
+(`EditorView.ForgetWaitingMoves`, `text-area.md`).
 
 1. `CheckTarget`: the folder is there, and an existing file opens for writing. `ReplaceFile` asks
    only for the right to delete, so without this a file the user may not write would be replaced.

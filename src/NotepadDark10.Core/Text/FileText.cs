@@ -68,6 +68,9 @@ public sealed class FileText : TextSource, IDisposable
     /// <summary>The first line break's line end, once the scan has met one (R-029).</summary>
     public LineEnding? FirstLineEnding => scanner.FirstLineEnding;
 
+    /// <summary>The UTF-16 code units of the longest line the scan has met so far, which the horizontal scroll bar follows.</summary>
+    public long LongestLine => scanner.LongestLine;
+
     /// <summary>The file position up to which the index answers.</summary>
     public long ScannedLength => Index.IndexedLength;
 

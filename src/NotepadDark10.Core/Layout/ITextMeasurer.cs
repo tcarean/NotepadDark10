@@ -38,6 +38,28 @@ public interface ITextMeasurer
     /// <returns>False when the character has to be measured with its run: see <see cref="MeasureComplex"/>.</returns>
     bool TryGetSimpleAdvance(char c, out int advance);
 
+    /// <summary>Whether a character is simple in this font, as <see cref="TryGetSimpleAdvance"/> answers, without measuring it.</summary>
+    /// <param name="c">A UTF-16 code unit.</param>
+    /// <returns>True when its width alone places it, wherever its neighbours let it stand alone.</returns>
+    bool IsSimple(char c);
+
+    /// <summary>
+    /// Whether <see cref="TryGetSimpleAdvance"/> answers for a character without measuring it:
+    /// false only for a simple one whose width was never measured, which costs WPF as much as
+    /// shaping some 30 characters (docs/design/text-area.md).
+    /// </summary>
+    /// <param name="c">A UTF-16 code unit.</param>
+    /// <returns>True for a character measured already and for one that is not simple.</returns>
+    bool KnowsAdvance(char c);
+
+    /// <summary>
+    /// Takes on the widths of simple characters that a measurer made by <see cref="ForOtherThreads"/>
+    /// measured, so that they are not measured again here. Called on this measurer's thread, once
+    /// the other's thread is done with it.
+    /// </summary>
+    /// <param name="other">The other measurer; one of another font changes nothing.</param>
+    void TakeWidths(ITextMeasurer other);
+
     /// <summary>Measures a run of characters that are shaped together.</summary>
     /// <param name="run">The characters, without a tab or a line break.</param>
     /// <param name="leadingEdges">As long as the run: gets the x of the caret before each code unit, from the run's left edge.</param>
@@ -47,4 +69,11 @@ public interface ITextMeasurer
     /// </param>
     /// <returns>The run's width.</returns>
     int MeasureComplex(ReadOnlySpan<char> run, Span<int> leadingEdges, Span<int> trailingEdges);
+
+    /// <summary>
+    /// Gives what makes, on another thread, a measurer of the same font that gives the same
+    /// widths: the walk along a long line runs on a worker. Called on this measurer's thread.
+    /// </summary>
+    /// <returns>A function that any thread may call once, to make a measurer that belongs to it.</returns>
+    Func<ITextMeasurer> ForOtherThreads();
 }

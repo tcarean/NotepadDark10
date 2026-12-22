@@ -48,6 +48,15 @@ internal sealed class IndexScanner
     /// <summary>The line end of the first break met; -1 before one is met.</summary>
     private int firstLineEnding = -1;
 
+    /// <summary>The UTF-16 code units of the longest line met so far.</summary>
+    private long longestLine;
+
+    /// <summary>The bytes of the line the last step ended in, up to where it ended.</summary>
+    private long lineBytes;
+
+    /// <summary>Its UTF-16 code units up to there.</summary>
+    private long lineUnits;
+
     /// <summary>Makes the scanner of a file, at the start of its text.</summary>
     /// <param name="file">The file.</param>
     public IndexScanner(FileText file)
@@ -68,6 +77,9 @@ internal sealed class IndexScanner
             return value < 0 ? null : (LineEnding)value;
         }
     }
+
+    /// <summary>The UTF-16 code units of the longest line met so far: of the whole file once the scan is complete.</summary>
+    public long LongestLine => Volatile.Read(ref longestLine);
 
     /// <summary>Scans on the caller's thread until the index reaches a position or the end, then publishes.</summary>
     /// <param name="until">The byte the index must reach; <see cref="long.MaxValue"/> for the whole file.</param>
@@ -138,8 +150,51 @@ internal sealed class IndexScanner
             NoteFirstLineEnding(span[..used], position);
         }
 
+        NoteLongestLine(span[..used], position + used >= length);
+
         position += used;
         IsComplete = position >= length;
+    }
+
+    /// <summary>
+    /// Notes the longest line in counted bytes. A line is counted in UTF-16 code units only when
+    /// its bytes could make it the longest, as no encoding takes fewer bytes than code units; the
+    /// part of a line a step ends in is always counted.
+    /// </summary>
+    /// <param name="counted">Bytes the index has just counted, from a character boundary.</param>
+    /// <param name="isEnd">Whether they reach the file's end, which ends its last line.</param>
+    private void NoteLongestLine(ReadOnlySpan<byte> counted, bool isEnd)
+    {
+        TextCodec codec = file.Codec;
+        int unit = codec.UnitBytes;
+        long longest = longestLine;
+        int i = 0;
+        while (true)
+        {
+            ReadOnlySpan<byte> rest = counted[i..];
+            int at = codec.IndexOfLineBreak(rest);
+            if (at < 0)
+            {
+                lineUnits += codec.CountChars(rest, rest.Length, isEnd: true, out _);
+                lineBytes += rest.Length;
+                if (isEnd)
+                {
+                    longest = Math.Max(longest, lineUnits);
+                }
+
+                break;
+            }
+
+            if ((lineBytes + at) / unit > longest)
+            {
+                longest = Math.Max(longest, lineUnits + codec.CountChars(rest[..at], at, isEnd: true, out _));
+            }
+
+            (lineBytes, lineUnits) = (0, 0);
+            i += at + unit;
+        }
+
+        Volatile.Write(ref longestLine, longest);
     }
 
     /// <summary>Notes the line end of the first break in counted bytes.</summary>

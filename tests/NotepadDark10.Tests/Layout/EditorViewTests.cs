@@ -509,14 +509,15 @@ public class EditorViewTests
         Assert.Equal(1, before.Zip(after).Count(p => !ReferenceEquals(p.First, p.Second)));
     }
 
-    /// <summary>A longer line is laid out from its start alone until stage 06.</summary>
+    /// <summary>A line of up to 8,192 positions is laid out whole; a longer one around the view (LongLineViewTests).</summary>
     [Fact]
-    public void ALineOver4096Characters_IsLaidOutFromItsStart()
+    public void ALineOf8192Positions_IsLaidOutWhole()
     {
-        EditorView view = Open(new string('a', 5000) + "\r\nb");
-        Assert.Equal(4096, view.Rows[0].Layout.Text.Length);
+        EditorView view = Open(new string('a', 8192) + "\r\nb");
+        Assert.Equal(8192, view.Rows[0].Layout.Text.Length);
+        Assert.False(view.Rows[0].IsLong);
         Press(view, "End");
-        Assert.Equal((4096 * 8) - 759, view.HorizontalOffset);
+        Assert.Equal((8192 * 8) - 759, view.HorizontalOffset);
         Press(view, "Down");
         Assert.Equal((2, 2), Caret(view));
     }

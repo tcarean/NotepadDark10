@@ -37,10 +37,13 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
     private const string Probe = "AVATo fi ffl tt -> == != www \u0106\u0219 \u0391\u03A5 \u0413\u0410";
 
     /// <summary>The width of each simple character, or <see cref="Unknown"/>.</summary>
-    private readonly short[] advances = new short[char.MaxValue + 1];
+    private readonly short[] advances;
 
     /// <summary>False for a font in which the widths of characters do not add up: then none is simple.</summary>
     private readonly bool addsUp;
+
+    /// <summary>WPF's formatter of the font, made when it is first needed: it belongs to the thread that made it.</summary>
+    private PlainLineFormatter? formatter;
 
     /// <summary>Makes the measurer of a font.</summary>
     /// <param name="family">The font's family.</param>
@@ -48,8 +51,8 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
     /// <param name="pixelsPerDip">Device pixels in one of WPF's units: the display's scaling.</param>
     public WpfTextMeasurer(string family, int pixelSize, double pixelsPerDip)
     {
-        PixelsPerDip = pixelsPerDip;
-        Formatter = new PlainLineFormatter(family, pixelSize, pixelsPerDip);
+        (Family, PixelSize, PixelsPerDip) = (family, pixelSize, pixelsPerDip);
+        advances = new short[char.MaxValue + 1];
         Array.Fill(advances, Unknown);
         (LineHeight, Ascent) = GdiLine(family, pixelSize);
 
@@ -61,6 +64,19 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
 
         AverageCharWidth = Math.Max(1, (letters + 26) / 52);
         addsUp = Width(Probe) == Probe.Sum(c => SimpleAdvance(c));
+    }
+
+    /// <summary>
+    /// Makes a measurer of the font another measured, for another thread: it takes that one's
+    /// sizes and widths, and asks WPF nothing until it meets a character not measured yet, so
+    /// that a walk along plain text uses no WPF on the worker.
+    /// </summary>
+    /// <param name="sizes">The other measurer's font and sizes.</param>
+    /// <param name="measured">Its widths, by character, <see cref="Unknown"/> for those not measured; this measurer keeps the array.</param>
+    private WpfTextMeasurer(Sizes sizes, short[] measured)
+    {
+        (Family, PixelSize, PixelsPerDip, LineHeight, Ascent, AverageCharWidth, addsUp) = sizes;
+        advances = measured;
     }
 
     /// <inheritdoc/>
@@ -78,11 +94,17 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
     /// <summary>Device pixels in one of WPF's units.</summary>
     public double PixelsPerDip { get; }
 
+    /// <summary>The font's family.</summary>
+    public string Family { get; }
+
+    /// <summary>The font's size in device pixels.</summary>
+    public int PixelSize { get; }
+
     /// <summary>How many places WPF has been asked for in measured lines; each question walks the whole line.</summary>
     internal int PlacesAsked { get; private set; }
 
     /// <summary>Formats the lines measured, and those drawn.</summary>
-    public PlainLineFormatter Formatter { get; }
+    public PlainLineFormatter Formatter => formatter ??= new PlainLineFormatter(Family, PixelSize, PixelsPerDip);
 
     /// <summary>The size of a font in device pixels, rounded as GDI rounds it (R-006).</summary>
     /// <param name="points">Its size in points.</param>
@@ -95,9 +117,42 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
     /// <inheritdoc/>
     public bool TryGetSimpleAdvance(char c, out int advance)
     {
-        bool simple = addsUp && CharClass.IsSimple(c);
+        bool simple = IsSimple(c);
         advance = simple ? SimpleAdvance(c) : 0;
         return simple;
+    }
+
+    /// <inheritdoc/>
+    public bool IsSimple(char c) => addsUp && CharClass.IsSimple(c);
+
+    /// <inheritdoc/>
+    public bool KnowsAdvance(char c) => !IsSimple(c) || advances[c] != Unknown;
+
+    /// <inheritdoc/>
+    public void TakeWidths(ITextMeasurer other)
+    {
+        if (other is not WpfTextMeasurer from || from.advances == advances
+            || (from.Family, from.PixelSize, from.PixelsPerDip, from.addsUp) != (Family, PixelSize, PixelsPerDip, addsUp))
+        {
+            return;
+        }
+
+        for (int c = 0; c < advances.Length; c++)
+        {
+            if (advances[c] == Unknown)
+            {
+                advances[c] = from.advances[c];
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>WPF's formatter belongs to the thread that made it, so the other thread makes its own, with the widths measured here so far.</remarks>
+    public Func<ITextMeasurer> ForOtherThreads()
+    {
+        short[] measured = (short[])advances.Clone();
+        Sizes sizes = new(Family, PixelSize, PixelsPerDip, LineHeight, Ascent, AverageCharWidth, addsUp);
+        return () => new WpfTextMeasurer(sizes, measured);
     }
 
     /// <inheritdoc/>
@@ -238,4 +293,15 @@ internal sealed class WpfTextMeasurer : ITextMeasurer
     /// <param name="length">The length.</param>
     /// <returns>The pixels.</returns>
     private int Pixels(double length) => (int)Math.Round(length * PixelsPerDip);
+
+    /// <summary>What a measurer of another thread takes from the one that made it.</summary>
+    /// <param name="Family">The font's family.</param>
+    /// <param name="PixelSize">Its size in device pixels.</param>
+    /// <param name="PixelsPerDip">Device pixels in one of WPF's units.</param>
+    /// <param name="LineHeight">The height of a row.</param>
+    /// <param name="Ascent">What of it is above the baseline.</param>
+    /// <param name="AverageCharWidth">The average character width.</param>
+    /// <param name="AddsUp">Whether the widths of characters add up in the font.</param>
+    private readonly record struct Sizes(
+        string Family, int PixelSize, double PixelsPerDip, int LineHeight, int Ascent, int AverageCharWidth, bool AddsUp);
 }

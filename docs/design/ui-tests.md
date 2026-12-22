@@ -2,7 +2,7 @@
 
 **Covers:** `tests/NotepadDark10.UiTests/StaThread.cs`, `tests/NotepadDark10.UiTests/AppProcess.cs`,
 `tests/NotepadDark10.UiTests/DesktopInput.cs`, `tests/NotepadDark10.UiTests/Controls/TextAreaStage.cs`,
-`tests/NotepadDark10.UiTests/AssemblyInfo.cs` and `tests/NotepadDark10.UiTests/NotepadDark10.UiTests.csproj`.
+`tests/NotepadDark10.UiTests/AssemblyInfo.cs`, `tests/NotepadDark10.UiTests/ValidationTests.cs` and `tests/NotepadDark10.UiTests/NotepadDark10.UiTests.csproj`.
 
 `NotepadDark10.UiTests` holds the tests that cannot run without WPF or the desktop. Why they are a
 project of their own, and why some stay out of the gate, is ADR 0044; this note says how the
@@ -81,3 +81,15 @@ control therefore asks the event for the modifiers, never `Keyboard`. WPF lets n
 mouse, so the stage's tests call `PointerDown`, `PointerMove`, `PointerUp` and `Wheel`, which the
 control's mouse events call; the real events are the desktop test's. The control says whether it
 has the keyboard through `IsActive`, which the stage overrides.
+A stage shows typed text, or a document of the test's, such as a file opened with `FileOpener`.
+The map of a line over 1 MiB comes back from a worker through the dispatcher (`EditorView.Post`),
+which cannot run while the test's body holds the STA thread: `WaitForMaps` pushes dispatcher
+frames until the view waits for no map, then lays the control out again.
+
+## Validation tests
+
+`ValidationTests` here measures the cases of `docs/validation.json` that need WPF's text (V-004),
+with the real font on the STA thread; the project copies `validation.json` beside its binaries,
+as `NotepadDark10.Tests` does, whose own `ValidationTests` leaves those cases out. It writes the
+large file it needs into the folder `NOTEPADDARK10_TESTDATA_LARGE` names, or
+`tests/testdata/large/` of the checkout, when the file is absent.

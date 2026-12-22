@@ -33,14 +33,12 @@ internal static class LineWidths
     /// <summary>The width of the longest line.</summary>
     /// <param name="reader">The text.</param>
     /// <param name="measurer">The font.</param>
-    /// <param name="charsOfLine">How many characters of a line count.</param>
     /// <returns>The width in device pixels.</returns>
-    public static long Longest(DocumentReader reader, ITextMeasurer measurer, int charsOfLine)
+    public static long Longest(DocumentReader reader, ITextMeasurer measurer)
     {
         char[] chars = new char[ReadLength];
         long longest = 0;
         long width = 0;
-        int count = 0;
         long at = 0;
         while (true)
         {
@@ -55,9 +53,9 @@ internal static class LineWidths
                 if (c is '\r' or '\n')
                 {
                     longest = Math.Max(longest, width);
-                    (width, count) = (0, 0);
+                    width = 0;
                 }
-                else if (count++ < charsOfLine)
+                else
                 {
                     width = After(c, width, measurer);
                 }
