@@ -192,9 +192,10 @@ public partial class MainWindow : Window
             }
         }
 
-        // WPF lets go of the menu's owner only once the menu's window is gone, some 150 ms after it
-        // closes; an opening before that, as a right-click while the menu is open, keeps the owner,
-        // and the menu would keep the last opening's values unless coerced again here.
+        // WPF lets go of the menu's owner only once the menu's window is gone, on a timer after it
+        // closes (some 150 ms with menu fade); an opening before that, as a right-click while the
+        // menu fades or keys sent together, keeps the owner, and the menu would keep the last
+        // opening's values unless coerced again here.
         foreach (DependencyProperty placement in PlacementValues)
         {
             contextMenu.CoerceValue(placement);

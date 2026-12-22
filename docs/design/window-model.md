@@ -75,8 +75,9 @@ and the maps of long lines change the line and the column without an edit.
   menu's, so the window sets those on the text area: `RelativePoint` to the host, scroll bars
   included, half its size in whole pixels. After a right-click it clears them. The menu takes
   them from its owner when the owner is set, and WPF lets go of the owner only once the menu's
-  window is gone, some 150 ms after it closes: an opening before that, as a right-click while
-  the menu is open, keeps the owner, so the window coerces the menu's values again itself.
+  window is gone, on a timer after it closes (some 150 ms with menu fade): an opening before
+  that, as a right-click while the menu fades or keys sent together, keeps the owner, so the
+  window coerces the menu's values again itself.
 - Ctrl with the wheel is the window's (`PreviewMouseWheel`): the text area leaves it.
 - The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
   `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
