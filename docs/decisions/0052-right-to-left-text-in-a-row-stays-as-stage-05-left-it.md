@@ -1,7 +1,7 @@
 # 0052. Right-to-left text in a row stays as stage 05 left it
 
 Date: 2026-12-21
-Status: accepted 2026-12-21
+Status: accepted 2026-12-21; the list of departures superseded by 0054
 Supersedes: 0050 in part (the list of departures)
 
 ## Context

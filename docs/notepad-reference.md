@@ -239,6 +239,24 @@ Measured at 100 % with the window placed at 100,100 and sized 800 x 600 (the fix
 | Caret | 1 px wide, the line's height (18 px), drawn at the left edge of the character after it |
 | Selection | `#0078D7` behind `#FFFFFF` text, ClearType; the same when the Find dialog has the focus; a line end in the selection adds nothing to its width; the highlight reaches 1 px past the last selected character's cell |
 
+### Menus as drawn
+
+Read from the fixtures and screenshots of stage 01, with the texts' widths as GDI measures them
+in the menu font, Segoe UI 9 pt (2026-12-22); positions in px of the menu bar's or the open menu's
+client area.
+
+| What | Measured |
+| --- | --- |
+| Menu bar | 20 px: the items, 19 px high and as wide as their text and 14 px (`File`, 18 px of text, is 32), the text 7 px in and 2 px down; under the last row of the items, which is the line `#F2F2F2`, a row `#F0F0F0` above the client area. Under an open item its last row is `#91C9F7` |
+| Open menu | a frame of a 1 px border and 2 px of the menu's colour (the window 6 px wider and higher than its client area); items 22 px high, separators 7 px with their line 3 px down from x 28 to the right edge |
+| Width | 84 px more than the longest text and the longest shortcut together: File 71 + 68 + 84 = 223, Edit 97 + 44 + 84 = 225, Format 60 + 84 = 144, View 52 + 84 = 136, Zoom 115 + 60 + 84 = 259, Help 82 + 84 = 166, the context menu 174 + 84 = 258 |
+| An item | the text at x 32 and 3 px down; the shortcut right-aligned, ending 18 px from the right edge; a submenu's arrow, Windows' glyph, in those 18 px; x 0 to 27 the gutter, `#F0F0F0`, under the separators too |
+| Highlight | translucent: `#91C9F7` over the menu's colour, `#90C8F6` over the gutter |
+| Check mark | Windows' glyph, `#333333` at most, on a square of 22 x 22 px at x 0, `#90C8F6` |
+| Where a menu opens | a menu bar menu: the frame's top-left on the item's bottom-left (y -1 of the client area); a submenu: the frame 3 px into its item's right edge and 3 px above its top; the context menu: the frame's top-right at the click, its top at the click, as Windows drops menus to the left of the hand on the reference machine (`SPI_GETMENUDROPALIGNMENT` true), which the menu bar's menus do not follow; the context menu after Shift+F10 or the Menu key (`WM_CONTEXTMENU` at -1, -1): the frame's top-right on the centre of the edit control's window, its vertical scroll bar included, in whole pixels (left + width / 2, top + height / 2), wherever the caret is: in an edit window of (108,151)-(892,692), the menu (236,421)-(500,726) with the caret at 0, 500 and 900; where the work area's bottom (1040) leaves no room below, above the centre, its bottom-right on it: in an edit window of (108,670)-(892,1211), the menu (236,635)-(500,940) (2026-12-22: `System32\notepad.exe` in a job object, the message posted to its `Edit`, the job ended after) |
+| From the keyboard | a menu opened with Alt and its letter highlights its first item, a grey one too (`#E6E6E6`) |
+| Status bar text | 2 px into its part (the part's rectangle as UI Automation gives it) and 7 px below the bar's top line |
+
 ### Scroll bars
 
 | Case | Measured |
@@ -293,9 +311,10 @@ was measured").
 | Menu bar item under the mouse | `#E5F3FF` with a `#CCE8FF` border (theme) |
 | Menu bar item open | `#CCE8FF` with a `#99D1FF` border (screenshot and theme) |
 | Popup menu | `#F2F2F2`, border `#CCCCCC` 1 px, separator `#D7D7D7` 1 px (screenshot and theme) |
-| Popup item under the mouse or the keyboard | `#91C9F7` (screenshot and theme) |
+| Popup item under the mouse or the keyboard | `#91C9F7` (screenshot and theme); `#90C8F6` over the gutter, x 0 to 27 (screenshot) |
+| Popup gutter | `#F0F0F0`, x 0 to 27 of each item and separator (screenshot) |
 | Grey item | text `#6D6D6D`; under the mouse `#E6E6E6` (screenshot) |
-| Check mark | `#333333` on a `#91C9F7` square; grey `#A3A3A3`; radio bullet the same colours (theme) |
+| Check mark | `#333333` on a `#91C9F7` square; grey `#A3A3A3`; radio bullet the same colours (theme). In Notepad's View menu the square is 22 x 22 px and `#90C8F6` (screenshot) |
 | Status bar | `#F0F0F0`, text `#000000`, dividers and top line `#D7D7D7`, size grip dots `#BFBFBF` (screenshot) |
 | Scroll bar track | `#F0F0F0` (screenshot and theme) |
 | Scroll thumb | `#CDCDCD`; under the mouse `#A6A6A6`; dragged `#606060` (theme; idle also screenshot) |
@@ -336,6 +355,7 @@ the rows of Undo but the last two on 2026-12-20).
 | Tab width | 8 average character widths, the average as Windows' dialog base unit: (width of `a`-`z` `A`-`Z` + 26) / 52, rounded down; Arial 11: (432 + 26) / 52 = 8, so 64 px |
 | Time/Date (F5) | the short time, a space, the short date: `14:25 18/12/2026` at 14:25:09 on 18 December 2026, in place of the selection, the caret after it |
 | Search with Bing | the default browser on `https://go.microsoft.com/fwlink/?linkid=873217&q=alpha&form=NPCTXT` for `alpha` selected (read from the command line of the browser process `System32\notepad.exe` started); the copy of `notepad.exe` started nothing |
+| Search with Bing, the text in the address | the selection's first 127 UTF-16 code units (`   ` and 130 `x` give 124 `x`; 126 `x` and 😀 give 126 `x` and `%EF%BF%BD`, the half of the pair cut off), then spaces, tabs, CR and LF taken off both ends (a tab, a space, `tab and space`, a space and a tab give `tab%20and%20space`; CR LF and `end` give `end`; U+00A0 and U+3000 stay), then every UTF-8 byte but `A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~` as `%XX` in capitals: `weather Cluj` gives `weather%20Cluj`, ``a+b&c=d#e%f/g?h:i@j!k$l'm(n)o*p,q;r~s"t<u>v[w]x\y^z`{\|}_.-`` gives `a%2Bb%26c%3Dd%23e%25f%2Fg%3Fh%3Ai%40j%21k%24l%27m%28n%29o%2Ap%2Cq%3Br~s%22t%3Cu%3Ev%5Bw%5Dx%5Cy%5Ez%60%7B%7C%7D_.-`, `é中😀` gives `%C3%A9%E4%B8%AD%F0%9F%98%80`, `a`, tab, `b`, CR LF, two spaces, `two` gives `a%09b%0D%0A%20%20two`. Spaces alone, or a lone CR LF, give `q=&form=NPCTXT`. A NUL shows in Notepad's text as a space and is taken off as one. With nothing selected the item is grey; the command sent all the same opens `https://go.microsoft.com/fwlink/?linkid=873217` alone (2026-12-22: `System32\notepad.exe` in a job object of a scratch program, which suspended the browser process it started, read its command line and ended it, so no page opened) |
 
 ### Moving and scrolling the view
 
@@ -866,6 +886,16 @@ it builds it, and adds it above.
   - F3 with no saved search text (R-036), stage 13: this empties `searchString` under the same
     key, which writes the owner's Notepad settings. Note whether F3 in a new window opens Find
     or does nothing.
+  - Time/Date's time (R-039), built in stage 07 on en-GB, whose short time is its long time
+    without seconds: this changes the owner's region settings. Set Short time to `HH:mm` and
+    Long time to `h:mm:ss tt`, note what F5 types in Notepad, and set them back.
+  - Keys stage 07 takes as doing nothing (R-010), which need real input: in a text with the
+    caret mid-line, Ctrl+Tab, Ctrl+Shift+Tab and Ctrl+Alt with each arrow; note what moves or
+    is typed. No layout loaded on 2026-12-22 (en-US, en-GB, Romanian) makes Ctrl+Tab a
+    character.
+  - The tilted wheel under another setting (R-010): this changes the owner's mouse settings.
+    Set the characters a tilt scrolls to 1, tilt over Notepad's text once, note the scroll, and
+    set it back to 3.
 - Stage 13, Find and Replace: what Find Next, Find Previous, Replace and Replace All do with a
   search text the comparison ignores whole, as a lone soft hyphen (U+00AD).
 - Stage 16, the Font dialog: the largest typed size Notepad draws as typed (5000 drew a 7,806 px
@@ -874,7 +904,6 @@ it builds it, and adds it above.
 - Not provoked on 2026-12-18, for the stage that builds the case: string 1 (a disk not ready),
   string 7 (memory running out; its box's icon and buttons, for stage 08's `Messages`),
   string 13, string 14 (a save that fails after the dialog accepted the name: a full disk, a
-  folder removed meanwhile) and string 15 (stage 14 or 15, with a file large enough); the
-  escaping of spaces and symbols in the Search with Bing address (stage 07; two tries, the
-  browser's launcher exited before its command line was read); which names get `.txt` with the
+  folder removed meanwhile) and string 15 (stage 14 or 15, with a file large enough); which
+  names get `.txt` with the
   filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input).

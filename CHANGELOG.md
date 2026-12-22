@@ -43,6 +43,14 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   horizontal bar of a long text follows the file's longest line, which the scan now counts. V-004
   measures End on `one-line-100m.txt` (0.045 s). In such a line, words written from right to left are
   ordered word by word.
+- The main window: Notepad's menu bar (File, Edit, Format, View, Help with About alone), the text
+  area's context menu, every accelerator but F1, and the status bar with the line, column, zoom,
+  line end and encoding, in Notepad's sizes and Light colours to the pixel at 100 %. Undo, Cut,
+  Copy, Paste, Delete, Select All, Time/Date, Search with Bing, the zoom (keys, menu and Ctrl with
+  the wheel, 10 % to 500 %), View > Status Bar, New Window and Exit work; the other commands do
+  nothing yet (R-009, R-012, R-032 to R-034, R-039, R-045, R-075; R-006, R-008, R-010, R-011,
+  R-046 and R-071 in part). Search with Bing escapes the selection as Notepad does, measured. The
+  context menu leaves out the input method items Windows adds to Notepad's (ADR 0054).
 
 ### Changed
 

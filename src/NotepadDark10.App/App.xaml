@@ -25,6 +25,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Palettes/Light.xaml" />
+                <ResourceDictionary Source="Themes/Controls/Menus.xaml" />
+                <ResourceDictionary Source="Themes/Controls/ScrollBars.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

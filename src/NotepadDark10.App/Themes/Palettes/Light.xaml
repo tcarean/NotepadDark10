@@ -36,4 +36,48 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
                      Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}" />
     <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarCorner}"
                      Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
+    <!-- The menus, the status bar and the scroll bars: Windows' colours where Windows' default ones are
+         those measured, else the colours its Aero visual style draws them in, as measured
+         (docs/notepad-reference.md, "Light colours"). -->
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarBackground}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarLine}" Color="#F2F2F2" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarEdge}"
+                     Color="{DynamicResource {x:Static SystemColors.MenuColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarItemHotBackground}" Color="#E5F3FF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarItemHotBorder}" Color="#CCE8FF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarItemOpenBackground}" Color="#CCE8FF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBarItemOpenBorder}" Color="#99D1FF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuText}"
+                     Color="{DynamicResource {x:Static SystemColors.MenuTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuGreyText}"
+                     Color="{DynamicResource {x:Static SystemColors.GrayTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBackground}" Color="#F2F2F2" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuBorder}" Color="#CCCCCC" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuSeparator}" Color="#D7D7D7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuItemHighlight}" Color="#91C9F7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuGreyItemHighlight}" Color="#E6E6E6" />
+    <!-- The highlight is translucent: #91C9F7 over the menu, #90C8F6 over its gutter, as on the screen. -->
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuGutter}" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuGutterHighlight}" Color="#90C8F6" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuCheckBackground}" Color="#90C8F6" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.MenuCheckMark}" Color="#333333" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.StatusBarBackground}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.StatusBarText}"
+                     Color="{DynamicResource {x:Static SystemColors.ControlTextColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.StatusBarLine}" Color="#D7D7D7" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.StatusBarGrip}" Color="#BFBFBF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarEdge}"
+                     Color="{DynamicResource {x:Static SystemColors.WindowColorKey}}" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarTrack}" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarThumb}" Color="#CDCDCD" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarThumbHot}" Color="#A6A6A6" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarThumbDragged}" Color="#606060" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrow}" Color="#606060" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowHot}" Color="#000000" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowHotBackground}" Color="#DADADA" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowPressed}" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowPressedBackground}" Color="#606060" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.ScrollBarArrowDisabled}" Color="#BFBFBF" />
+    <SolidColorBrush x:Key="{x:Static themes:ThemeKeys.HitArea}" Color="Transparent" />
 </ResourceDictionary>

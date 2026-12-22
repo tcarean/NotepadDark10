@@ -15,25 +15,266 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
+using NotepadDark10.App.Controls;
 using NotepadDark10.App.Interop;
 using NotepadDark10.App.Services;
-using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Shell;
 using NotepadDark10.Core.Text;
 
 namespace NotepadDark10.App.Windows;
 
-/// <summary>The main window: for now the text area on a new text, under the title of a new window (R-004).</summary>
+/// <summary>
+/// The main window: Notepad's menu bar, context menu, accelerators and status bar around the
+/// text area. What it does is <see cref="WindowModel"/>'s; the window shows it and passes it the
+/// commands and the keys (docs/design/window-model.md).
+/// </summary>
 public partial class MainWindow : Window
 {
-    /// <summary>Creates the window, titled as a new, untitled text with no changes.</summary>
+    /// <summary>The placement a context menu takes from its owner's <see cref="ContextMenuService"/> values over its own.</summary>
+    private static readonly DependencyProperty[] PlacementValues =
+    [
+        ContextMenuService.PlacementTargetProperty,
+        ContextMenuService.PlacementProperty,
+        ContextMenuService.HorizontalOffsetProperty,
+        ContextMenuService.VerticalOffsetProperty,
+    ];
+
+    /// <summary>The text area's context menu, built from <see cref="MenuDefinition.TextAreaContextMenu"/>.</summary>
+    private readonly ContextMenu contextMenu = new();
+
+    /// <summary>Makes the window on a new text, with Windows' services.</summary>
     public MainWindow()
+        : this(new WindowServices(new WpfClipboard(), new ShellService(), new SystemClock(), CultureInfo.CurrentCulture))
+    {
+    }
+
+    /// <summary>Makes the window on a new text, titled as an untitled text with no changes.</summary>
+    /// <param name="services">What the model reaches the outside through; the tests give fakes.</param>
+    internal MainWindow(WindowServices services)
     {
         InitializeComponent();
-        Title = TitleFormatter.Format(modified: false, fileName: null);
-        TextHost.Attach(new Editor(TextDocument.CreateEmpty(Kernel32.GetAnsiCodePage())), new WpfClipboard());
+        Model = new WindowModel(TextDocument.CreateEmpty(Kernel32.GetAnsiCodePage()), TextHost.TextArea.Measurer, services);
+        TextHost.Attach(Model.View, services.Clipboard);
+
+        foreach (MenuEntry entry in MenuDefinition.MenuBar)
+        {
+            MenuBar.Items.Add(Build(entry));
+        }
+
+        foreach (MenuEntry entry in MenuDefinition.TextAreaContextMenu)
+        {
+            contextMenu.Items.Add(Build(entry));
+        }
+
+        MenuBar.AddHandler(MenuItem.SubmenuOpenedEvent, new RoutedEventHandler(OnSubmenuOpened));
+        TextHost.TextArea.ContextMenu = contextMenu;
+        TextHost.TextArea.ContextMenuOpening += OnContextMenuOpening;
+        TextHost.TextArea.Updated += (_, _) => Status.Show(Model.StatusBar);
+        Model.Changed += (_, _) => ShowModel();
+        Model.CloseRequested += (_, _) => Close();
+        PreviewKeyDown += OnPreviewKeyDown;
+        PreviewMouseWheel += OnPreviewMouseWheel;
+        SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(OnMessage);
+        ShowModel();
         FocusManager.SetFocusedElement(this, TextHost.TextArea);
+    }
+
+    /// <summary>What the window shows.</summary>
+    internal WindowModel Model { get; }
+
+    /// <summary>The text area's context menu.</summary>
+    internal ContextMenu TextAreaContextMenu => contextMenu;
+
+    /// <summary>Turns a menu text of Notepad's, <c>&amp;</c> before the access key, into WPF's, which marks it with <c>_</c>.</summary>
+    /// <param name="text">The text, as <c>Cu&amp;t</c>.</param>
+    /// <returns>WPF's, as <c>Cu_t</c>.</returns>
+    internal static string ToAccessText(string text) => text.Replace("_", "__", StringComparison.Ordinal).Replace('&', '_');
+
+    /// <summary>The keys held, as an accelerator asks for them.</summary>
+    /// <param name="modifiers">WPF's.</param>
+    /// <returns>Core's.</returns>
+    private static KeyModifiers ToKeyModifiers(ModifierKeys modifiers) =>
+        (modifiers.HasFlag(ModifierKeys.Control) ? KeyModifiers.Control : KeyModifiers.None)
+        | (modifiers.HasFlag(ModifierKeys.Shift) ? KeyModifiers.Shift : KeyModifiers.None)
+        | (modifiers.HasFlag(ModifierKeys.Alt) ? KeyModifiers.Alt : KeyModifiers.None);
+
+    /// <summary>Makes the item of a menu entry, with its submenu.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <returns>A <see cref="MenuItem"/>, or a <see cref="Separator"/>.</returns>
+    private Control Build(MenuEntry entry)
+    {
+        if (entry.IsSeparator)
+        {
+            return new Separator();
+        }
+
+        MenuItem item = new() { Header = ToAccessText(entry.Text), InputGestureText = entry.Shortcut, Tag = entry.Command };
+        foreach (MenuEntry child in entry.Items)
+        {
+            item.Items.Add(Build(child));
+        }
+
+        if (entry.Command is { } command)
+        {
+            item.Click += (_, _) => Model.Execute(command);
+        }
+
+        return item;
+    }
+
+    /// <summary>Shows the title, the status bar and the zoom the model has now.</summary>
+    private void ShowModel()
+    {
+        Title = Model.Title;
+        Status.Visibility = Model.IsStatusBarVisible ? Visibility.Visible : Visibility.Collapsed;
+        Status.Show(Model.StatusBar);
+        TextHost.TextArea.SetZoom(Model.Zoom);
+    }
+
+    /// <summary>Greys and checks the items of a menu as it opens (R-011).</summary>
+    /// <param name="sender">The menu bar.</param>
+    /// <param name="e">The item whose menu opened.</param>
+    private void OnSubmenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not MenuItem opened)
+        {
+            return;
+        }
+
+        foreach (MenuItem item in opened.Items.OfType<MenuItem>())
+        {
+            if (item.Tag is CommandId command)
+            {
+                item.IsEnabled = Model.CanExecute(command);
+                item.IsChecked = Model.IsChecked(command);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Greys the context menu's items as Notepad's (R-012) and places it as Notepad's: at the mouse
+    /// after a right-click; after Shift+F10 or the Menu key, from the text area's centre, wherever
+    /// the caret is.
+    /// </summary>
+    /// <param name="sender">The text area.</param>
+    /// <param name="e">The opening.</param>
+    private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        foreach (MenuItem item in contextMenu.Items.OfType<MenuItem>())
+        {
+            item.IsEnabled = Model.CanExecuteFromContextMenu((CommandId)item.Tag);
+        }
+
+        // After this event WPF gives the menu its owner, then sets the menu's own placement,
+        // centred from the keyboard; the owner's ContextMenuService values win over the menu's.
+        // WPF gives -1, -1 for the keyboard. A point placement, as Windows' menus, opens above
+        // the point where the work area's bottom leaves no room.
+        UIElement owner = TextHost.TextArea;
+        if (e.CursorLeft == -1 && e.CursorTop == -1)
+        {
+            double scale = TextHost.TextArea.Measurer.PixelsPerDip;
+            ContextMenuService.SetPlacementTarget(owner, TextHost);
+            ContextMenuService.SetPlacement(owner, PlacementMode.RelativePoint);
+            ContextMenuService.SetHorizontalOffset(owner, Math.Floor(TextHost.ActualWidth * scale / 2) / scale);
+            ContextMenuService.SetVerticalOffset(owner, Math.Floor(TextHost.ActualHeight * scale / 2) / scale);
+        }
+        else
+        {
+            foreach (DependencyProperty placement in PlacementValues)
+            {
+                owner.ClearValue(placement);
+            }
+        }
+
+        // WPF lets go of the menu's owner only once the menu's window is gone, on a timer after it
+        // closes (some 150 ms with menu fade); an opening before that, as a right-click while the
+        // menu fades or keys sent together, keeps the owner, and the menu would keep the last
+        // opening's values unless coerced again here.
+        foreach (DependencyProperty placement in PlacementValues)
+        {
+            contextMenu.CoerceValue(placement);
+        }
+    }
+
+    /// <summary>
+    /// Gives a key to the model before the text area sees it, as Notepad's accelerators come
+    /// first (R-010); F1 does nothing (R-009), nor does Ctrl+Tab (R-010). While a menu is open
+    /// the keys are the menu's.
+    /// </summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The key.</param>
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Handled || contextMenu.IsOpen || Keyboard.FocusedElement is MenuItem)
+        {
+            return;
+        }
+
+        // No keyboard layout here makes Ctrl+Tab a character and no accelerator of Notepad's takes
+        // it, so Notepad's edit control gets nothing to do (not measured in Notepad: the
+        // reference's "To measure"); left untaken, WPF would move the keyboard to the menu bar.
+        Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+        ModifierKeys held = e.KeyboardDevice.Modifiers;
+        e.Handled = key == Key.F1
+            || (key == Key.Tab && held.HasFlag(ModifierKeys.Control))
+            || Model.PressKey(KeyInterop.VirtualKeyFromKey(key), ToKeyModifiers(held));
+    }
+
+    /// <summary>Zooms with Ctrl and the wheel (R-045); without Ctrl the wheel is the text area's.</summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The turn.</param>
+    private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            Model.ZoomByWheel(e.Delta);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Scrolls the text across when the wheel is tilted over the text area or its scroll bars, as
+    /// Notepad's edit control does (R-010), and makes the status bar's grip size the window from
+    /// its bottom-right corner, as a Win32 status bar's does.
+    /// </summary>
+    /// <param name="hwnd">The window.</param>
+    /// <param name="msg">The message.</param>
+    /// <param name="wParam">Its first parameter: for a tilt, the tilt in its high word.</param>
+    /// <param name="lParam">Its second: for a hit test, the point on the screen.</param>
+    /// <param name="handled">Set when the message is answered here.</param>
+    /// <returns>The answer.</returns>
+    private nint OnMessage(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        // WPF raises no event for a tilt.
+        if (msg == User32.WmMouseHWheel)
+        {
+            if (TextHost.IsMouseOver)
+            {
+                TextHost.TextArea.Tilt((short)((wParam >> 16) & 0xFFFF));
+                handled = true;
+            }
+
+            return 0;
+        }
+
+        if (msg != User32.WmNcHitTest || Status.Visibility != Visibility.Visible || WindowState != WindowState.Normal)
+        {
+            return 0;
+        }
+
+        Point point = Status.PointFromScreen(new Point((short)(lParam & 0xFFFF), (short)((lParam >> 16) & 0xFFFF)));
+        if (point.X >= Status.ActualWidth - StatusStrip.GripWidth && point.X < Status.ActualWidth && point.Y >= 0 && point.Y < Status.ActualHeight)
+        {
+            handled = true;
+            return User32.HtBottomRight;
+        }
+
+        return 0;
     }
 }

@@ -25,8 +25,35 @@ internal static partial class User32
     /// <summary>INFINITE: what <see cref="GetCaretBlinkTime"/> gives when the caret does not blink.</summary>
     public const uint NoBlink = uint.MaxValue;
 
+    /// <summary>WM_NCHITTEST: Windows asks what part of a window a point is on.</summary>
+    public const int WmNcHitTest = 0x0084;
+
+    /// <summary>HTBOTTOMRIGHT: the corner from which a window is sized down and right.</summary>
+    public const int HtBottomRight = 17;
+
+    /// <summary>WM_MOUSEHWHEEL: the wheel was tilted; the high word of wParam is the tilt, a notch to the right 120.</summary>
+    public const int WmMouseHWheel = 0x020E;
+
+    /// <summary>SPI_GETWHEELSCROLLCHARS: how many characters a notch of the wheel's tilt scrolls.</summary>
+    private const uint SpiGetWheelScrollChars = 0x006C;
+
+    /// <summary>How many characters Windows scrolls across a notch of the wheel's tilt, a setting of the mouse.</summary>
+    /// <param name="chars">The characters; 0 when Windows did not answer.</param>
+    /// <returns>Whether Windows answered.</returns>
+    public static bool GetWheelScrollChars(out uint chars) => SystemParametersInfo(SpiGetWheelScrollChars, 0, out chars, 0);
+
     /// <summary>Windows' <c>GetCaretBlinkTime</c>: how long the caret is shown, and then hidden.</summary>
     /// <returns>Milliseconds; 0 when it failed.</returns>
     [LibraryImport("user32.dll")]
     public static partial uint GetCaretBlinkTime();
+
+    /// <summary>Windows' <c>SystemParametersInfoW</c>, for a setting that is a whole number.</summary>
+    /// <param name="action">The setting to read, an <c>SPI_GET</c> value.</param>
+    /// <param name="parameter">What the setting asks for beside it; 0 for the settings read here.</param>
+    /// <param name="value">The setting.</param>
+    /// <param name="change">For a setting written, whether to save it; 0 for a read.</param>
+    /// <returns>Whether it worked.</returns>
+    [LibraryImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SystemParametersInfo(uint action, uint parameter, out uint value, uint change);
 }

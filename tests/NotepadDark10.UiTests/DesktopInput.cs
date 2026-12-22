@@ -34,22 +34,34 @@ internal sealed partial class DesktopInput
     private const uint UnicodeKey = 4;
     private const uint LeftDown = 2;
     private const uint LeftUp = 4;
+    private const uint RightDown = 8;
+    private const uint RightUp = 16;
+    private const uint NoZOrder = 4;
+    private const uint WheelTurned = 0x0800;
+    private const uint WheelTilted = 0x1000;
+    private const uint RootWindow = 2;
 
     /// <summary>The window typed into.</summary>
     private readonly nint window;
 
-    /// <summary>Wraps a window that is in front.</summary>
-    /// <param name="window">Its handle.</param>
-    private DesktopInput(nint window) => this.window = window;
+    /// <summary>The same, as UI Automation sees it.</summary>
+    private readonly AutomationElement element;
 
-    /// <summary>The screen position of the first character's cell: the client area's corner and the left margin.</summary>
+    /// <summary>Wraps a window that is in front.</summary>
+    /// <param name="element">The window.</param>
+    private DesktopInput(AutomationElement element)
+    {
+        this.element = element;
+        window = element.Current.NativeWindowHandle;
+    }
+
+    /// <summary>The screen position of the first character's cell: the text area's corner, below the menu bar, and the left margin.</summary>
     public (int X, int Y) TextOrigin
     {
         get
         {
-            Point corner = default;
-            ClientToScreen(window, ref corner);
-            return (corner.X + 4, corner.Y);
+            System.Windows.Rect area = element.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document)).Current.BoundingRectangle;
+            return ((int)area.X + 4, (int)area.Y);
         }
     }
 
@@ -60,7 +72,7 @@ internal sealed partial class DesktopInput
     public static DesktopInput To(AutomationElement element)
     {
         nint handle = element.Current.NativeWindowHandle;
-        DesktopInput input = new(handle);
+        DesktopInput input = new(element);
         for (int i = 0; i < 50 && GetForegroundWindow() != handle; i++)
         {
             SetForegroundWindow(handle);
@@ -95,6 +107,7 @@ internal sealed partial class DesktopInput
     /// <param name="to">Where it is released.</param>
     public void Drag((int X, int Y) from, (int X, int Y) to)
     {
+        CheckOnTop(from);
         GetCursorPos(out Point before);
         SetCursorPos(from.X, from.Y);
         Send(Mouse(LeftDown));
@@ -109,6 +122,77 @@ internal sealed partial class DesktopInput
             SendInput(1, [Mouse(LeftUp)], Marshal.SizeOf<Input>());
             SetCursorPos(before.X, before.Y);
         }
+    }
+
+    /// <summary>Clicks the right button, then puts the mouse back where it was.</summary>
+    /// <param name="at">Where, on the screen.</param>
+    public void RightClick((int X, int Y) at)
+    {
+        CheckOnTop(at);
+        GetCursorPos(out Point before);
+        SetCursorPos(at.X, at.Y);
+        Send(Mouse(RightDown), Mouse(RightUp));
+        Settle();
+        SetCursorPos(before.X, before.Y);
+    }
+
+    /// <summary>Turns the wheel over a point with keys held, then puts the mouse back.</summary>
+    /// <param name="at">Where, on the screen.</param>
+    /// <param name="delta">The turn: a notch away from the user is 120.</param>
+    /// <param name="held">The virtual keys held meanwhile.</param>
+    public void Wheel((int X, int Y) at, int delta, params ushort[] held)
+    {
+        CheckOnTop(at);
+        GetCursorPos(out Point before);
+        SetCursorPos(at.X, at.Y);
+        Input wheel = new() { Type = MouseInput, Data = new InputData { Mouse = new MouseData { Flags = WheelTurned, Wheel = unchecked((uint)delta) } } };
+
+        // Held first and let go after, each taken in turn: WPF asks for the keys held when it
+        // takes the turn, by which time keys sent with it would be up again.
+        Send([.. held.Select(h => Key(h, 0, 0))]);
+        Settle();
+        try
+        {
+            Send(wheel);
+            Settle();
+        }
+        finally
+        {
+            SendInput((uint)held.Length, [.. held.Reverse().Select(h => Key(h, 0, KeyUp))], Marshal.SizeOf<Input>());
+            Settle();
+            SetCursorPos(before.X, before.Y);
+        }
+    }
+
+    /// <summary>Tilts the wheel over a point, then puts the mouse back.</summary>
+    /// <param name="at">Where, on the screen.</param>
+    /// <param name="delta">The tilt: a notch to the right is 120.</param>
+    public void Tilt((int X, int Y) at, int delta)
+    {
+        CheckOnTop(at);
+        GetCursorPos(out Point before);
+        SetCursorPos(at.X, at.Y);
+        try
+        {
+            Send(new Input { Type = MouseInput, Data = new InputData { Mouse = new MouseData { Flags = WheelTilted, Wheel = unchecked((uint)delta) } } });
+            Settle();
+        }
+        finally
+        {
+            SetCursorPos(before.X, before.Y);
+        }
+    }
+
+    /// <summary>Moves and sizes the window, as a fixture of the reference measured Notepad's.</summary>
+    /// <param name="x">Its left edge on the screen, invisible resize border included.</param>
+    /// <param name="y">Its top edge.</param>
+    /// <param name="width">Its width.</param>
+    /// <param name="height">Its height.</param>
+    public void Place(int x, int y, int width, int height)
+    {
+        CheckInFront();
+        SetWindowPos(window, 0, x, y, width, height, NoZOrder);
+        Settle();
     }
 
     /// <summary>Waits until the window has taken what was sent.</summary>
@@ -141,6 +225,16 @@ internal sealed partial class DesktopInput
         Thread.Sleep(20);
     }
 
+    /// <summary>Makes sure that a point of the screen shows the program's window, not another program's on top of it, before the mouse acts there.</summary>
+    /// <param name="at">The point.</param>
+    private void CheckOnTop((int X, int Y) at)
+    {
+        if (GetAncestor(WindowFromPoint(new Point { X = at.X, Y = at.Y }), RootWindow) != window)
+        {
+            throw new InvalidOperationException($"Another window covers the program's at {at.X},{at.Y}: nothing is clicked there.");
+        }
+    }
+
     private void CheckInFront()
     {
         if (GetForegroundWindow() != window)
@@ -161,15 +255,21 @@ internal sealed partial class DesktopInput
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool ClientToScreen(nint window, ref Point point);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetCursorPos(out Point point);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetCursorPos(int x, int y);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint WindowFromPoint(Point point);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint GetAncestor(nint window, uint flags);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [LibraryImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
     private static partial nint SendMessageTimeout(nint window, uint message, nint w, nint l, uint flags, uint milliseconds, out nint result);
