@@ -357,6 +357,17 @@ public class WindowModelTests
         Assert.Equal("14:05 18.12.2026", TimeDateFormatter.Format(when, new CultureInfo("de-DE", useUserOverride: false)));
     }
 
+    /// <summary>A pattern of one letter, which Windows' region settings take, is that letter's field, as Windows reads it, not one of .NET's standard formats.</summary>
+    [Fact]
+    public void R039_APatternOfOneLetter_IsThatField()
+    {
+        CultureInfo culture = (CultureInfo)new CultureInfo("en-GB", useUserOverride: false).Clone();
+        culture.DateTimeFormat.ShortTimePattern = "H";
+        culture.DateTimeFormat.ShortDatePattern = "M";
+
+        Assert.Equal("14 12", TimeDateFormatter.Format(new DateTime(2026, 12, 18, 14, 5, 9), culture));
+    }
+
     /// <summary>Every step up to 500 % and down to 10 %, and the ends that change nothing.</summary>
     [Fact]
     public void R045_ZoomInAndOut_GoBy10Points_From10To500()

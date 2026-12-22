@@ -886,6 +886,9 @@ it builds it, and adds it above.
   - F3 with no saved search text (R-036), stage 13: this empties `searchString` under the same
     key, which writes the owner's Notepad settings. Note whether F3 in a new window opens Find
     or does nothing.
+  - Time/Date's time (R-039), built in stage 07 on en-GB, whose short time is its long time
+    without seconds: this changes the owner's region settings. Set Short time to `HH:mm` and
+    Long time to `h:mm:ss tt`, note what F5 types in Notepad, and set them back.
 - Stage 13, Find and Replace: what Find Next, Find Previous, Replace and Replace All do with a
   search text the comparison ignores whole, as a lone soft hyphen (U+00AD).
 - Stage 16, the Font dialog: the largest typed size Notepad draws as typed (5000 drew a 7,806 px

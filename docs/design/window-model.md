@@ -64,8 +64,12 @@ and the maps of long lines change the line and the column without an edit.
 - A menu greys and checks its items as it opens (`SubmenuOpened`), the context menu its own
   (`ContextMenuOpening`); a click executes the item's command.
 - `PreviewKeyDown` gives every key to `PressKey` before the text area sees it, as Notepad's
-  accelerators come first, and takes F1, which does nothing (R-009). A key with Alt comes as
-  `Key.System`, its key in `SystemKey`. While a menu has the keyboard the keys are the menu's.
+  accelerators come first, and takes F1, which does nothing (R-009). It takes Ctrl+Tab and
+  Ctrl+Shift+Tab too, which do nothing in Notepad, where no keyboard layout makes them a
+  character and no accelerator takes them: the text area leaves them (stage 05), and WPF would
+  move the keyboard to the menu bar, whose letters would then run its commands. A key with Alt
+  comes as `Key.System`, its key in `SystemKey`. While a menu has the keyboard the keys are the
+  menu's.
   The text area still takes Ctrl+A, C, V, X and Z itself (`TextArea.Press`), as stage 05 built
   it, for a text area hosted alone; in the window they never reach it.
 - The context menu opens where WPF puts it after a right-click, at the mouse; after Shift+F10 or
@@ -79,6 +83,10 @@ and the maps of long lines change the line and the column without an edit.
   that, as a right-click while the menu fades or keys sent together, keeps the owner, so the
   window coerces the menu's values again itself.
 - Ctrl with the wheel is the window's (`PreviewMouseWheel`): the text area leaves it.
+- A tilt of the wheel comes as `WM_MOUSEHWHEEL`, for which WPF raises no event: the window
+  gives it to `TextArea.Tilt` while the mouse is over the text area or its scroll bars, which
+  are Notepad's edit control, and the text scrolls across by Windows' characters a notch
+  (`SPI_GETWHEELSCROLLCHARS`, 3), whole notches at a time, as the vertical wheel scrolls.
 - The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
   `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
   window is not maximised.
@@ -125,7 +133,11 @@ Known on 2026-12-22:
 - A menu opened from the keyboard highlights its first enabled item; Notepad's highlights the
   first item, a grey one too, in `#E6E6E6`, and its arrow keys stop on grey items, which WPF's
   skip (a disabled `MenuItem` cannot have the focus). For stage 20, with the keyboard.
-- The open menus have no drop shadow; Windows draws one around Notepad's.
+- The open menus have no drop shadow; Windows draws one around Notepad's. For stage 19, with
+  the other differences from the screenshots.
+- A menu with no room below its menu bar item, or a submenu with none right of its item, slides
+  onto the screen over its item (`MenuPlacement` gives WPF one place); Windows opens a menu
+  above or left of its item then, which was not measured on Notepad's. For stage 19.
 - `MenuPlacement` and the templates count in pixels at 100 %: stage 19 settles the other
   scalings.
 

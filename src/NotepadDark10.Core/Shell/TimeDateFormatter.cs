@@ -30,5 +30,13 @@ public static class TimeDateFormatter
     /// <param name="culture">The user's region.</param>
     /// <returns>The text.</returns>
     public static string Format(DateTime now, CultureInfo culture) =>
-        now.ToString(culture.DateTimeFormat.ShortTimePattern, culture) + " " + now.ToString(culture.DateTimeFormat.ShortDatePattern, culture);
+        now.ToString(AsCustom(culture.DateTimeFormat.ShortTimePattern), culture) + " " + now.ToString(AsCustom(culture.DateTimeFormat.ShortDatePattern), culture);
+
+    /// <summary>
+    /// A region's pattern as .NET's custom format: .NET reads one letter alone as a standard format
+    /// (<c>M</c> as month and day, <c>H</c> as none, which throws), Windows as that letter's field.
+    /// </summary>
+    /// <param name="pattern">The pattern, as the region settings hold it.</param>
+    /// <returns>The pattern, with <c>%</c> before a single character.</returns>
+    private static string AsCustom(string pattern) => pattern.Length == 1 ? "%" + pattern : pattern;
 }

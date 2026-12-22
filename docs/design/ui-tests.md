@@ -65,8 +65,8 @@ would hold it), and deletes the `APPDATA` folder; a folder still held open is le
 ## DesktopInput
 
 `DesktopInput.To(window)` brings the program's window to the front and sends it keys, characters,
-drags, right-clicks and turns of the wheel with `SendInput`, and moves and sizes it as a fixture
-of the reference measured Notepad's (`Place`). Before each input it checks that the window is
+drags, right-clicks, turns and tilts of the wheel with `SendInput`, and moves and sizes it as a
+fixture of the reference measured Notepad's (`Place`). Before each input it checks that the window is
 still in front and throws otherwise, so that nothing is typed into the owner's other programs;
 before the mouse acts at a point, that the window there is the program's, as another program's
 window can stand over part of the screen (the owner's does). The keys held with a turn of the

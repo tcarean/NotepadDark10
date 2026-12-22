@@ -154,6 +154,25 @@ public class MainWindowTests
         });
     }
 
+    /// <summary>
+    /// Ctrl+Tab and Ctrl+Shift+Tab do nothing, as in Notepad, where no keyboard layout makes them a
+    /// character and no accelerator takes them; left untaken, WPF would move the keyboard to the menu bar.
+    /// </summary>
+    [Fact]
+    public void R010_CtrlTab_IsTaken_AndChangesNothing()
+    {
+        Ui.Run(() =>
+        {
+            using Stage stage = new();
+            stage.Window.Model.Editor.TypeText("a");
+
+            Assert.True(stage.Press(Key.Tab, ModifierKeys.Control));
+            Assert.True(stage.Press(Key.Tab, ModifierKeys.Control | ModifierKeys.Shift));
+
+            Assert.Equal((1L, 1L), (stage.Window.Model.Editor.Document.Length, stage.Window.Model.Editor.SelectionEnd));
+        });
+    }
+
     /// <summary>R-046's parts of a new window, and View > Status Bar, which hides the bar.</summary>
     [Fact]
     public void R046_TheStatusBar_ShowsTheModelsTexts_AndHidesByItsCommand()

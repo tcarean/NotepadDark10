@@ -38,6 +38,7 @@ internal sealed partial class DesktopInput
     private const uint RightUp = 16;
     private const uint NoZOrder = 4;
     private const uint WheelTurned = 0x0800;
+    private const uint WheelTilted = 0x1000;
     private const uint RootWindow = 2;
 
     /// <summary>The window typed into.</summary>
@@ -159,6 +160,25 @@ internal sealed partial class DesktopInput
         {
             SendInput((uint)held.Length, [.. held.Reverse().Select(h => Key(h, 0, KeyUp))], Marshal.SizeOf<Input>());
             Settle();
+            SetCursorPos(before.X, before.Y);
+        }
+    }
+
+    /// <summary>Tilts the wheel over a point, then puts the mouse back.</summary>
+    /// <param name="at">Where, on the screen.</param>
+    /// <param name="delta">The tilt: a notch to the right is 120.</param>
+    public void Tilt((int X, int Y) at, int delta)
+    {
+        CheckOnTop(at);
+        GetCursorPos(out Point before);
+        SetCursorPos(at.X, at.Y);
+        try
+        {
+            Send(new Input { Type = MouseInput, Data = new InputData { Mouse = new MouseData { Flags = WheelTilted, Wheel = unchecked((uint)delta) } } });
+            Settle();
+        }
+        finally
+        {
             SetCursorPos(before.X, before.Y);
         }
     }

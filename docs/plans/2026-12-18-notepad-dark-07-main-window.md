@@ -171,6 +171,17 @@ App:
   them first, so a change of either while the program runs is not followed, as Notepad follows
   it; and a failure to start the browser or the program now says nothing, where what Notepad
   shows was not measured.
+- **Second review** (2026-12-22). Ctrl+Tab and Ctrl+Shift+Tab, which the text area leaves, moved
+  the keyboard to the menu bar, whose letters then ran its commands; no keyboard layout here
+  makes them a character, so they do nothing in Notepad, and the window now takes them. Stage
+  05's row gave this stage the tilted wheel, which it had not built: the window now scrolls the
+  text across on `WM_MOUSEHWHEEL`, by Windows' characters a notch. A region pattern of one
+  letter (Short time `H`) threw in Time/Date, which .NET read as a standard format; it is now
+  that letter's field, as Windows reads it. Each was fixed after a test that failed. The menus'
+  drop shadow goes to stage 19, beside a menu that has no room below or right of its item and
+  slides over it, where Windows' turns above or left. Left open: whether Time/Date takes the
+  short time or the long time without seconds, the same in en-GB, is in the reference's "To
+  measure", as setting them apart changes the owner's region settings.
 - **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it
   on. The context menu greys Select All in an empty text too, by Windows' edit control's rule,
   not measured in Notepad.

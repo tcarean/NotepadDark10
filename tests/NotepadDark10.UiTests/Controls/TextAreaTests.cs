@@ -21,6 +21,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using NotepadDark10.App.Controls;
+using NotepadDark10.App.Interop;
 using NotepadDark10.App.Themes;
 using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Text;
@@ -387,6 +388,26 @@ public class TextAreaTests
             Assert.Equal(3 * lines, stage.Area.View.Vertical.Value);
             stage.Area.Wheel(360);
             Assert.Equal(0, stage.Area.View.Vertical.Value);
+        });
+    }
+
+    /// <summary>A tilt of the wheel scrolls across by Windows' characters a notch, 3 average characters on the reference machine (R-010).</summary>
+    [Fact]
+    public void TiltingTheWheel_ScrollsAcrossByWindowsCharacters_AWholeNotchAtATime()
+    {
+        Ui.Run(() =>
+        {
+            using TextAreaStage stage = new(Long);
+            Assert.True(User32.GetWheelScrollChars(out uint chars));
+            long notch = chars * stage.Area.Measurer.AverageCharWidth;
+            stage.Area.Tilt(60);
+            Assert.Equal(0, stage.Area.View!.HorizontalOffset);
+            stage.Area.Tilt(60);
+            Assert.Equal(notch, stage.Area.View.HorizontalOffset);
+            stage.Area.Tilt(240);
+            Assert.Equal(3 * notch, stage.Area.View.HorizontalOffset);
+            stage.Area.Tilt(-360);
+            Assert.Equal(0, stage.Area.View.HorizontalOffset);
         });
     }
 

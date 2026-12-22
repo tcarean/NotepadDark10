@@ -259,6 +259,35 @@ public class MainWindowLayoutTests
         Assert.Equal(" 110%", zoom.Current.Name);
     }
 
+    /// <summary>
+    /// A tilt of the wheel over the text area scrolls it across a notch at a time, 3 average
+    /// characters of 8 px, Windows' setting on the reference machine, as Notepad's (R-010).
+    /// </summary>
+    [Fact]
+    public void R010_TiltingTheWheel_ScrollsAcross()
+    {
+        using AppProcess program = AppProcess.Start();
+        DesktopInput input = DesktopInput.To(program.MainWindow);
+        input.Place((int)NotepadWindow.X, (int)NotepadWindow.Y, 800, 600);
+        AutomationElement area = program.MainWindow.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Document));
+        AutomationElement bar = area.FindFirst(TreeScope.Descendants, new AndCondition(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ScrollBar),
+            new PropertyCondition(AutomationElement.OrientationProperty, OrientationType.Horizontal)));
+        RangeValuePattern across = (RangeValuePattern)bar.GetCurrentPattern(RangeValuePattern.Pattern);
+        Rect box = area.Current.BoundingRectangle;
+        (int X, int Y) point = ((int)box.X + 300, (int)box.Y + 200);
+
+        input.Type(new string('x', 200));
+        input.Press(0x24); // Home
+        Assert.Equal(0, across.Current.Value);
+        input.Tilt(point, 120);
+        Assert.Equal(24, across.Current.Value);
+        input.Tilt(point, 60);
+        Assert.Equal(24, across.Current.Value);
+        input.Tilt(point, -180);
+        Assert.Equal(0, across.Current.Value);
+    }
+
     /// <summary>The context menu, if one of the program's is open.</summary>
     private static AutomationElement? OpenContextMenu(AutomationElement window)
     {

@@ -100,6 +100,9 @@ public class TextArea : FrameworkElement
     /// <summary>What the wheel turned and did not scroll yet, less than a notch.</summary>
     private int wheelRest;
 
+    /// <summary>What the wheel tilted and did not scroll across yet, less than a notch.</summary>
+    private int tiltRest;
+
     /// <summary>The first half of a surrogate pair that Windows sends in two characters.</summary>
     private char highSurrogate;
 
@@ -335,6 +338,19 @@ public class TextArea : FrameworkElement
         else
         {
             View?.ScrollLines(-(long)notches * lines);
+        }
+    }
+
+    /// <summary>Scrolls across by a tilt of the wheel, whole notches at a time (R-010).</summary>
+    /// <param name="delta">The tilt; a notch to the right is 120.</param>
+    internal void Tilt(int delta)
+    {
+        tiltRest += delta;
+        int notches = tiltRest / WheelNotch;
+        tiltRest -= notches * WheelNotch;
+        if (notches != 0 && User32.GetWheelScrollChars(out uint chars))
+        {
+            View?.ScrollColumns(notches * (long)chars);
         }
     }
 

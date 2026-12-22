@@ -204,7 +204,8 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Gives a key to the model before the text area sees it, as Notepad's accelerators come
-    /// first (R-010); F1 does nothing (R-009). While a menu is open the keys are the menu's.
+    /// first (R-010); F1 does nothing (R-009), nor does Ctrl+Tab (R-010). While a menu is open
+    /// the keys are the menu's.
     /// </summary>
     /// <param name="sender">The window.</param>
     /// <param name="e">The key.</param>
@@ -215,9 +216,13 @@ public partial class MainWindow : Window
             return;
         }
 
+        // No keyboard layout makes Ctrl+Tab a character and no accelerator takes it, so it does
+        // nothing in Notepad; left untaken, WPF would move the keyboard to the menu bar.
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+        ModifierKeys held = e.KeyboardDevice.Modifiers;
         e.Handled = key == Key.F1
-            || Model.PressKey(KeyInterop.VirtualKeyFromKey(key), ToKeyModifiers(e.KeyboardDevice.Modifiers));
+            || (key == Key.Tab && held.HasFlag(ModifierKeys.Control))
+            || Model.PressKey(KeyInterop.VirtualKeyFromKey(key), ToKeyModifiers(held));
     }
 
     /// <summary>Zooms with Ctrl and the wheel (R-045); without Ctrl the wheel is the text area's.</summary>
@@ -232,15 +237,31 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Makes the status bar's grip size the window from its bottom-right corner, as a Win32 status bar's does.</summary>
+    /// <summary>
+    /// Scrolls the text across when the wheel is tilted over the text area or its scroll bars, as
+    /// Notepad's edit control does (R-010), and makes the status bar's grip size the window from
+    /// its bottom-right corner, as a Win32 status bar's does.
+    /// </summary>
     /// <param name="hwnd">The window.</param>
     /// <param name="msg">The message.</param>
-    /// <param name="wParam">Its first parameter.</param>
+    /// <param name="wParam">Its first parameter: for a tilt, the tilt in its high word.</param>
     /// <param name="lParam">Its second: for a hit test, the point on the screen.</param>
     /// <param name="handled">Set when the message is answered here.</param>
     /// <returns>The answer.</returns>
     private nint OnMessage(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
     {
+        // WPF raises no event for a tilt.
+        if (msg == User32.WmMouseHWheel)
+        {
+            if (TextHost.IsMouseOver)
+            {
+                TextHost.TextArea.Tilt((short)((wParam >> 16) & 0xFFFF));
+                handled = true;
+            }
+
+            return 0;
+        }
+
         if (msg != User32.WmNcHitTest || Status.Visibility != Visibility.Visible || WindowState != WindowState.Normal)
         {
             return 0;
