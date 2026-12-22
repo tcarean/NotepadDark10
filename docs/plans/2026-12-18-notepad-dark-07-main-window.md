@@ -156,12 +156,15 @@ App:
 - **First review** (2026-12-22). The context menu after Shift+F10 or the Menu key did not stand at
   the caret, as the plan said: WPF sets the menu's own placement after the event. Measured then,
   Notepad's opens with its top-right corner on the edit control's centre, wherever the caret is
-  (the reference, "Where a menu opens"); the window places it so through the owner's
-  `ContextMenuService` values, and the desktop `R012_` checks the place. Search with Bing read
-  126 code units where a pair crosses the 127th, and `ShellService` let a failure to start the
-  browser or the program end the program: both fixed, each after a test that failed. Left open:
-  Time/Date takes the region's formats and the time zone as .NET read them first, so a change of
-  either while the program runs is not followed, as Notepad follows it.
+  (the reference, "Where a menu opens"), and above it near the work area's bottom; the window
+  places it so through the owner's `ContextMenuService` values, at a point (`RelativePoint`,
+  which WPF turns above the point as Windows does), and the desktop `R012_` checks both places.
+  Search with Bing read 126 code units where a pair crosses the 127th, and `ShellService` let a
+  failure to start the browser or the program end the program: both fixed, each after a test
+  that failed. Left open: Time/Date takes the region's formats and the time zone as .NET read
+  them first, so a change of either while the program runs is not followed, as Notepad follows
+  it; and a failure to start the browser or the program now says nothing, where what Notepad
+  shows was not measured.
 - **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it
   on. The context menu greys Select All in an empty text too, by Windows' edit control's rule,
   not measured in Notepad.

@@ -70,11 +70,11 @@ and the maps of long lines change the line and the column without an edit.
   it, for a text area hosted alone; in the window they never reach it.
 - The context menu opens where WPF puts it after a right-click, at the mouse; after Shift+F10 or
   the Menu key, which WPF raises as the same event with the point -1, -1, from the text area's
-  centre, as Notepad's. WPF sets the menu's own placement after the event, centred from the
-  keyboard; the owner's `ContextMenuService` values win over the menu's, so the window sets those
-  on the text area: `Relative` to the host, scroll bars included, half its size in whole pixels.
-  After a right-click it clears them, and coerces the menu's again, which takes them from its
-  owner only when the owner changes.
+  centre, as Notepad's. WPF gives the menu its owner after the event, then sets the menu's own
+  placement, centred from the keyboard; the owner's `ContextMenuService` values win over the
+  menu's, so the window sets those on the text area: `RelativePoint` to the host, scroll bars
+  included, half its size in whole pixels. After a right-click it clears them; WPF clears the
+  menu's owner as it closes, so each opening takes them afresh.
 - Ctrl with the wheel is the window's (`PreviewMouseWheel`): the text area leaves it.
 - The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
   `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
@@ -102,7 +102,9 @@ WPF's Display mode, whose widths of Segoe UI 9 pt are GDI's but for `Go To...` (
   open on the item's left edge. So `MenuPlacement` places them by hand: below the item, and a
   submenu 3 px into its item's right edge and 3 px above its top. The context menu keeps WPF's
   placement at the mouse, which follows the setting as Windows' does: Notepad's ends at the click.
-  From the keyboard, `Relative` does the same: the menu ends at the text area's centre.
+  From the keyboard, `RelativePoint` does the same: the menu ends at the text area's centre, and
+  opens above it where the work area's bottom leaves no room, as both placements at a point do
+  and Windows' menus do (`Relative` would slide the menu up over the centre instead).
 - **Status bar.** 23 px: a line of `StatusBarLine` along the top; the parts' right edges 430,
   290, 240, 120 and 16 px from the right edge, each part 2 px after the edge before it, a part
   that would start left of the bar starting at 0 and one that would end there gone, as Windows'

@@ -36,10 +36,7 @@ namespace NotepadDark10.App.Windows;
 /// </summary>
 public partial class MainWindow : Window
 {
-    /// <summary>
-    /// The placement a context menu takes from its owner over its own: the same properties on
-    /// <see cref="ContextMenu"/> and on <see cref="ContextMenuService"/>.
-    /// </summary>
+    /// <summary>The placement a context menu takes from its owner's <see cref="ContextMenuService"/> values over its own.</summary>
     private static readonly DependencyProperty[] PlacementValues =
     [
         ContextMenuService.PlacementTargetProperty,
@@ -174,14 +171,16 @@ public partial class MainWindow : Window
             item.IsEnabled = Model.CanExecuteFromContextMenu((CommandId)item.Tag);
         }
 
-        // WPF sets the menu's own placement after this event; the owner's ContextMenuService
-        // values win over it. WPF gives -1, -1 for the keyboard.
+        // After this event WPF gives the menu its owner, then sets the menu's own placement,
+        // centred from the keyboard; the owner's ContextMenuService values win over the menu's.
+        // WPF gives -1, -1 for the keyboard. A point placement, as Windows' menus, opens above
+        // the point where the work area's bottom leaves no room.
         UIElement owner = TextHost.TextArea;
         if (e.CursorLeft == -1 && e.CursorTop == -1)
         {
             double scale = TextHost.TextArea.Measurer.PixelsPerDip;
             ContextMenuService.SetPlacementTarget(owner, TextHost);
-            ContextMenuService.SetPlacement(owner, PlacementMode.Relative);
+            ContextMenuService.SetPlacement(owner, PlacementMode.RelativePoint);
             ContextMenuService.SetHorizontalOffset(owner, Math.Floor(TextHost.ActualWidth * scale / 2) / scale);
             ContextMenuService.SetVerticalOffset(owner, Math.Floor(TextHost.ActualHeight * scale / 2) / scale);
         }
@@ -191,12 +190,6 @@ public partial class MainWindow : Window
             {
                 owner.ClearValue(placement);
             }
-        }
-
-        // A menu that still has its owner from the last opening takes the new values only so.
-        foreach (DependencyProperty placement in PlacementValues)
-        {
-            contextMenu.CoerceValue(placement);
         }
     }
 
