@@ -181,11 +181,13 @@ App:
   `H`) threw in Time/Date, which .NET read as a standard format; it is now that letter's field,
   as Windows reads it. Each was fixed after an in-process test that failed, the tilt's in
   `TextArea.Tilt`; the window's part of it is the desktop `R010_TiltingTheWheel_ScrollsAcross`,
-  not run yet. The menus' drop shadow goes to stage 19, beside a menu that has no room below or
-  right of its item and slides over it, where Windows' turns above or left. Left open, in the
-  reference's "To measure" for the owner: Ctrl+Tab and Ctrl+Alt with the arrows in Notepad;
-  the tilt under another setting; and whether Time/Date takes the short time or the long time
-  without seconds, the same in en-GB.
+  green alone once the owner clicked the program's window to the front, as Windows' foreground
+  lock kept the session's there after the owner typed; it was not run red. The menus' drop
+  shadow goes to stage 19, beside a menu that has no room below or right of its item and slides
+  over it, where Windows' turns above or left. Left open, in the reference's "To measure" for
+  the owner: Ctrl+Tab and Ctrl+Alt with the arrows in Notepad; the tilt under another setting;
+  and whether Time/Date takes the short time or the long time without seconds, the same in
+  en-GB.
 - **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it
   on. The context menu greys Select All in an empty text too, by Windows' edit control's rule,
   not measured in Notepad.
