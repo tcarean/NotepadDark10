@@ -80,8 +80,13 @@ public interface IBackgroundRunner
     /// </summary>
     /// <typeparam name="T">What the work gives.</typeparam>
     /// <param name="work">The work, which touches nothing of the UI thread's.</param>
+    /// <param name="mayGiveUp">
+    /// Whether the work is left to itself when the program shuts down meanwhile, as opening a file
+    /// is; a save is waited for all the same, so that it is never cut short.
+    /// </param>
     /// <returns>Its result.</returns>
-    T Run<T>(Func<T> work);
+    /// <exception cref="OperationCanceledException">The program shuts down and the work was given up.</exception>
+    T Run<T>(Func<T> work, bool mayGiveUp = false);
 }
 
 /// <summary>What New, Open, Save, Save As and closing the window need.</summary>

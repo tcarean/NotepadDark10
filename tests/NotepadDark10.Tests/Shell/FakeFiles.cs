@@ -51,6 +51,9 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
     /// <summary>Done while the runner works, as the window's messages are taken then.</summary>
     public Action? Meanwhile { get; set; }
 
+    /// <summary>Whether the program shuts down while the runner works.</summary>
+    public bool ShutsDown { get; set; }
+
     /// <summary>Done while the Open dialog shows, as the window's messages are taken then too.</summary>
     public Action? WhileOpenShows { get; set; }
 
@@ -90,11 +93,11 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
         return message.Buttons.Count == 1 ? message.Buttons[0] : MessageAnswers.Dequeue();
     }
 
-    public T Run<T>(Func<T> work)
+    public T Run<T>(Func<T> work, bool mayGiveUp = false)
     {
         Log.Add("background");
         Meanwhile?.Invoke();
-        return work();
+        return ShutsDown && mayGiveUp ? throw new OperationCanceledException() : work();
     }
 
     /// <summary>An <see cref="ITextUnicodeTest"/> that always answers no.</summary>

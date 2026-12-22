@@ -121,21 +121,20 @@ App:
   boxes against their fixtures, in the gate, not by eye.
 - **Added on the way:** the view keeps its top line across a save that reads the text anew
   (`SaveRequest.ViewTop`), and `AppProcess` answers the save prompt when a test ends.
-- **A desktop test of stage 07 is red, a finding for the owner:** `R010_TiltingTheWheel_ScrollsAcross`
-  gave 0 where it expects 24, five runs of five, one of them on stage 07's own build. `DesktopInput.Tilt`
-  moves the pointer and tilts at once, before the program knows that the pointer is over the text; with
-  a `Settle()` between the two it passed twice. Not changed (the rule "No test edited to pass"). The other
-  12 desktop tests are green on this stage's code.
+- **A desktop test of stage 07 was red:** `R010_TiltingTheWheel_ScrollsAcross` gave 0 where it expects 24,
+  six runs of six, one of them on stage 07's own build. `DesktopInput.Tilt` moved the pointer and tilted at
+  once, before the program knew that the pointer was over the text. At the owner's word it now waits
+  between the two (`Settle`), and the test is green; what it expects is unchanged.
 - **Not done:** Ctrl+C in a message box, which copies its text in Windows' (stage 20).
 - **The review loop** (2026-12-22, two rounds). The first, on the whole diff, found that a held file which
   could no longer be read left the view on the old text after an edit, New or Open, and could end the
   program (R-078); that an open dialog held the end of the session with nothing to save (R-026); that a
   file error while the window closes would close it, its changes lost; and that Ctrl+S on a read-only ANSI
   file asked string 27 before Save As. Each was fixed after a red test. The second, on those fixes, found
-  nothing above low; its two wrong sentences and a test that asked the wrong question were corrected,
-  unreviewed. The desktop tests ran again: 12 of 13 green, the tilt red as above.
-- **Low findings left as they are:** `CanWrite` asks the disk on the UI thread for a large ANSI text too, so
-  a share that does not answer freezes the window; `App.OnSessionEnding` has no guard as `OnClosing` has
-  against a file that fails just after its save; in a folder that takes no new file string 27 still comes
-  before Save As; a large file being opened holds the end of the session though nothing has changed; a
-  large file opened through a symbolic link is read on the UI thread (`LengthOf` gives the link's 0).
+  nothing above low; its two wrong sentences and a test that asked the wrong question were corrected.
+- **The low findings, fixed at the owner's word** (2026-12-22): whether a large ANSI text's file can be
+  written is asked by the runner; a file that fails in the middle of any flow is told by the flow, at the
+  end of the session too; string 27 comes after every reason for Save As, but for a hold on a file over
+  256 MiB; a large file being opened no longer holds the end of the session; the size of a file opened
+  through a symbolic link is the file's. The last has a test that runs only where Windows lets the user
+  make such a link, which the reference machine does not: there it is skipped, and was not seen red.

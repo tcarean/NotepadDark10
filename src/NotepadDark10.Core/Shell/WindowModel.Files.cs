@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using Microsoft.Win32.SafeHandles;
 using NotepadDark10.Core.Editing;
 using NotepadDark10.Core.Text;
 
@@ -28,6 +29,9 @@ public sealed partial class WindowModel
 
     /// <summary>Whether a flow is under way: its dialogs and the runner take the window's messages, so that another could be asked for.</summary>
     private bool inFlow;
+
+    /// <summary>Whether the work that makes <see cref="IsBusy"/> true is given up when the program shuts down: a file being opened.</summary>
+    private bool givesUp;
 
     /// <summary>Whether <see cref="ReportReadError"/> shows its message.</summary>
     private bool showsReadError;
@@ -50,10 +54,11 @@ public sealed partial class WindowModel
 
     /// <summary>
     /// Whether Windows may end the session (R-026): asks as <see cref="RequestClose"/>. With no
-    /// changes a dialog or a box that shows does not hold it, only a large file being opened or saved.
+    /// changes a dialog, a box or a file being opened does not hold it, only a large file being saved,
+    /// which is not to be cut short.
     /// </summary>
     /// <returns>False to hold the session.</returns>
-    public bool RequestSessionEnd() => (!IsBusy && !HasChanges) || RequestClose();
+    public bool RequestSessionEnd() => (!HasChanges && (!IsBusy || givesUp)) || RequestClose();
 
     /// <summary>Tells the user that an edit was refused, with string 7 (R-052, R-054).</summary>
     /// <param name="result">What the edit did; nothing shows unless it was over a limit.</param>
@@ -140,7 +145,7 @@ public sealed partial class WindowModel
     /// <returns>Whether it shows.</returns>
     private bool OpenFile(string path, TextEncodingKind? encoding)
     {
-        if (!TryWork(LengthOf(path), () => FileOpener.Open(path, encoding, Services.Files.Open), out OpenResult? result))
+        if (!TryWork(LengthOf(path), () => FileOpener.Open(path, encoding, Services.Files.Open), out OpenResult? result, mayGiveUp: true))
         {
             return false;
         }
@@ -174,13 +179,20 @@ public sealed partial class WindowModel
         TextDocument document = Editor.Document;
         if (encoding == TextEncodingKind.Ansi)
         {
-            // Before string 27: in Notepad the file saved to is there by the time that asks.
-            if (!isChosen && !DocumentSaver.CanWrite(path))
+            // Whether the file can be written comes before string 27: in Notepad the file saved to is
+            // there by the time that asks. The runner finds out for a large text, as a share that
+            // does not answer takes half a minute.
+            if (!TryWork(document.Length, LookThrough, out (bool Loses, bool Refused) found))
+            {
+                return false;
+            }
+
+            if (found.Refused)
             {
                 return SaveAs();
             }
 
-            if (!ConfirmLosses(document, path))
+            if (found.Loses && Services.MessageBoxes.Show(Messages.LosesUnicode(path)) != MessageButton.Ok)
             {
                 return false;
             }
@@ -212,23 +224,11 @@ public sealed partial class WindowModel
             _ => Messages.WindowsError(result.Win32Error, Messages.CannotCreate(path)),
         });
         return false;
-    }
 
-    /// <summary>Asks string 27 before a text is saved in ANSI, when it has characters ANSI cannot hold (R-025).</summary>
-    /// <param name="document">The text.</param>
-    /// <param name="path">The file it is saved to.</param>
-    /// <returns>Whether to save it; false also when it could not be looked through, which is told.</returns>
-    private bool ConfirmLosses(TextDocument document, string path)
-    {
-        try
+        (bool Loses, bool Refused) LookThrough()
         {
-            return TryWork(document.Length, () => DocumentSaver.HasCharactersAnsiCannotHold(document), out bool loses)
-                && (!loses || Services.MessageBoxes.Show(Messages.LosesUnicode(path)) == MessageButton.Ok);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            ReportReadError(e);
-            return false;
+            bool loses = DocumentSaver.HasCharactersAnsiCannotHold(document);
+            return (loses, loses && !isChosen && !DocumentSaver.CanWrite(document, path, Services.Files.Save));
         }
     }
 
@@ -240,9 +240,9 @@ public sealed partial class WindowModel
         View.EnsureCaretVisible();
     }
 
-    /// <summary>Runs a flow unless one is under way.</summary>
+    /// <summary>Runs a flow unless one is under way. A file that can no longer be read in the middle of it is told (R-078).</summary>
     /// <param name="flow">The flow.</param>
-    /// <returns>What it gave; false when it was not run.</returns>
+    /// <returns>What it gave; false when it was not run, or met such a file.</returns>
     private bool InFlow(Func<bool> flow)
     {
         if (inFlow)
@@ -254,6 +254,13 @@ public sealed partial class WindowModel
         try
         {
             return flow();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Not left to the dispatcher, as a key's is: WPF closes a window whose closing throws, and
+            // lets the session end, the changes lost.
+            ReportReadError(e);
+            return false;
         }
         finally
         {
@@ -270,23 +277,31 @@ public sealed partial class WindowModel
     /// <param name="size">The bytes it goes through, about.</param>
     /// <param name="work">The work, which touches nothing of this thread's.</param>
     /// <param name="result">Its result.</param>
-    /// <returns>False when memory ran out.</returns>
-    private bool TryWork<T>(long size, Func<T> work, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T? result)
+    /// <param name="mayGiveUp">Whether it is given up, without a word, when the program shuts down meanwhile.</param>
+    /// <returns>False when memory ran out, or the work was given up.</returns>
+    private bool TryWork<T>(
+        long size, Func<T> work, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out T? result, bool mayGiveUp = false)
     {
         bool isLarge = size > BackgroundLimit;
         if (isLarge)
         {
+            givesUp = mayGiveUp;
             SetBusy(true);
         }
 
         try
         {
-            result = (isLarge ? Services.Files.Runner.Run(work) : work())!;
+            result = (isLarge ? Services.Files.Runner.Run(work, mayGiveUp) : work())!;
             return true;
         }
         catch (OutOfMemoryException)
         {
             result = default;
+        }
+        catch (OperationCanceledException) when (mayGiveUp)
+        {
+            result = default;
+            return false;
         }
         finally
         {
@@ -308,14 +323,15 @@ public sealed partial class WindowModel
         BusyChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>A file's size.</summary>
+    /// <summary>A file's size, asked of the file opened: of a symbolic link <see cref="FileInfo"/> gives the link's own, 0.</summary>
     /// <param name="path">The file.</param>
     /// <returns>Its bytes; 0 when Windows does not say, which opening it then tells.</returns>
     private static long LengthOf(string path)
     {
         try
         {
-            return new FileInfo(path).Length;
+            using SafeFileHandle file = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return RandomAccess.GetLength(file);
         }
         catch (Exception e) when (FileOpener.IsFileError(e))
         {

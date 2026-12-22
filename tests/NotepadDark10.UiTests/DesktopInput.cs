@@ -174,6 +174,8 @@ internal sealed partial class DesktopInput
         SetCursorPos(at.X, at.Y);
         try
         {
+            // The window asks WPF whether the mouse is over the text, which it is once the move is taken.
+            Settle();
             Send(new Input { Type = MouseInput, Data = new InputData { Mouse = new MouseData { Flags = WheelTilted, Wheel = unchecked((uint)delta) } } });
             Settle();
         }

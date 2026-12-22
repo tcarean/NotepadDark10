@@ -371,14 +371,7 @@ public sealed class FileFlowTests : IDisposable
     [Fact]
     public void R026_TheSessionEndingWhileALargeFileIsWritten_IsHeld()
     {
-        byte[] lines = new byte[WindowModel.BackgroundLimit + 1];
-        Array.Fill(lines, (byte)'a');
-        for (int i = 99; i < lines.Length; i += 100)
-        {
-            lines[i] = (byte)'\n';
-        }
-
-        WindowModel model = Opened("large.txt", lines);
+        WindowModel model = Opened("large.txt", LargeText());
         bool? ends = null;
         files.Meanwhile = () => ends = model.RequestSessionEnd();
 
@@ -386,6 +379,51 @@ public sealed class FileFlowTests : IDisposable
 
         Assert.False(ends);
         Assert.True(model.RequestSessionEnd());
+    }
+
+    /// <summary>
+    /// A large file being opened holds the session only for changes; the program then shuts down, and
+    /// what was being opened is given up without a word.
+    /// </summary>
+    [Fact]
+    public void R026_TheSessionEndingWhileALargeFileIsOpened_IsHeldByChangesAlone()
+    {
+        string large = Write("large.txt", LargeText());
+        WindowModel model = Opened("list.txt", "abc"u8);
+        List<bool> ends = [];
+        files.Meanwhile = () => ends.Add(model.RequestSessionEnd());
+        files.ShutsDown = true;
+        files.OpenAnswers.Enqueue(new OpenChoice(large, null));
+        model.Execute(CommandId.Open);
+        Assert.Equal(("list.txt" + Title, false), (model.Title, model.IsBusy));
+
+        model.Editor.TypeText("x");
+        files.PromptAnswers.Enqueue(SaveAnswer.DontSave);
+        files.OpenAnswers.Enqueue(new OpenChoice(large, null));
+        model.Execute(CommandId.Open);
+
+        Assert.Equal([true, false], ends);
+        Assert.Empty(files.Messages);
+    }
+
+    /// <summary>
+    /// A file that fails in the middle of a flow, as one cut short just after it was saved, is told by
+    /// the flow, which stops: the window stays, and the session with it.
+    /// </summary>
+    [Fact]
+    public void R078_AFileThatFailsInAFlow_IsTold_AndTheFlowStops()
+    {
+        WindowServices services = files.Services(new FakeClipboard(), new NoShell(), new NoClock());
+        WindowModel model = Track(new WindowModel(
+            TextDocument.CreateEmpty(1252), new FixedMeasurer(), services with { Files = services.Files with { SavePrompt = new FailingPrompt() } }));
+        model.Editor.TypeText("x");
+
+        Assert.False(model.RequestSessionEnd());
+        Assert.False(model.RequestClose());
+        model.Execute(CommandId.New);
+
+        Assert.Equal(Enumerable.Repeat("message Reached the end of the file.", 3), files.Log);
+        Assert.Equal(("*Untitled" + Title, 1L), (model.Title, model.Editor.Document.Length));
     }
 
     /// <summary>The status bar of a file with each line end, and of one that mixes them.</summary>
@@ -509,22 +547,107 @@ public sealed class FileFlowTests : IDisposable
     /// A file that cannot be written opens Save As before string 27 asks about its characters, as
     /// Notepad opens the file before it asks.
     /// </summary>
-    [Fact]
-    public void R030_CtrlSOnAReadOnlyAnsiFile_OpensSaveAs_BeforeItAsksAboutItsCharacters()
+    [Theory]
+    [InlineData("read-only")]
+    [InlineData("in a folder that takes no new files")]
+    [InlineData("held by a reader that shares no deletes")]
+    public void R030_CtrlSOnAnAnsiFileThatCannotBeWritten_OpensSaveAs_BeforeItAsksAboutItsCharacters(string why)
     {
-        string path = Write("ro.txt", [0xE9]);
+        string inner = In("sub");
+        Directory.CreateDirectory(inner);
+        string path = Write(Path.Combine("sub", "ro.txt"), [0xE9]);
         WindowModel model = Open(path);
         Assert.Equal(TextEncodingKind.Ansi, model.Editor.Document.Encoding);
         model.Editor.TypeText("\u0103");
         files.Log.Clear();
         files.MessageAnswers.Enqueue(MessageButton.Cancel);
         files.SaveAsAnswers.Enqueue(null);
-        File.SetAttributes(path, FileAttributes.ReadOnly);
+        if (why == "read-only")
+        {
+            File.SetAttributes(path, FileAttributes.ReadOnly);
+        }
+
+        using (IDisposable? unwritable = why switch
+        {
+            "in a folder that takes no new files" => DeniedNewFiles(inner),
+            "held by a reader that shares no deletes" => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite),
+            _ => null,
+        })
+        {
+            model.Execute(CommandId.Save);
+        }
+
+        File.SetAttributes(path, FileAttributes.Normal);
+        Assert.Equal(["save as ro.txt Ansi"], files.Log);
+        Assert.Equal("*ro.txt" + Title, model.Title);
+        Assert.Equal([path], Directory.GetFiles(inner));
+    }
+
+    /// <summary>A file that can be written is asked about, and nothing is left beside it after Cancel (R-025, R-073).</summary>
+    [Fact]
+    public void R073_CancelInString27_AfterCtrlS_LeavesTheFileAloneInItsFolder()
+    {
+        string path = Write("a.txt", [0xE9]);
+        WindowModel model = Open(path);
+        model.Editor.TypeText("\u0103");
+        files.Log.Clear();
+        files.MessageAnswers.Enqueue(MessageButton.Cancel);
 
         model.Execute(CommandId.Save);
 
-        Assert.Equal(["save as ro.txt Ansi"], files.Log);
-        Assert.Equal("*ro.txt" + Title, model.Title);
+        Assert.Equal([$"message {Messages.LosesUnicode(path).Text}"], files.Log);
+        Assert.Equal([path], Directory.GetFiles(folder));
+        Assert.Equal([0xE9], File.ReadAllBytes(path));
+    }
+
+    /// <summary>A disk with no room is no reason for Save As: string 27 asks, and the save then tells (ADR 0055).</summary>
+    [Fact]
+    public void R031_AFullDisk_IsToldAfterString27()
+    {
+        files.Save = files.Save with { Before = stage => { if (stage == SaveStage.Create) { throw new IOException("full", unchecked((int)0x80070070)); } } };
+        string path = Write("a.txt", [0xE9]);
+        WindowModel model = Open(path);
+        model.Editor.TypeText("\u0103");
+        files.Log.Clear();
+        files.MessageAnswers.Enqueue(MessageButton.Ok);
+
+        model.Execute(CommandId.Save);
+
+        Assert.Equal([$"message {Messages.LosesUnicode(path).Text}", "message There is not enough space on the disk."], files.Log);
+    }
+
+    /// <summary>Whether a large text's file can be written is asked by the runner, as a share that does not answer takes half a minute.</summary>
+    [Fact]
+    public void R056_WhetherALargeAnsiFileCanBeWritten_IsAskedInTheBackground()
+    {
+        byte[] text = LargeText();
+        text[0] = 0xE9;
+        string path = Write("large.txt", text);
+        WindowModel model = Open(path);
+        Assert.Equal(TextEncodingKind.Ansi, model.Editor.Document.Encoding);
+        model.Editor.TypeText("\u0103");
+        files.Log.Clear();
+        files.SaveAsAnswers.Enqueue(null);
+        files.MessageAnswers.Enqueue(MessageButton.Cancel);
+
+        // Writable until the runner is at work: asked before, it would be found so.
+        files.Meanwhile = () => File.SetAttributes(path, FileAttributes.ReadOnly);
+
+        model.Execute(CommandId.Save);
+
+        Assert.Equal(["background", "save as large.txt Ansi"], files.Log);
+    }
+
+    /// <summary>A large file opened through a symbolic link is opened in the background too: the link's own size is 0.</summary>
+    [SymbolicLinkFact]
+    public void R055_ALargeFileThroughALink_IsOpenedInTheBackground()
+    {
+        string link = In("link.txt");
+        File.CreateSymbolicLink(link, Write("large.txt", LargeText()));
+
+        Open(link);
+
+        Assert.Equal(["open", "background"], files.Log);
     }
 
     /// <summary>Once the name is chosen a failure is told: string 26 where Windows denies access, else Windows' text.</summary>
@@ -841,6 +964,35 @@ public sealed class FileFlowTests : IDisposable
         return model;
     }
 
+    /// <summary>The bytes of a text just large enough for the runner, in lines of 100.</summary>
+    private static byte[] LargeText()
+    {
+        byte[] lines = new byte[WindowModel.BackgroundLimit + 1];
+        Array.Fill(lines, (byte)'a');
+        for (int i = 99; i < lines.Length; i += 100)
+        {
+            lines[i] = (byte)'\n';
+        }
+
+        return lines;
+    }
+
+    /// <summary>Denies the user new files in a folder until disposed; those in it stay writable.</summary>
+    private static Undo DeniedNewFiles(string path)
+    {
+        DirectoryInfo directory = new(path);
+        FileSystemAccessRule rule = new(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny);
+        DirectorySecurity security = directory.GetAccessControl();
+        security.AddAccessRule(rule);
+        directory.SetAccessControl(security);
+        return new Undo(() =>
+        {
+            DirectorySecurity after = directory.GetAccessControl();
+            after.RemoveAccessRule(rule);
+            directory.SetAccessControl(after);
+        });
+    }
+
     /// <summary>Denies the user a right on a file until disposed.</summary>
     private static Undo Denied(string path, FileSystemRights right)
     {
@@ -888,6 +1040,30 @@ public sealed class FileFlowTests : IDisposable
             Asked++;
             Second = Asked == 1 && Model!.RequestSessionEnd();
             return SaveAnswer.Cancel;
+        }
+    }
+
+    /// <summary>A prompt in place of what meets a file that fails in the middle of a flow.</summary>
+    private sealed class FailingPrompt : ISavePrompt
+    {
+        public SaveAnswer Ask(string name) => throw new EndOfStreamException();
+    }
+
+    /// <summary>A fact that runs only where Windows lets the user make a symbolic link: an administrator, or with developer mode on.</summary>
+    private sealed class SymbolicLinkFactAttribute : FactAttribute
+    {
+        public SymbolicLinkFactAttribute()
+        {
+            string link = Path.Combine(Path.GetTempPath(), $"NotepadDark10.{Guid.NewGuid():N}.link");
+            try
+            {
+                File.CreateSymbolicLink(link, "nothing");
+                File.Delete(link);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Skip = $"Windows makes no symbolic link for this user: {e.Message}";
+            }
         }
     }
 

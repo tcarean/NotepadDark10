@@ -51,6 +51,47 @@ public class FileServicesTests
         Ui.Run(() => Assert.Throws<IOException>(() => new DispatcherRunner().Run<int>(() => throw new IOException("full"))));
     }
 
+    /// <summary>The program shut down meanwhile leaves the opening of a file to itself, and waits for a save, which must not be cut short.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void R026_WhenTheProgramShutsDown_TheRunnerGivesUpAnOpen_AndWaitsForASave(bool mayGiveUp)
+    {
+        using ManualResetEventSlim goOn = new();
+        bool ended = false;
+        string outcome = string.Empty;
+        Thread program = new(() =>
+        {
+            Dispatcher.CurrentDispatcher.BeginInvoke(() => Dispatcher.CurrentDispatcher.InvokeShutdown());
+            try
+            {
+                new DispatcherRunner().Run(
+                    () =>
+                    {
+                        goOn.Wait(TimeSpan.FromSeconds(30));
+                        return ended = true;
+                    },
+                    mayGiveUp);
+                outcome = "done";
+            }
+            catch (OperationCanceledException)
+            {
+                outcome = "given up";
+            }
+        })
+        {
+            IsBackground = true,
+        };
+        program.SetApartmentState(ApartmentState.STA);
+        program.Start();
+
+        bool cameBack = program.Join(TimeSpan.FromSeconds(mayGiveUp ? 10 : 1));
+        Assert.Equal((mayGiveUp, false), (cameBack, ended));
+        goOn.Set();
+        Assert.True(program.Join(TimeSpan.FromSeconds(10)));
+        Assert.Equal(mayGiveUp ? "given up" : "done", outcome);
+    }
+
     /// <summary>The two file types of Notepad's dialogs, the first selected (R-022).</summary>
     [Fact]
     public void R022_TheDialogsFilters_AreNotepads()

@@ -17,7 +17,6 @@
 
 using System.ComponentModel;
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -110,21 +109,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (e.Cancel || isSessionEnding)
-        {
-            return;
-        }
-
-        try
-        {
-            e.Cancel = !Model.RequestClose();
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            // Were it to go on to the dispatcher, WPF would close the window, its changes lost.
-            e.Cancel = true;
-            Model.ReportReadError(error);
-        }
+        e.Cancel = e.Cancel || (!isSessionEnding && !Model.RequestClose());
     }
 
     /// <summary>Windows' services for a window, whose dialogs and boxes open over it.</summary>

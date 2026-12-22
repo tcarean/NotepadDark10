@@ -71,12 +71,13 @@ only on its true.
 - **One flow at a time.** While a dialog, a box or the runner is up, the window's messages are taken,
   so another command, the close button or the end of the session can come. `InFlow` refuses each:
   `Execute` does nothing and `RequestClose` says no. So Windows ending the session behind a save prompt
-  is held, without a second prompt. `RequestSessionEnd` lets the session end behind a dialog or a box
-  when there are no changes to lose, but never while a large file is opened or saved.
+  is held, without a second prompt. `RequestSessionEnd` lets the session end behind a dialog, a box or a
+  large file being opened when there are no changes to lose, but never while a large file is saved.
 - **A large file** (`BackgroundLimit`, 16 MiB) is opened and saved by the `IBackgroundRunner`, and looked
   through for string 27 too. `DispatcherRunner` runs the work on the thread pool and a dispatcher frame
-  meanwhile, as a dialog does, with the wait cursor; it waits for the work even when the program is
-  shutting down, so that no save is cut short. The model is `IsBusy` then: the window makes the text area
+  meanwhile, as a dialog does, with the wait cursor; it waits for a save even when the program is
+  shutting down, so that none is cut short, and gives up an open, which would only hold Windows up
+  (`mayGiveUp`; the flow then ends without a word). The model is `IsBusy` then: the window makes the text area
   take no input (`TextArea.TakesInput`), which would be lost or would move the caret the save holds
   (`editing.md`); it repaints and scrolls. A smaller file is dealt with on the UI thread, where what is
   typed meanwhile waits its turn instead of being refused.
@@ -86,19 +87,20 @@ only on its true.
 - **What fails.** On opening: string 8, string 26 when Windows denies access, else Windows' text for the
   error. On saving: string 7 for a file over 4 GiB; for any other failure of Ctrl+S but a full disk, Save
   As on the file's name with no message; once the name is chosen, and on a full disk, string 26 or
-  Windows' text (R-030, ADR 0055). Save As comes before string 27 asks when Windows tells at once that
-  the file cannot be written (`DocumentSaver.CanWrite`), and after it when only the save finds out, as in
-  a folder that takes no new file. An error without a code of Windows' shows string 1 or 14, as the text
-  of code 0 says that all went well. Memory that runs out in the work shows string 7, and the text stays.
+  Windows' text (R-030, ADR 0055). A text that would lose characters in ANSI has its file tried first
+  (`DocumentSaver.CanWrite`, which makes the new file and takes it away), so that Save As opens before
+  string 27 asks, and not after its OK. Only another program's hold on a file over 256 MiB, which the text
+  holds too, is found out by the save itself. An error without a code of Windows' shows string 1 or 14, as
+  the text of code 0 says that all went well. Memory that runs out in the work shows string 7, and the
+  text stays.
 - **A file that can no longer be read** while it shows, which only a held one can be (R-059), meets the
   program in three places. A layout pass that cannot read keeps what was drawn and tells once
   (`TextArea.ReadFailed`), after the pass, since no window may open during it. A key or a command throws up
   to the dispatcher: `App` gives the error to `ReportReadError`, which shows it, and the program goes on. The
   editor has then done the whole of an edit or nothing of it (`editing.md`), and the view shows the text it
-  has (`text-area.md`, "The view"). In a flow, the look for characters ANSI cannot hold tells the same and
-  the flow stops, as a save that cannot read the text does. Nothing of the kind may leave `OnClosing`: WPF
-  closes a window whose closing throws, so the window tells it there and stays. Only errors of files are
-  taken so; any other still ends the program.
+  has (`text-area.md`, "The view"). A flow tells it itself and stops (`InFlow`): were the error to leave
+  the window's closing or the session's end, WPF would close the window or let the session end, the
+  changes lost. Only errors of files are taken so; any other still ends the program.
 
 The end of the session comes to `App.OnSessionEnding`, which asks the window (`ConfirmSessionEnd`, the
 model's `RequestSessionEnd`). After a yes WPF shuts the program down and closes the window, whose

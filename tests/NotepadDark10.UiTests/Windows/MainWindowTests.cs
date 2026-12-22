@@ -195,6 +195,10 @@ public class MainWindowTests
 
             Assert.Equal((false, "*Untitled - Notepad Dark for Windows 10"), (closed, stage.Window.Title));
             Assert.Equal(["Untitled", "Reached the end of the file."], stage.Files.Asked);
+
+            // Nor does the end of the session go on: WPF lets it when the asking throws.
+            Assert.False(stage.Window.ConfirmSessionEnd());
+            Assert.Equal(4, stage.Files.Asked.Count);
             stage.Files.Fails = null;
         });
     }
@@ -465,7 +469,7 @@ public class MainWindowTests
 
         public SaveAsChoice? ShowSaveAs(SaveAsRequest request) => null;
 
-        public T Run<T>(Func<T> work)
+        public T Run<T>(Func<T> work, bool mayGiveUp = false)
         {
             Meanwhile?.Invoke();
             return work();

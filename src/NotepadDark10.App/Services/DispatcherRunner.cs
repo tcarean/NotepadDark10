@@ -28,7 +28,7 @@ namespace NotepadDark10.App.Services;
 internal sealed class DispatcherRunner : IBackgroundRunner
 {
     /// <inheritdoc/>
-    public T Run<T>(Func<T> work)
+    public T Run<T>(Func<T> work, bool mayGiveUp = false)
     {
         DispatcherFrame frame = new();
         Task<T> task = Task.Run(work);
@@ -37,10 +37,12 @@ internal sealed class DispatcherRunner : IBackgroundRunner
         Mouse.OverrideCursor = Cursors.Wait;
         try
         {
-            // Ends early when the program shuts down: the work is still waited for below, so that
-            // a save is never cut short.
+            // Ends early when the program shuts down: a save is still waited for below, so that it is
+            // never cut short; an open would only keep Windows waiting.
             Dispatcher.PushFrame(frame);
-            return task.GetAwaiter().GetResult();
+            return mayGiveUp && frame.Dispatcher.HasShutdownStarted
+                ? throw new OperationCanceledException("The program shuts down.")
+                : task.GetAwaiter().GetResult();
         }
         finally
         {
