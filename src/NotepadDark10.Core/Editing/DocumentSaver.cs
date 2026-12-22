@@ -166,29 +166,25 @@ public static class DocumentSaver
     /// <param name="path">The file's path.</param>
     /// <param name="options">Windows' raw write of permissions and the hook of the tests.</param>
     /// <returns>
-    /// False when the save would give an error of the file. True for a full disk, which is no reason to
-    /// choose another name (ADR 0055), and when the text itself holds the file, which hides whether
-    /// another program does too.
+    /// False when the save would be refused the file. True for a full disk, which is no reason to
+    /// choose another name (ADR 0055), when the text itself holds the file, which hides whether
+    /// another program does too, and for what only the writing or the replace can meet.
     /// </returns>
     internal static bool CanWrite(TextDocument document, string path, SaveOptions options)
     {
-        string? temporary = null;
         try
         {
             string target = CheckTarget(Path.GetFullPath(path), out bool replaces);
-            MakeNewFile(target, replaces, options, ref temporary, out _).Dispose();
+
+            // Deleted by Windows as it is closed, whoever else opened it meanwhile and also where the
+            // user may delete nothing: a file deleted by its name could be left behind (R-073).
+            string? made = null;
+            MakeNewFile(target, replaces, options, FileOptions.DeleteOnClose, ref made, out _).Dispose();
             return !replaces || document.File?.Held is not null || !OperatingSystem.IsWindows() || IsLetGo(target);
         }
         catch (Exception e) when (FileOpener.IsFileError(e))
         {
             return Failure(e).Error == SaveError.DiskFull;
-        }
-        finally
-        {
-            if (temporary is not null)
-            {
-                DeleteQuietly(temporary);
-            }
         }
     }
 
@@ -334,19 +330,20 @@ public static class DocumentSaver
     /// <param name="target">The file it is for.</param>
     /// <param name="replaces">Whether there is a target to replace.</param>
     /// <param name="options">Windows' raw write of permissions and the hook of the tests.</param>
+    /// <param name="use">What becomes of it: <see cref="FileOptions.DeleteOnClose"/> for one only tried.</param>
     /// <param name="temporary">The new file's path, from the moment it exists.</param>
     /// <param name="permissions">The target's permissions; null without a target, or when it has none to keep.</param>
     /// <returns>The file, open for writing; the caller closes it.</returns>
     /// <exception cref="UnauthorizedAccessException">The folder takes no new file, or the new file would let in users the target does not.</exception>
     private static FileStream MakeNewFile(
-        string target, bool replaces, SaveOptions options, ref string? temporary, out FilePermissions? permissions)
+        string target, bool replaces, SaveOptions options, FileOptions use, ref string? temporary, out FilePermissions? permissions)
     {
         options.Before?.Invoke(SaveStage.Create);
         string name = Path.GetFileName(target);
         string suffix = $".{RandomNumberGenerator.GetHexString(8, lowercase: true)}.tmp";
         string path = Path.Combine(
             Path.GetDirectoryName(target)!, string.Concat(name.AsSpan(0, Math.Min(name.Length, LongestName - suffix.Length)), suffix));
-        FileStream stream = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 0);
+        FileStream stream = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 0, use);
         temporary = path;
         try
         {
@@ -380,7 +377,7 @@ public static class DocumentSaver
         out FilePermissions? permissions)
     {
         TextDocument document = request.Document;
-        using FileStream stream = MakeNewFile(target, replaces, options, ref temporary, out permissions);
+        using FileStream stream = MakeNewFile(target, replaces, options, FileOptions.None, ref temporary, out permissions);
 
         options.Before?.Invoke(SaveStage.Size);
         if (EncodedSize.IsExact(document, request.Encoding))

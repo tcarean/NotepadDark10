@@ -638,9 +638,52 @@ public sealed class FileFlowTests : IDisposable
         Assert.Equal(["background", "save as large.txt Ansi"], files.Log);
     }
 
+    /// <summary>
+    /// Trying the file leaves nothing behind where the user may add files and not delete them: the
+    /// text's file is gone, and Cancel in string 27 makes none (R-073).
+    /// </summary>
+    [Fact]
+    public void R073_CancelInString27_LeavesNoNewFile_WhereNoneMayBeDeleted()
+    {
+        string inner = In("sub");
+        Directory.CreateDirectory(inner);
+        string path = Write(Path.Combine("sub", "a.txt"), [0xE9]);
+        WindowModel model = Open(path);
+        model.Editor.TypeText("\u0103");
+        files.Log.Clear();
+        files.MessageAnswers.Enqueue(MessageButton.Cancel);
+        File.Delete(path);
+
+        using (DeniedDeletes(inner))
+        {
+            model.Execute(CommandId.Save);
+        }
+
+        Assert.Equal([$"message {Messages.LosesUnicode(path).Text}"], files.Log);
+        Assert.Empty(Directory.GetFiles(inner));
+    }
+
+    /// <summary>
+    /// How large a file is, is known without opening it: an open can have to wait, for another computer
+    /// or a virus scanner, and here it fails, as another program holds the file.
+    /// </summary>
+    [Fact]
+    public void ALargeFileThatDoesNotOpen_IsTriedInTheBackground()
+    {
+        string path = Write("large.txt", LargeText());
+        WindowModel model = NewWindow();
+        files.OpenAnswers.Enqueue(new OpenChoice(path, null));
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            model.Execute(CommandId.Open);
+        }
+
+        Assert.Equal(["open", "background", $"message {InUse}"], files.Log);
+    }
+
     /// <summary>A large file opened through a symbolic link is opened in the background too: the link's own size is 0.</summary>
     [SymbolicLinkFact]
-    public void R055_ALargeFileThroughALink_IsOpenedInTheBackground()
+    public void ALargeFileThroughALink_IsOpenedInTheBackground()
     {
         string link = In("link.txt");
         File.CreateSymbolicLink(link, Write("large.txt", LargeText()));
@@ -978,17 +1021,27 @@ public sealed class FileFlowTests : IDisposable
     }
 
     /// <summary>Denies the user new files in a folder until disposed; those in it stay writable.</summary>
-    private static Undo DeniedNewFiles(string path)
+    private static Undo DeniedNewFiles(string path) => DeniedInFolder(
+        path, new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny));
+
+    /// <summary>Denies the user until disposed to delete what is in a folder or comes into it.</summary>
+    private static Undo DeniedDeletes(string path) => DeniedInFolder(
+        path,
+        new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.DeleteSubdirectoriesAndFiles, AccessControlType.Deny),
+        new FileSystemAccessRule(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.Delete, InheritanceFlags.ObjectInherit, PropagationFlags.InheritOnly, AccessControlType.Deny));
+
+    /// <summary>Adds rules to a folder's permissions until disposed.</summary>
+    private static Undo DeniedInFolder(string path, params FileSystemAccessRule[] rules)
     {
         DirectoryInfo directory = new(path);
-        FileSystemAccessRule rule = new(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny);
         DirectorySecurity security = directory.GetAccessControl();
-        security.AddAccessRule(rule);
+        Array.ForEach(rules, security.AddAccessRule);
         directory.SetAccessControl(security);
         return new Undo(() =>
         {
             DirectorySecurity after = directory.GetAccessControl();
-            after.RemoveAccessRule(rule);
+            Array.ForEach(rules, rule => after.RemoveAccessRule(rule));
             directory.SetAccessControl(after);
         });
     }

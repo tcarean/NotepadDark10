@@ -126,7 +126,7 @@ App:
   once, before the program knew that the pointer was over the text. At the owner's word it now waits
   between the two (`Settle`), and the test is green; what it expects is unchanged.
 - **Not done:** Ctrl+C in a message box, which copies its text in Windows' (stage 20).
-- **The review loop** (2026-12-22, two rounds). The first, on the whole diff, found that a held file which
+- **The review loop** (2026-12-22). The first round, on the whole diff, found that a held file which
   could no longer be read left the view on the old text after an edit, New or Open, and could end the
   program (R-078); that an open dialog held the end of the session with nothing to save (R-026); that a
   file error while the window closes would close it, its changes lost; and that Ctrl+S on a read-only ANSI
@@ -134,7 +134,10 @@ App:
   nothing above low; its two wrong sentences and a test that asked the wrong question were corrected.
 - **The low findings, fixed at the owner's word** (2026-12-22): whether a large ANSI text's file can be
   written is asked by the runner; a file that fails in the middle of any flow is told by the flow, at the
-  end of the session too; string 27 comes after every reason for Save As, but for a hold on a file over
-  256 MiB; a large file being opened no longer holds the end of the session; the size of a file opened
-  through a symbolic link is the file's. The last has a test that runs only where Windows lets the user
-  make such a link, which the reference machine does not: there it is skipped, and was not seen red.
+  end of the session too; Save As opens before string 27 whenever the file can be found refused before the
+  text is written; a large file being opened no longer holds the end of the session; the size of a file
+  opened through a symbolic link is the file's. The last has a test that runs only where Windows lets the
+  user make such a link, which the reference machine does not: there it is skipped, and was not seen red.
+  A third round, on these, found two low ones they had brought, fixed too after a red test: every file was
+  opened on the UI thread for its size, and the file `CanWrite` tries could stay behind. Those last two
+  fixes had no round of their own.

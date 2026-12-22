@@ -88,11 +88,10 @@ only on its true.
   error. On saving: string 7 for a file over 4 GiB; for any other failure of Ctrl+S but a full disk, Save
   As on the file's name with no message; once the name is chosen, and on a full disk, string 26 or
   Windows' text (R-030, ADR 0055). A text that would lose characters in ANSI has its file tried first
-  (`DocumentSaver.CanWrite`, which makes the new file and takes it away), so that Save As opens before
-  string 27 asks, and not after its OK. Only another program's hold on a file over 256 MiB, which the text
-  holds too, is found out by the save itself. An error without a code of Windows' shows string 1 or 14, as
-  the text of code 0 says that all went well. Memory that runs out in the work shows string 7, and the
-  text stays.
+  (`DocumentSaver.CanWrite`, `editing.md`), so that Save As opens before string 27 asks; it opens after
+  string 27's OK only for what the save alone can meet. An error without a code of Windows' shows string 1
+  or 14, as the text of code 0 says that all went well. Memory that runs out in the work shows string 7,
+  and the text stays.
 - **A file that can no longer be read** while it shows, which only a held one can be (R-059), meets the
   program in three places. A layout pass that cannot read keeps what was drawn and tells once
   (`TextArea.ReadFailed`), after the pass, since no window may open during it. A key or a command throws up

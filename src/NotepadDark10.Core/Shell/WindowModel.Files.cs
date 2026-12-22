@@ -323,13 +323,22 @@ public sealed partial class WindowModel
         BusyChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>A file's size, asked of the file opened: of a symbolic link <see cref="FileInfo"/> gives the link's own, 0.</summary>
+    /// <summary>
+    /// A file's size, without opening it, which can have to wait for another computer or a virus
+    /// scanner. Only a symbolic link is opened, as <see cref="FileInfo"/> gives the link's own size, 0.
+    /// </summary>
     /// <param name="path">The file.</param>
     /// <returns>Its bytes; 0 when Windows does not say, which opening it then tells.</returns>
     private static long LengthOf(string path)
     {
         try
         {
+            FileInfo info = new(path);
+            if (!info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            {
+                return info.Length;
+            }
+
             using SafeFileHandle file = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             return RandomAccess.GetLength(file);
         }

@@ -116,6 +116,13 @@ waits for the map of a long line is such a move, so the window gives it up befor
    is tried again for 1.8 s: one of the 7 bare replaces of 1 GiB measured met such a hold,
    just after the new file was closed. `FilePermissions.Keep` is around each try, as below.
 
+`CanWrite` tells beforehand whether a save would be refused the file, so that the window opens Save As
+before string 27 asks (`window-model.md`, "The files"). It goes through the same `CheckTarget` and
+`MakeNewFile` as steps 1 and 2, on a new file that Windows deletes as it is closed, then waits for a hold
+on the target as step 4 does. A new reason to refuse a save belongs in one of those, or string 27 comes
+first again. It cannot tell what only the writing or the replace meets, nor a hold on a file the text
+holds too; a full disk it leaves to the save.
+
 | What fails | What is left |
 | --- | --- |
 | anything up to the replace | the target untouched, the new file deleted, a held file held as before; the new file is deleted also when somebody took the target away meanwhile, being no whole text |
