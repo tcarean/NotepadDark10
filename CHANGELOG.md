@@ -48,8 +48,9 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   line end and encoding, in Notepad's sizes and Light colours to the pixel at 100 %. Undo, Cut,
   Copy, Paste, Delete, Select All, Time/Date, Search with Bing, the zoom (keys, menu and Ctrl with
   the wheel, 10 % to 500 %), View > Status Bar, New Window and Exit work; the other commands do
-  nothing yet (R-009, R-012, R-032 to R-034, R-039, R-045; R-006, R-008, R-010, R-011, R-046 and
-  R-071 in part). Search with Bing escapes the selection as Notepad does, measured.
+  nothing yet (R-009, R-012, R-032 to R-034, R-039, R-045, R-075; R-006, R-008, R-010, R-011,
+  R-046 and R-071 in part). Search with Bing escapes the selection as Notepad does, measured. The
+  context menu leaves out the input method items Windows adds to Notepad's (ADR 0054).
 
 ### Changed
 

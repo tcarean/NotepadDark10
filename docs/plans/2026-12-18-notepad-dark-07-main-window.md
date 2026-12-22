@@ -150,8 +150,8 @@ App:
   counts `Transparent` as a colour. New Window starts the program again already (`IShell`), with
   an `R021_` test; R-021 closes in stage 09. The text area and the status bar are named for UI
   Automation as Notepad's are (`Text Editor`, `Status Bar`, `StatusBar.Pane0` to `4`).
-- **Not closed here.** R-075 stays `draft`: the owner's answer had not come at wrap-up. The
-  context menu holds no input method items either way (WPF's menus get none from Windows), and
-  `R075_` checks the definition. R-011's Go To greyed by Word Wrap waits for stage 14, which can
-  turn it on. The context menu greys Select All in an empty text too, by Windows' edit control's
+- **R-075.** The owner's answer came after the first commit (2026-12-22): leave the input method
+  items out, as recommended. R-075 is `implemented`, and ADR 0054 lists the departure; WPF's menus
+  get no such items from Windows, and `R075_` checks the definition.
+- **Not closed here.** R-011's Go To greyed by Word Wrap waits for stage 14, which can turn it on. The context menu greys Select All in an empty text too, by Windows' edit control's
   rule, not measured in Notepad.

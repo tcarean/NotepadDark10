@@ -20,9 +20,10 @@ an About window with its own copyright, and large files, up to 4 GiB. "As Notepa
 "string N" is the text of that file's Strings table with that ID, with "Notepad" replaced as R-003
 says; "(to measure)" marks a fact of Notepad that file's "To measure" list holds, measured before
 it is built. Behaviour this file does not specify is Notepad's, and a difference from Notepad not
-listed in ADR 0042, ADR 0045, ADR 0047, ADR 0049, ADR 0050 or ADR 0052 is a bug. Why the copy
-departs from Notepad where it does is in those six records (ADR 0045 adds two departures to ADR
-0042's list, ADR 0047 one, ADR 0049 two, ADR 0050 three, ADR 0052 one); the platform is ADR 0041, the licence ADR 0043.
+listed in ADR 0042, ADR 0045, ADR 0047, ADR 0049, ADR 0050, ADR 0052 or ADR 0054 is a bug. Why the
+copy departs from Notepad where it does is in those seven records (ADR 0045 adds two departures to
+ADR 0042's list, ADR 0047 one, ADR 0049 two, ADR 0050 three, ADR 0052 one, ADR 0054 one); the
+platform is ADR 0041, the licence ADR 0043.
 
 ### How the figures are measured
 
@@ -62,7 +63,7 @@ reference") and is measured by a validation case before its requirement is `impl
 | R-010 | accepted | Every key of Notepad's accelerator tables except F1, and every key of its text area (`docs/notepad-reference.md`, "Accelerators"), does what it does in Notepad, whatever the keyboard layout; Ctrl with the mouse wheel zooms (R-045). Example: Ctrl+W closes the window as Exit does, with the save prompt first when there are changes; Ctrl+Numpad 0 restores the zoom to 100 %. |
 | R-011 | accepted | Menu items are enabled and checked as in Notepad (`docs/notepad-reference.md`, "Enabled and checked"). Example: with `alpha` selected, Cut, Copy, Delete and Search with Bing are enabled; with Word Wrap on, Go To is grey; with an empty text, Find, Find Next and Find Previous are grey and Replace is enabled. |
 | R-012 | implemented | Right-click, Shift+F10 and the Menu key in the text area open a context menu with `&Undo`, `Cu&t`, `&Copy`, `&Paste`, `&Delete` and `Select &All`, in Notepad's order and groups, enabled as in Notepad's context menu (`docs/notepad-reference.md`, "Enabled and checked"): unlike the Edit menu, it greys Select All when the whole text is selected; Notepad's right-to-left reading order and Unicode control character items are left out (ADR 0042); it has no `Search with Bing...`, as Notepad's has none. Example: right-clicking with `beta` selected shows Cut enabled; with nothing selected, Cut is grey; after Ctrl+A, Select All is grey. |
-| R-075 | draft | The text area's context menu leaves out the items Windows adds to Notepad's when an input method is installed, `Open IME` and `Reconversion` (measured on the reference machine; a departure no ADR lists yet). Example: with the Japanese input method installed, right-clicking the text area shows no `Open IME`. |
+| R-075 | implemented | The text area's context menu leaves out the items Windows adds to Notepad's when an input method is installed, `Open IME` and `Reconversion` (measured on the reference machine; a departure, ADR 0054). Example: with the Japanese input method installed, right-clicking the text area shows no `Open IME`. |
 
 ## Themes
 
