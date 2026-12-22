@@ -216,8 +216,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        // No keyboard layout makes Ctrl+Tab a character and no accelerator takes it, so it does
-        // nothing in Notepad; left untaken, WPF would move the keyboard to the menu bar.
+        // No keyboard layout here makes Ctrl+Tab a character and no accelerator of Notepad's takes
+        // it, so Notepad's edit control gets nothing to do (not measured in Notepad: the
+        // reference's "To measure"); left untaken, WPF would move the keyboard to the menu bar.
         Key key = e.Key == Key.System ? e.SystemKey : e.Key;
         ModifierKeys held = e.KeyboardDevice.Modifiers;
         e.Handled = key == Key.F1

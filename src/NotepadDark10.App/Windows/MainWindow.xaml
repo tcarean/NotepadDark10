@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 <!-- Notepad's window: the menu bar, the text area with its bars, the status bar. The menus are
-     built in code from Core's MenuDefinition; text is drawn as GDI draws it (Display). -->
+     built in code from Core's MenuDefinition; text is drawn as GDI draws it (Display). An arrow
+     the text area leaves (Ctrl+Alt+Up, AltGr+Down) keeps the keyboard in it, where WPF would
+     move the keyboard to the menu bar. -->
 <Window x:Class="NotepadDark10.App.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,6 +29,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     <DockPanel LastChildFill="True">
         <Menu x:Name="MenuBar" DockPanel.Dock="Top" />
         <controls:StatusStrip x:Name="Status" DockPanel.Dock="Bottom" />
-        <controls:TextAreaHost x:Name="TextHost" />
+        <controls:TextAreaHost x:Name="TextHost" KeyboardNavigation.DirectionalNavigation="Contained" />
     </DockPanel>
 </Window>

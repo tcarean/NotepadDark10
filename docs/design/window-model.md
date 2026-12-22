@@ -65,11 +65,14 @@ and the maps of long lines change the line and the column without an edit.
   (`ContextMenuOpening`); a click executes the item's command.
 - `PreviewKeyDown` gives every key to `PressKey` before the text area sees it, as Notepad's
   accelerators come first, and takes F1, which does nothing (R-009). It takes Ctrl+Tab and
-  Ctrl+Shift+Tab too, which do nothing in Notepad, where no keyboard layout makes them a
-  character and no accelerator takes them: the text area leaves them (stage 05), and WPF would
-  move the keyboard to the menu bar, whose letters would then run its commands. A key with Alt
-  comes as `Key.System`, its key in `SystemKey`. While a menu has the keyboard the keys are the
-  menu's.
+  Ctrl+Shift+Tab too, which no keyboard layout here makes a character and no accelerator of
+  Notepad's takes, so that they do nothing (not measured in Notepad: the reference's "To
+  measure"): the text area leaves them (stage 05), and WPF would move the keyboard to the menu
+  bar, whose letters would then run its commands. The arrows the text area leaves, with Ctrl
+  and Alt (AltGr), WPF would move the keyboard by too, up or down to the menu bar: the text
+  area's host keeps them inside it (`KeyboardNavigation.DirectionalNavigation` `Contained`). A
+  key with Alt comes as `Key.System`, its key in `SystemKey`. While a menu has the keyboard the
+  keys are the menu's.
   The text area still takes Ctrl+A, C, V, X and Z itself (`TextArea.Press`), as stage 05 built
   it, for a text area hosted alone; in the window they never reach it.
 - The context menu opens where WPF puts it after a right-click, at the mouse; after Shift+F10 or
@@ -86,7 +89,9 @@ and the maps of long lines change the line and the column without an edit.
 - A tilt of the wheel comes as `WM_MOUSEHWHEEL`, for which WPF raises no event: the window
   gives it to `TextArea.Tilt` while the mouse is over the text area or its scroll bars, which
   are Notepad's edit control, and the text scrolls across by Windows' characters a notch
-  (`SPI_GETWHEELSCROLLCHARS`, 3), whole notches at a time, as the vertical wheel scrolls.
+  (`SPI_GETWHEELSCROLLCHARS`), whole notches at a time, as the vertical wheel scrolls. The
+  setting is 3 on the reference machine, where Notepad's scrolled 3; that Notepad follows
+  another setting is not measured (the reference's "To measure").
 - The status bar's grip sizes the window: the window answers `WM_NCHITTEST` over the grip with
   `HTBOTTOMRIGHT`, as a Win32 status bar's grip makes Windows do, while the bar shows and the
   window is not maximised.

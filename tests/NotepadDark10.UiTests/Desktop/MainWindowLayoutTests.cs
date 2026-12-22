@@ -279,6 +279,7 @@ public class MainWindowLayoutTests
 
         input.Type(new string('x', 200));
         input.Press(0x24); // Home
+        input.Settle();
         Assert.Equal(0, across.Current.Value);
         input.Tilt(point, 120);
         Assert.Equal(24, across.Current.Value);

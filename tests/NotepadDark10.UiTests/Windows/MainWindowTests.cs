@@ -155,8 +155,8 @@ public class MainWindowTests
     }
 
     /// <summary>
-    /// Ctrl+Tab and Ctrl+Shift+Tab do nothing, as in Notepad, where no keyboard layout makes them a
-    /// character and no accelerator takes them; left untaken, WPF would move the keyboard to the menu bar.
+    /// Ctrl+Tab and Ctrl+Shift+Tab do nothing: no keyboard layout makes them a character and no
+    /// accelerator of Notepad's takes them; left untaken, WPF would move the keyboard to the menu bar.
     /// </summary>
     [Fact]
     public void R010_CtrlTab_IsTaken_AndChangesNothing()
@@ -170,6 +170,45 @@ public class MainWindowTests
             Assert.True(stage.Press(Key.Tab, ModifierKeys.Control | ModifierKeys.Shift));
 
             Assert.Equal((1L, 1L), (stage.Window.Model.Editor.Document.Length, stage.Window.Model.Editor.SelectionEnd));
+        });
+    }
+
+    /// <summary>
+    /// The arrows the text area leaves, as Ctrl+Alt+Up and AltGr+Down, keep the keyboard in it:
+    /// WPF moves it by them, and would move it to the menu bar.
+    /// </summary>
+    [Fact]
+    public void R010_TheArrowsTheTextAreaLeaves_KeepTheKeyboardInIt()
+    {
+        Ui.Run(() =>
+        {
+            using Stage stage = new();
+            using HwndSource shown = new(new HwndSourceParameters("MainWindowTests") { WindowStyle = 0 });
+            FrameworkElement content = (FrameworkElement)stage.Window.Content;
+            stage.Window.Content = null;
+
+            // The window's own ways of moving the keyboard, on the root that holds its content now.
+            foreach (DependencyProperty mode in new[] { KeyboardNavigation.DirectionalNavigationProperty, KeyboardNavigation.TabNavigationProperty, KeyboardNavigation.ControlTabNavigationProperty })
+            {
+                content.SetValue(mode, stage.Window.GetValue(mode));
+            }
+
+            (content.Width, content.Height) = (784, 561);
+            shown.RootVisual = content;
+            content.UpdateLayout();
+            try
+            {
+                UIElement area = stage.Window.TextHost.TextArea;
+                foreach (FocusNavigationDirection direction in new[] { FocusNavigationDirection.Up, FocusNavigationDirection.Down, FocusNavigationDirection.Left, FocusNavigationDirection.Right })
+                {
+                    DependencyObject? next = area.PredictFocus(direction);
+                    Assert.True(next is null || ReferenceEquals(next, area), $"{direction}: {next}");
+                }
+            }
+            finally
+            {
+                shown.RootVisual = null;
+            }
         });
     }
 
