@@ -127,3 +127,15 @@ App:
   a `Settle()` between the two it passed twice. Not changed (the rule "No test edited to pass"). The other
   12 desktop tests are green on this stage's code.
 - **Not done:** Ctrl+C in a message box, which copies its text in Windows' (stage 20).
+- **The review loop** (2026-12-22, two rounds). The first, on the whole diff, found that a held file which
+  could no longer be read left the view on the old text after an edit, New or Open, and could end the
+  program (R-078); that an open dialog held the end of the session with nothing to save (R-026); that a
+  file error while the window closes would close it, its changes lost; and that Ctrl+S on a read-only ANSI
+  file asked string 27 before Save As. Each was fixed after a red test. The second, on those fixes, found
+  nothing above low; its two wrong sentences and a test that asked the wrong question were corrected,
+  unreviewed. The desktop tests ran again: 12 of 13 green, the tilt red as above.
+- **Low findings left as they are:** `CanWrite` asks the disk on the UI thread for a large ANSI text too, so
+  a share that does not answer freezes the window; `App.OnSessionEnding` has no guard as `OnClosing` has
+  against a file that fails just after its save; in a folder that takes no new file string 27 still comes
+  before Save As; a large file being opened holds the end of the session though nothing has changed; a
+  large file opened through a symbolic link is read on the UI thread (`LengthOf` gives the link's 0).

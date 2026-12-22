@@ -85,10 +85,11 @@ only on its true.
   move while the new file's lines are not counted yet.
 - **What fails.** On opening: string 8, string 26 when Windows denies access, else Windows' text for the
   error. On saving: string 7 for a file over 4 GiB; for any other failure of Ctrl+S but a full disk, Save
-  As on the file's name with no message, and before string 27 asks anything (`DocumentSaver.CanWrite`);
-  once the name is chosen, and on a full disk, string 26 or Windows' text (R-030, ADR 0055). An error
-  without a code of Windows' shows string 1 or 14, as the text of code 0 says that all went well. Memory
-  that runs out in the work shows string 7, and the text stays.
+  As on the file's name with no message; once the name is chosen, and on a full disk, string 26 or
+  Windows' text (R-030, ADR 0055). Save As comes before string 27 asks when Windows tells at once that
+  the file cannot be written (`DocumentSaver.CanWrite`), and after it when only the save finds out, as in
+  a folder that takes no new file. An error without a code of Windows' shows string 1 or 14, as the text
+  of code 0 says that all went well. Memory that runs out in the work shows string 7, and the text stays.
 - **A file that can no longer be read** while it shows, which only a held one can be (R-059), meets the
   program in three places. A layout pass that cannot read keeps what was drawn and tells once
   (`TextArea.ReadFailed`), after the pass, since no window may open during it. A key or a command throws up

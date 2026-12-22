@@ -886,7 +886,7 @@ public sealed class FileFlowTests : IDisposable
         public SaveAnswer Ask(string name)
         {
             Asked++;
-            Second = Asked == 1 && Model!.RequestClose();
+            Second = Asked == 1 && Model!.RequestSessionEnd();
             return SaveAnswer.Cancel;
         }
     }

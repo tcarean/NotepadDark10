@@ -159,7 +159,12 @@ public static class DocumentSaver
 
     /// <summary>Whether a save to a file would begin, as far as Windows tells before anything is written.</summary>
     /// <param name="path">The file's path.</param>
-    /// <returns>False when <see cref="Save"/> would give an error of the file before it writes.</returns>
+    /// <returns>
+    /// False when the folder is gone or the user may not write or replace the file. True still for a
+    /// file only the save itself finds it cannot put in place: in a folder that takes no new file,
+    /// with permissions that cannot be kept, or held by a reader that shares no deletes (ADR 0049,
+    /// ADR 0050).
+    /// </returns>
     internal static bool CanWrite(string path)
     {
         try
