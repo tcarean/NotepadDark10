@@ -73,6 +73,13 @@ sequence it cuts is invalid rather than incomplete.
   the run into the source only when it reaches the chunk's start (`LastDoubleByteBreak`), so a
   long run is walked once.
 
+Both ANSI codecs encode through `LookAlikeFallback`: a character the code page cannot hold becomes the one
+Windows' `WideCharToMultiByte` gives in its place, or `?` (ADR 0056). It asks the framework's own code
+page for each of the 65,536 units, once, when the first such character comes, and adds from a table the
+few Windows gives and the framework does not: 28 in the single-byte pages, two in 932. A character is
+lost, for string 27, when it does not read back as itself (`DocumentSaver.HasCharactersAnsiCannotHold`),
+which is what Windows' flag `WC_NO_BEST_FIT_CHARS` tells Notepad.
+
 `TextEncodingKinds.DisplayName` gives strings 32 to 35 and 58.
 
 ## Auto-Detect
@@ -86,6 +93,10 @@ of the file's size, since an odd size alone makes `IsTextUnicode` say no and it 
 first 512 bytes, and the UTF-8 check stops at the last boundary. The App's
 `WindowsTextUnicodeTest` calls `IsTextUnicode` with every test (`-1`), through
 `Interop/Advapi32.cs`.
+
+An encoding given, by the Open dialog's list or a switch of the command line, is the file's whatever its
+bytes (`FileOpener.Given`). A mark is left out only when it is that encoding's own: in `UTF-8`, which has
+none, `EF BB BF` is text, as in Notepad.
 
 ## The index
 

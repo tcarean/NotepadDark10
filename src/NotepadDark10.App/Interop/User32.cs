@@ -96,6 +96,12 @@ internal static partial class User32
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool MessageBeep(uint type);
 
+    /// <summary>Windows' <c>SetActiveWindow</c>: makes a window the program's active one, in front only when the program is.</summary>
+    /// <param name="window">The window.</param>
+    /// <returns>The one active before.</returns>
+    [LibraryImport("user32.dll")]
+    public static partial nint SetActiveWindow(nint window);
+
     /// <summary>Windows' <c>DestroyIcon</c>.</summary>
     /// <param name="icon">An icon made for the caller.</param>
     /// <returns>Whether it worked.</returns>

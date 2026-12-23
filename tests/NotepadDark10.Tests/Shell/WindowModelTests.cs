@@ -622,6 +622,10 @@ public class WindowModelTests
         public void OpenUrl(string address) => Opened.Add(address);
 
         public void StartNewWindow() => NewWindows++;
+
+        public void AddToRecentFiles(string path)
+        {
+        }
     }
 
     /// <summary>A clock that stands still.</summary>

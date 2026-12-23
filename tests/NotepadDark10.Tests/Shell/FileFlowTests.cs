@@ -228,7 +228,7 @@ public sealed class FileFlowTests : IDisposable
         Assert.Equal("abc", File.ReadAllText(In("a.txt")));
     }
 
-    /// <summary>String 27, with OK: saved, each character ANSI cannot hold as a question mark.</summary>
+    /// <summary>String 27, with OK: saved, each character ANSI cannot hold as the one Windows gives in its place, or a question mark (ADR 0056).</summary>
     [Fact]
     public void R025_SavingInAnsi_WhatAnsiCannotHold_Asks_AndOkSaves()
     {
@@ -240,7 +240,43 @@ public sealed class FileFlowTests : IDisposable
         model.Execute(CommandId.Save);
 
         Assert.Equal(Messages.LosesUnicode(In("ro.txt")), files.Messages.Single(), MessageComparer.Instance);
-        Assert.Equal([(byte)'?', 0xEE, (byte)'?'], File.ReadAllBytes(In("ro.txt")));
+        Assert.Equal([(byte)'a', 0xEE, (byte)'?'], File.ReadAllBytes(In("ro.txt")));
+    }
+
+    /// <summary>
+    /// The window shows the text as it was saved even when the file cannot be read again by then:
+    /// another program holds it, or has written it since.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void R025_AfterOkInString27_TheWindowShowsWhatWasSaved_WhateverBecomesOfTheFile(bool held)
+    {
+        FileStream? other = null;
+        files.Save = files.Save with
+        {
+            Before = stage =>
+            {
+                if (stage == SaveStage.Reopen && held)
+                {
+                    other = new FileStream(In("ro.txt"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                }
+                else if (stage == SaveStage.Reopen)
+                {
+                    File.WriteAllText(In("ro.txt"), "another text");
+                }
+            },
+        };
+        WindowModel model = NewWindow();
+        model.Editor.TypeText("\u0103\u00EE\u0219");
+        files.SaveAsAnswers.Enqueue(new SaveAsChoice(In("ro.txt"), TextEncodingKind.Ansi));
+        files.MessageAnswers.Enqueue(MessageButton.Ok);
+
+        model.Execute(CommandId.Save);
+
+        other?.Dispose();
+        Assert.Equal(("ro.txt" + Title, "a\u00EE?"), (model.Title, Docs.Text(model.Editor.Document)));
+        Assert.Equal((3L, false, false), (model.Editor.Caret, model.Editor.CanUndo, model.HasChanges));
     }
 
     /// <summary>R-073's example: Cancel in string 27 shows nothing more and makes no file.</summary>
@@ -1125,6 +1161,10 @@ public sealed class FileFlowTests : IDisposable
         public void OpenUrl(string address) => throw new InvalidOperationException();
 
         public void StartNewWindow() => throw new InvalidOperationException();
+
+        public void AddToRecentFiles(string path)
+        {
+        }
     }
 
     private sealed class NoClock : IClock

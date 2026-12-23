@@ -17,10 +17,12 @@
 
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 using NotepadDark10.App.Services;
 using NotepadDark10.App.Windows;
 using NotepadDark10.Core.Editing;
@@ -232,6 +234,59 @@ public class MainWindowTests
         }
     }
 
+    /// <summary>
+    /// Files dropped on the text open the first of them once the drop is over: the program they come
+    /// from waits for the drop to be answered, and the save prompt would hold it.
+    /// </summary>
+    [Fact]
+    public void R024_FilesDroppedOnTheText_OpenTheFirst_AfterTheDrop()
+    {
+        string folder = Directory.CreateTempSubdirectory("NotepadDark10.UiTests.").FullName;
+        string first = Path.Combine(folder, "first.txt");
+        File.WriteAllText(first, "first");
+        File.WriteAllText(Path.Combine(folder, "second.txt"), "second");
+        try
+        {
+            Ui.Run(() =>
+            {
+                using Stage stage = new();
+                DataObject dropped = new(DataFormats.FileDrop, new[] { first, Path.Combine(folder, "second.txt") });
+
+                Assert.Equal(DragDropEffects.Copy, stage.Drag(DragDrop.DragOverEvent, dropped));
+                stage.Drag(DragDrop.DropEvent, dropped);
+                Assert.Equal("Untitled - Notepad Dark for Windows 10", stage.Window.Title);
+
+                stage.Window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Assert.Equal("first.txt - Notepad Dark for Windows 10", stage.Window.Title);
+            });
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>Text, and files while a dialog shows, are not taken: the mouse says so. A file is never moved, which would have Explorer delete it.</summary>
+    [Fact]
+    public void R024_OnlyFiles_AndOnlyWhenTheWindowIsFree_AreTaken()
+    {
+        Ui.Run(() =>
+        {
+            using Stage stage = new();
+            string[] dragged = [@"C:\Notes\list.txt"];
+            DataObject file = new(DataFormats.FileDrop, dragged);
+            DragDropEffects? meanwhile = null;
+            stage.Files.WhileOpenShows = () => meanwhile = stage.Drag(DragDrop.DragOverEvent, file);
+
+            stage.Window.Model.Execute(CommandId.Open);
+
+            Assert.Equal(DragDropEffects.None, meanwhile);
+            Assert.Equal(DragDropEffects.None, stage.Drag(DragDrop.DragOverEvent, new DataObject(DataFormats.UnicodeText, "text")));
+            Assert.Equal(DragDropEffects.Link, stage.Drag(DragDrop.DragOverEvent, file, DragDropEffects.Move | DragDropEffects.Link));
+            Assert.Equal(DragDropEffects.None, stage.Drag(DragDrop.DragOverEvent, file, DragDropEffects.Move));
+        });
+    }
+
     [Fact]
     public void R009_F1_IsTaken_AndChangesNothing()
     {
@@ -409,6 +464,23 @@ public class MainWindowTests
             return down.Handled;
         }
 
+        /// <summary>Raises an event of a drag over the text area, as WPF does; it lets no one else make its arguments.</summary>
+        /// <returns>What the window lets be done with what is dragged.</returns>
+        public DragDropEffects Drag(RoutedEvent what, IDataObject data, DragDropEffects allowed = DragDropEffects.All)
+        {
+            UIElement target = Window.TextHost.TextArea;
+            DragEventArgs args = (DragEventArgs)Activator.CreateInstance(
+                typeof(DragEventArgs),
+                BindingFlags.Instance | BindingFlags.NonPublic,
+                binder: null,
+                [data, DragDropKeyStates.None, allowed, target, default(Point)],
+                culture: null)!;
+            args.RoutedEvent = what;
+            args.Effects = allowed;
+            target.RaiseEvent(args);
+            return args.Effects;
+        }
+
         public void Dispose()
         {
             if (!closed)
@@ -430,6 +502,10 @@ public class MainWindowTests
         public void OpenUrl(string address) => Opened.Add(address);
 
         public void StartNewWindow() => NewWindows++;
+
+        public void AddToRecentFiles(string path)
+        {
+        }
     }
 
     /// <summary>A save prompt that gives the answer set, and a runner, message boxes and dialogs that record what they were asked.</summary>

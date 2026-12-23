@@ -17,13 +17,14 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using NotepadDark10.App.Interop;
 using NotepadDark10.Core.Shell;
 
 namespace NotepadDark10.App.Services;
 
 /// <summary>
-/// Windows' shell: the default browser, and the program started again. What Windows fails to
-/// start is left at that: the window stays, with its text.
+/// Windows' shell: the default browser, the program started again, and the recent files. What
+/// Windows fails to start is left at that: the window stays, with its text.
 /// </summary>
 /// <param name="program">The program New Window starts; null when its path is not known.</param>
 public sealed class ShellService(string? program) : IShell
@@ -49,6 +50,9 @@ public sealed class ShellService(string? program) : IShell
             Start(new ProcessStartInfo(program) { UseShellExecute = false });
         }
     }
+
+    /// <inheritdoc/>
+    public void AddToRecentFiles(string path) => Shell32.AddToRecentFiles(path);
 
     /// <summary>
     /// Starts a process and lets it run; a failure to start it (no browser for the address, the

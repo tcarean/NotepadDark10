@@ -127,7 +127,7 @@ holds too; a full disk it leaves to the save.
 | --- | --- |
 | anything up to the replace | the target untouched, the new file deleted, a held file held as before; the new file is deleted also when somebody took the target away meanwhile, being no whole text |
 | `ReplaceFile` with the target gone (its error 1176) | the new file, whole by then, is moved to the target's name; if that fails too, it is kept, being the only copy |
-| opening the saved file afterwards, or the memory for it or for the undo copy | the save stands; the text goes on over its old bytes, with its undo step, and nothing holds the new file |
+| opening the saved file afterwards, or the memory for it or for the undo copy | the save stands; the text goes on over its old bytes, with its undo step, and nothing holds the new file; but a text that lost characters, of up to 256 MiB, is made anew when the file cannot be opened ("After the save") |
 
 ### The permissions
 
@@ -166,7 +166,11 @@ users let in.
 
 ## After the save
 
-A text read whole whose file is at most 256 MiB goes on as it is, with its undo step. Otherwise
+A text read whole whose file is at most 256 MiB goes on as it is, with its undo step. A text that lost
+characters in ANSI (`SaveRequest.LosesCharacters`) is read anew whatever its size, by the same way as
+below but without its undo step, so that the window shows what the file holds (ADR 0056); should another
+program hold the file by then, or have written it, `OpenSaved` makes the bytes anew from the text, up to
+256 MiB. Otherwise
 `ReadFrom` opens the saved file as R-059 says, checks by its size and time that it is the one
 written, and makes a new document over it. The time is read right after the replace, not before:
 `ReplaceFile` copies the target's named streams, as a download's `Zone.Identifier`, into the new

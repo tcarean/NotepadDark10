@@ -34,6 +34,12 @@ public sealed record SaveRequest(TextDocument Document, string Path, TextEncodin
     /// <summary>The start of the line at the top of the view, whose place in the saved text the view goes on from.</summary>
     public long ViewTop { get; init; }
 
+    /// <summary>
+    /// Whether the encoding cannot hold all of the text and the user agreed to lose the rest: the text
+    /// is then read anew from the saved file, and nothing is left to undo (R-025).
+    /// </summary>
+    public bool LosesCharacters { get; init; }
+
     /// <summary>The edit Undo reverts, or null.</summary>
     internal UndoStep? Undo { get; init; }
 }

@@ -167,17 +167,15 @@ public static class FileOpener
         }
     }
 
-    /// <summary>The encoding given, skipping a byte order mark only when it is that encoding's own.</summary>
+    /// <summary>
+    /// The encoding given, skipping a byte order mark only when it is that encoding's own: in
+    /// <c>UTF-8</c>, which has none, one is text, as in Notepad.
+    /// </summary>
     /// <param name="kind">The encoding given.</param>
     /// <param name="examined">The file's first bytes.</param>
     /// <returns>The encoding and the mark to skip.</returns>
     private static EncodingDetection Given(TextEncodingKind kind, ReadOnlySpan<byte> examined)
     {
-        if (kind is TextEncodingKind.Utf8 or TextEncodingKind.Utf8Bom && examined.StartsWith(TextEncodingKind.Utf8Bom.Mark()))
-        {
-            return new(TextEncodingKind.Utf8Bom, 3);
-        }
-
         ReadOnlySpan<byte> mark = kind.Mark();
         return new(kind, !mark.IsEmpty && examined.StartsWith(mark) ? mark.Length : 0);
     }

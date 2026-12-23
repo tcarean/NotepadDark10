@@ -4,12 +4,13 @@
 `src/NotepadDark10.App/Windows/MainWindow.xaml`, `src/NotepadDark10.App/Windows/MainWindow.xaml.cs`,
 `src/NotepadDark10.App/Controls/StatusStrip.cs`, `src/NotepadDark10.App/Themes/Controls/Menus.xaml`,
 `src/NotepadDark10.App/Themes/Controls/ScrollBars.xaml`, `src/NotepadDark10.App/Themes/MenuPlacement.cs`,
-`src/NotepadDark10.App/Services/ShellService.cs`, `src/NotepadDark10.App/Services/SystemClock.cs`,
-`src/NotepadDark10.App/Services/DispatcherRunner.cs` and `src/NotepadDark10.App/Services/StockFileDialogs.cs`.
+`src/NotepadDark10.App/Services/ShellService.cs`, `src/NotepadDark10.App/Services/SystemClock.cs`
+and `src/NotepadDark10.App/Services/DispatcherRunner.cs`.
 
-The window around the text area: its menus, keys, status bar and commands, and the opening, saving
-and closing of files. Stages 07 and 08 of the plan built it on the text area (`text-area.md`) and the
-editing model (`editing.md`); its message boxes and save prompt are in `app-windows.md`. What
+The window around the text area: its menus, keys, status bar and commands, the opening, saving
+and closing of files, and the program's start. Stages 07 to 09 of the plan built it on the text area
+(`text-area.md`) and the editing model (`editing.md`); its message boxes and save prompt are in
+`app-windows.md`, Windows' Open and Save As dialogs in `file-dialogs.md`. What
 Notepad does, which it copies, is in `docs/notepad-reference.md`: "Menus", "Accelerators", "Enabled
 and checked", "Strings", "Files", and "Main window and text area" for the sizes and colours.
 
@@ -17,8 +18,8 @@ and checked", "Strings", "Files", and "Main window and text area" for the sizes 
 
 `WindowModel` is the window without a window, on the UI thread. It makes the `Editor` and the
 `EditorView` of its text, the view in the font the App gives it first, and reaches the outside
-through `WindowServices`: the clipboard (`IClipboard`, the editing model's), the browser and the
-program started again (`IShell`), the time (`IClock`), the user's region, the message boxes
+through `WindowServices`: the clipboard (`IClipboard`, the editing model's), the browser, the
+program started again and the recent files (`IShell`), the time (`IClock`), the user's region, the message boxes
 (`IMessageBoxes`) and what the files need (`FileServices`). The App gives Windows' and its own
 (`WpfClipboard`, `ShellService`, `SystemClock`, the current culture, `WindowBoxes`), made for the
 window they open over; the tests give fakes.
@@ -105,9 +106,41 @@ The end of the session comes to `App.OnSessionEnding`, which asks the window (`C
 model's `RequestSessionEnd`). After a yes WPF shuts the program down and closes the window, whose
 `OnClosing` must not ask again.
 
-`StockFileDialogs` stands in for stage 09's: WPF's dialogs, which have no Encoding list, ask in a box of
-WPF's own whether to replace a file, where Notepad's ask in Windows' `Confirm Save As`, and answer
-themselves for a file another program holds.
+- **After OK in string 27** the save says so (`SaveRequest.LosesCharacters`), and the text comes back read
+  anew from the file, as it was saved (`editing.md`, "After the save"; ADR 0056).
+- **A dropped file** (`OpenPath`) is one more flow. The window takes files alone, and only while no flow is
+  under way (`TakesFiles`), and offers a copy or a link: after a move Explorer would delete the file. It
+  opens the first file once the drop is answered (`Dispatcher.BeginInvoke`): Explorer waits for the
+  answer, and the save prompt would hold it. WPF cuts a dropped path at 260 characters, which Explorer does
+  not give, but another program may: such a file is then not found.
+- **Recent files.** Every file that shows goes to `IShell.AddToRecentFiles` (R-079), whichever way it
+  came; a file saved under a new name was added by the Save As dialog.
+- **A file that starts with `.LOG`** gets the time and date in the same place (`ShowOrTell`), as text typed at
+  its end (R-081): so Undo, the `*` and the save prompt need nothing of their own. `SaveTo` does the same after
+  a save that lost characters, once the text read anew is in the window, and puts the selection back.
+
+## The start
+
+`App.OnStartup` parses the command line, shows the window and then gives it the request
+(`WindowModel.StartWith`): string 2 and the errors stand over the window, as Notepad's do. A small file is
+read before the window is first drawn, so no `Untitled` flashes. A request to print ends the program at
+once until stage 18.
+
+The line is Windows' own (`Kernel32.GetCommandLine`). `Environment.CommandLine` is put together again from
+the arguments: two spaces in a path become one, and its quotes are gone.
+
+- `CommandLine.Parse` takes the line apart as Notepad does, without touching a file: a switch is its
+  letters, whatever follows; what is not understood is a path.
+- `PathAtStart` makes a path whole when it names a folder and stood without quotes, and adds `.txt` to one
+  without an extension when there is no such file. `HasExtension` sees what Windows' `PathFindExtension`
+  does, which `Path.GetExtension` does not: `a.` has one, `a.b c` has none.
+- Only error 2, the file missing in a folder that is there, asks string 2. Cancel closes the window
+  after the flow has ended, during which it would refuse to.
+- String 2 and the errors of the start name the path as typed; the file itself is opened by its name as the
+  disk has it (`NameOnDisk`), as every file is, and the title and the save prompt show that.
+- The path as it was typed decides the name Save As offers (`typedPath`): the dialog is given the file by
+  it, and Windows finds none by `C:/a.txt`, so that none is offered, as in Notepad (`NameToOffer`). A path
+  without a folder is offered itself. Another text, or a Save As, forgets it.
 
 ## The view stays thin
 

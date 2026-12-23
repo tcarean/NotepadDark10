@@ -1,7 +1,7 @@
 # 0055. A save that fails while it writes says why
 
 Date: 2026-12-22
-Status: accepted 2026-12-22
+Status: accepted 2026-12-22; the list of departures superseded by 0056
 Supersedes: 0054 in part (the list of departures)
 
 ## Context

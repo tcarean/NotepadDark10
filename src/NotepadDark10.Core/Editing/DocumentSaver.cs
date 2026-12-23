@@ -300,8 +300,8 @@ public static class DocumentSaver
 
     /// <summary>A file's path with its name as the disk has it: ReplaceFile gives the new file the name it is called by, letter case included.</summary>
     /// <param name="file">The file's full path.</param>
-    /// <returns>The path; as given when the folder may not be listed, or lists no such name, as for a short name.</returns>
-    private static string AsOnDisk(string file)
+    /// <returns>The path; as given when the folder may not be listed, or lists no such name, as for a short name or a stream of a file.</returns>
+    internal static string AsOnDisk(string file)
     {
         string name = Path.GetFileName(file);
         EnumerationOptions every = new() { AttributesToSkip = 0, IgnoreInaccessible = false, MatchCasing = MatchCasing.CaseInsensitive };
@@ -318,8 +318,9 @@ public static class DocumentSaver
                 other = found;
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (FileOpener.IsFileError(e))
         {
+            // Also for a stream of a file, whose a:note the framework takes for a path on a drive.
             return file;
         }
 
@@ -484,7 +485,8 @@ public static class DocumentSaver
     /// <summary>
     /// The text read anew from the saved file, when the text read from a held file or the saved
     /// one is over the limit to be read whole (R-059): one piece, the places of the request
-    /// carried over, and the undo step when what it would put back is small enough to copy.
+    /// carried over, and the undo step when what it would put back is small enough to copy. So is a
+    /// text that lost characters, to show what was saved, without its undo step (R-025).
     /// </summary>
     /// <param name="request">What was saved.</param>
     /// <param name="path">The path the user gave.</param>
@@ -494,13 +496,14 @@ public static class DocumentSaver
     /// <param name="options">The sizes.</param>
     /// <returns>
     /// The text; null when it goes on over the bytes it has: nothing asks for more, the saved file
-    /// cannot be opened, memory runs out, or only those bytes keep the undo step exact.
+    /// cannot be opened and is not made anew (<see cref="OpenSaved"/>), memory runs out, or only those
+    /// bytes keep the undo step exact.
     /// </returns>
     private static SaveResult? ReadFrom(
         SaveRequest request, string path, string target, FileIdentity identity, EncodedTextWriter writer, SaveOptions options)
     {
         TextDocument before = request.Document;
-        if (before.File?.Held is null && identity.Length <= options.ReadWholeLimit)
+        if (!request.LosesCharacters && before.File?.Held is null && identity.Length <= options.ReadWholeLimit)
         {
             return null;
         }
@@ -508,8 +511,7 @@ public static class DocumentSaver
         FileText? file = null;
         try
         {
-            options.Before?.Invoke(SaveStage.Reopen);
-            file = Reopen(target, identity, request.Encoding, before.AnsiCodePage, options);
+            file = OpenSaved(request, target, identity, options);
             if (file is null)
             {
                 return null;
@@ -520,7 +522,7 @@ public static class DocumentSaver
             long caret = reader.CharacterStart(writer.Positions[0]);
             long anchor = reader.CharacterStart(writer.Positions[1]);
             UndoStep? undo = null;
-            if (request.Undo is { } step && step.Removed.Length <= options.MaxUndoCopy)
+            if (!request.LosesCharacters && request.Undo is { } step && step.Removed.Length <= options.MaxUndoCopy)
             {
                 // Two invalid halves an edit brought together are one character in the file, and the
                 // step begins or ends inside it.
@@ -569,6 +571,41 @@ public static class DocumentSaver
             // The text is saved; only its source stays the old one.
             return null;
         }
+    }
+
+    /// <summary>
+    /// The saved file, opened again. A text that lost characters must show as it was saved (R-025): when
+    /// another program holds the file or has written it since, its bytes are made anew from the text.
+    /// </summary>
+    /// <param name="request">What was saved.</param>
+    /// <param name="target">The file written.</param>
+    /// <param name="identity">The file as it was written.</param>
+    /// <param name="options">The limit to be read whole, over which no bytes are made anew.</param>
+    /// <returns>The file, its scan not started; null when another program wrote it since and its bytes are not made anew.</returns>
+    /// <exception cref="IOException">The file cannot be opened.</exception>
+    /// <exception cref="UnauthorizedAccessException">The user may write the file and not read it.</exception>
+    private static FileText? OpenSaved(SaveRequest request, string target, FileIdentity identity, SaveOptions options)
+    {
+        int ansiCodePage = request.Document.AnsiCodePage;
+        bool canMakeAnew = request.LosesCharacters && identity.Length <= options.ReadWholeLimit;
+        try
+        {
+            options.Before?.Invoke(SaveStage.Reopen);
+            FileText? file = Reopen(target, identity, request.Encoding, ansiCodePage, options);
+            if (file is not null || !canMakeAnew)
+            {
+                return file;
+            }
+        }
+        catch (Exception e) when (canMakeAnew && FileOpener.IsFileError(e))
+        {
+            // The file is saved all the same.
+        }
+
+        byte[] all = new byte[identity.Length];
+        using MemoryStream stream = new(all);
+        new EncodedTextWriter(request.Document, request.Encoding, stream, [], wrote: null).Write();
+        return new FileText(new MemoryByteSource(all), TextCodec.For(request.Encoding, ansiCodePage), request.Encoding, request.Encoding.Mark().Length);
     }
 
     /// <summary>Opens the saved file as R-059 says: read whole and released, or held when it is large.</summary>

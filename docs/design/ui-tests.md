@@ -2,6 +2,7 @@
 
 **Covers:** `tests/NotepadDark10.UiTests/StaThread.cs`, `tests/NotepadDark10.UiTests/AppProcess.cs`,
 `tests/NotepadDark10.UiTests/DesktopInput.cs`, `tests/NotepadDark10.UiTests/Fixtures.cs`,
+`tests/NotepadDark10.UiTests/Desktop/FileDialogs.cs`,
 `tests/NotepadDark10.UiTests/Controls/TextAreaStage.cs`,
 `tests/NotepadDark10.UiTests/AssemblyInfo.cs`, `tests/NotepadDark10.UiTests/ValidationTests.cs` and `tests/NotepadDark10.UiTests/NotepadDark10.UiTests.csproj`.
 
@@ -46,7 +47,8 @@ needs the App's resources (the themes) makes it here, once, on this thread.
 
 ## AppProcess
 
-`AppProcess.Start(arguments)` starts the `NotepadDark10.exe` the build made, in the App's own
+`AppProcess.Start(line)` starts the `NotepadDark10.exe` the build made, the line after it on the command
+line as a test types it, quotes and spaces included, in the App's own
 output folder. The test project finds it without searching: a target in
 `NotepadDark10.UiTests.csproj`, run after the project references resolve, takes the App's
 `NotepadDark10.dll` from them and writes the path of the `.exe` beside it into the test assembly
@@ -60,8 +62,11 @@ Automation shows a top-level window of the process, and returns with it as `Main
 program that ends first, or shows nothing in time, fails the test and is killed.
 
 `WaitForDialog(title)` gives a window of the program over its main one, a box of its own or one of
-Windows' dialogs, which UI Automation shows under the window that owns it; `Press` and `PressWhenShown`
-press a button through UI Automation, so that a test takes the keyboard only for what it tests.
+Windows' dialogs, which UI Automation shows under the window that owns it; `Press` presses a button
+through UI Automation, so that a test takes the keyboard only for what it tests. `WaitForNewWindow`
+gives the process New Window started, with its window. `FileDialogs` puts a path in the name box of one
+of Windows' file dialogs and presses its button. It types the last character: a text only set there is not
+taken (`file-dialogs.md`), and a test once saved its file in the owner's Documents so.
 
 Disposing closes the program as its close button would (`CloseMainWindow`, a `WM_CLOSE`), answers
 the save prompt with Don't Save, kills the program and what it started if it is still running 5 s

@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+using System.Runtime.InteropServices;
 using System.Text;
 using NotepadDark10.Core.Text;
 using Xunit;
@@ -26,7 +27,7 @@ namespace NotepadDark10.Tests.Text;
 /// (docs/notepad-reference.md, "Encodings without a byte order mark"), sequences cut by the end of
 /// a span, and alignment to a character boundary.
 /// </summary>
-public class CodecTests
+public partial class CodecTests
 {
     private static readonly TextCodec Utf8 = TextCodec.For(TextEncodingKind.Utf8, 1252);
     private static readonly TextCodec Utf16LE = TextCodec.For(TextEncodingKind.Utf16LE, 1252);
@@ -264,6 +265,60 @@ public class CodecTests
         Assert.Equal(1, written);
     }
 
+    /// <summary>
+    /// What a code page cannot hold becomes the character Windows gives in its place, for every UTF-16
+    /// unit, and each half of a pair a question mark: the framework's own best fit misses some 30.
+    /// </summary>
+    [Theory]
+    [InlineData(874)]
+    [InlineData(932)]
+    [InlineData(936)]
+    [InlineData(949)]
+    [InlineData(950)]
+    [InlineData(1250)]
+    [InlineData(1251)]
+    [InlineData(1252)]
+    [InlineData(1253)]
+    [InlineData(1254)]
+    [InlineData(1255)]
+    [InlineData(1256)]
+    [InlineData(1257)]
+    [InlineData(1258)]
+    public void R025_EveryAnsiCodePage_EncodesEachCharacterAsWindowsDoes(int codePage)
+    {
+        TextCodec codec = TextCodec.Ansi(codePage);
+        byte[] ours = new byte[16];
+        byte[] windows = new byte[16];
+        List<string> differ = [];
+        for (int unit = 0; unit <= char.MaxValue; unit++)
+        {
+            string text = ((char)unit).ToString();
+            int size = codec.Encode(text, ours);
+            int expected = WideCharToMultiByte((uint)codePage, 0, text, 1, windows, windows.Length, 0, 0);
+            if (size != codec.GetByteCount(text) || !ours.AsSpan(0, size).SequenceEqual(windows.AsSpan(0, expected)))
+            {
+                differ.Add($"U+{unit:X4}");
+            }
+        }
+
+        Assert.Empty(differ);
+        Assert.Equal("a??b"u8.ToArray(), ours[..codec.Encode("a\U0001F600b", ours)]);
+        Assert.Equal(4, codec.GetByteCount("a\U0001F600b"));
+    }
+
+    /// <summary>
+    /// The size of a text in a single-byte code page is its length, found without asking what stands
+    /// in for each character: the index of what was typed counts it at every edit, 64 KiB at a time.
+    /// </summary>
+    [Fact]
+    public void ASingleByteCodePage_CountsAByteForEachUnit_WithoutEncoding()
+    {
+        SingleByteCodec codec = new(CodePagesEncodingProvider.Instance.GetEncoding(1252, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback)!);
+
+        Assert.Throws<EncoderFallbackException>(() => codec.Encode("\u043F", new byte[1]));
+        Assert.Equal(5, codec.GetByteCount("a\u043F\U0001F600b"));
+    }
+
     [Theory]
     [InlineData("61 0D 0A 62", 1, 2)]
     [InlineData("0A", 0, 0)]
@@ -299,4 +354,8 @@ public class CodecTests
         Assert.Equal(2, Utf8.CountChars(bytes.AsSpan(0, 3), 2, isEnd: true, out used));
         Assert.Equal(3, used);
     }
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int WideCharToMultiByte(
+        uint codePage, uint flags, string text, int length, [Out] byte[] bytes, int size, nint standIn, nint standInUsed);
 }

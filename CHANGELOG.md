@@ -58,8 +58,16 @@ versions follow [SemVer](https://semver.org/). The version number itself lives i
   A file that cannot be opened or saved shows what Notepad shows, string 26 or Windows' text for the
   error; a save that fails while it writes, as on a full disk, shows the real error, where Notepad
   shows the text of none (ADR 0055). Files over 16 MiB are
-  opened and saved while the window stays live. Open and Save As are Windows' dialogs without
-  Notepad's Encoding list for now. V-003 now measures the window's own Save (9.0 s).
+  opened and saved while the window stays live. V-003 now measures the window's own Save (9.0 s).
+- Notepad's Encoding list in Windows' Open and Save As dialogs, in the same place and with the same
+  items, and `.txt` added to a name as in Notepad (R-022, R-025, R-028). A file opens from the command
+  line, its path with quotes or without, with `/a` and `/w` for its encoding, and is offered to be created
+  when it does not exist (R-072; R-023 in part, printing being left); so does a file dropped on the window
+  (R-024). Each file opened joins Windows' recent files (R-079), and one that starts with `.LOG` gets the time
+  and date at its end, as in Notepad (R-081). Saving in ANSI a text ANSI cannot hold
+  writes the look-alikes Windows gives, `a` for `ă`, and the window then shows what was saved (R-025,
+  ADR 0056). Open examines the whole file for its encoding, where Notepad's goes by the first 1,024 bytes
+  (ADR 0057). R-021, R-073 and R-074 are complete.
 
 ### Changed
 

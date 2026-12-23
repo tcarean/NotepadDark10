@@ -62,20 +62,15 @@ internal sealed class AppProcess : IDisposable
         ?? throw new InvalidOperationException("The metadata NotepadDark10Exe has no value: see NotepadDark10.UiTests.csproj.");
 
     /// <summary>Starts the program and waits, up to 30 s, for its main window.</summary>
-    /// <param name="arguments">The command-line arguments, each passed as one argument.</param>
+    /// <param name="line">What follows the program on its command line, as typed.</param>
     /// <returns>The started program; dispose it to close it.</returns>
     /// <exception cref="InvalidOperationException">The program ended before it showed a window.</exception>
     /// <exception cref="TimeoutException">No window showed within 30 s; the program is killed.</exception>
-    public static AppProcess Start(params string[] arguments)
+    public static AppProcess Start(string line = "")
     {
         string appData = Path.Combine(Path.GetTempPath(), "NotepadDark10.UiTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(appData);
-        ProcessStartInfo info = new(ExePath) { UseShellExecute = false };
-        foreach (string argument in arguments)
-        {
-            info.ArgumentList.Add(argument);
-        }
-
+        ProcessStartInfo info = new(ExePath, line) { UseShellExecute = false };
         info.Environment["APPDATA"] = appData;
         Process process = Process.Start(info) ?? throw new InvalidOperationException($"{ExePath} did not start.");
         try
@@ -132,27 +127,40 @@ internal sealed class AppProcess : IDisposable
             new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
             new PropertyCondition(AutomationElement.NameProperty, button))).GetCurrentPattern(InvokePattern.Pattern)).Invoke();
 
-    /// <summary>Waits, up to 10 s, for a button in any window over the main one, and presses it: for a box whose title is that of the dialog under it.</summary>
-    /// <param name="button">The button's name.</param>
-    /// <exception cref="TimeoutException">None showed.</exception>
-    public void PressWhenShown(string button)
+    /// <summary>Waits, up to 10 s, for the main window's title.</summary>
+    /// <param name="title">The title.</param>
+    /// <exception cref="TimeoutException">It has another.</exception>
+    public void WaitForTitle(string title) =>
+        WaitFor(() => MainWindow.Current.Name == title, $"The window is titled \"{title}\"");
+
+    /// <summary>Waits, up to 10 s, for something to hold.</summary>
+    /// <param name="holds">Whether it does by now.</param>
+    /// <param name="what">What it is, for the error.</param>
+    /// <exception cref="TimeoutException">It does not.</exception>
+    public void WaitFor(Func<bool> holds, string what)
     {
-        AndCondition named = new(
-            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
-            new PropertyCondition(AutomationElement.NameProperty, button));
         Stopwatch waited = Stopwatch.StartNew();
-        while (waited.Elapsed < DialogTimeout)
+        while (!holds())
         {
-            if (MainWindow.FindFirst(TreeScope.Descendants, named) is { } found)
+            if (waited.Elapsed > DialogTimeout)
             {
-                ((InvokePattern)found.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-                return;
+                throw new TimeoutException($"Not so within {DialogTimeout.TotalSeconds} s: {what}. The window's title is \"{MainWindow.Current.Name}\".");
             }
 
             Thread.Sleep(50);
         }
+    }
 
-        throw new TimeoutException($"No button \"{button}\" showed within {DialogTimeout.TotalSeconds} s.");
+    /// <summary>Waits, up to 10 s, for the process New Window starts, and for its window.</summary>
+    /// <returns>The other program; dispose it too.</returns>
+    /// <exception cref="TimeoutException">None started.</exception>
+    public AppProcess WaitForNewWindow()
+    {
+        Process? started = null;
+        WaitFor(
+            () => (started ??= Process.GetProcessesByName(process.ProcessName).FirstOrDefault(p => p.Id != process.Id && p.StartTime > process.StartTime)) is not null,
+            "a second process runs");
+        return new AppProcess(started!, appData, WaitForMainWindow(started!));
     }
 
     /// <summary>Waits, up to 5 s, for the program to end.</summary>

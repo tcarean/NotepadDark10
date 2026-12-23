@@ -45,6 +45,9 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
     /// <summary>The Save As dialog's; null for Cancel.</summary>
     public Queue<SaveAsChoice?> SaveAsAnswers { get; } = new();
 
+    /// <summary>The file each Save As dialog was given to offer the name of, in order.</summary>
+    public List<SavedFile?> SaveAsFiles { get; } = [];
+
     /// <summary>The message boxes'; a box with one button needs none.</summary>
     public Queue<MessageButton> MessageAnswers { get; } = new();
 
@@ -77,6 +80,7 @@ internal sealed class FakeFiles : IFileDialogs, ISavePrompt, IMessageBoxes, IBac
     public SaveAsChoice? ShowSaveAs(SaveAsRequest request)
     {
         Log.Add($"save as {request.Name} {request.Encoding}");
+        SaveAsFiles.Add(request.File);
         return SaveAsAnswers.Dequeue();
     }
 

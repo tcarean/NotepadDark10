@@ -82,9 +82,9 @@ public sealed partial class FileFlowTests : IDisposable
             Assert.Equal("*Untitled" + Title, program.MainWindow.Current.Name);
             input.Press('S', Control);
             AutomationElement dialog = program.WaitForDialog("Save As");
-            Assert.Equal("*.txt", NameBox(dialog).Current.Value);
-            Choose(dialog, path, "Save");
-            WaitForTitle(program, "list.txt" + Title);
+            Assert.Equal("*.txt", FileDialogs.NameBox(dialog).Current.Value);
+            FileDialogs.Choose(dialog, path, "Save");
+            program.WaitForTitle("list.txt" + Title);
             Assert.Equal("alpha"u8.ToArray(), File.ReadAllBytes(path));
 
             input = DesktopInput.To(program.MainWindow);
@@ -100,13 +100,13 @@ public sealed partial class FileFlowTests : IDisposable
         {
             DesktopInput input = DesktopInput.To(program.MainWindow);
             input.Press('O', Control);
-            Choose(program.WaitForDialog("Open"), path, "Open");
-            WaitForTitle(program, "list.txt" + Title);
+            FileDialogs.Choose(program.WaitForDialog("Open"), path, "Open");
+            program.WaitForTitle("list.txt" + Title);
             input = DesktopInput.To(program.MainWindow);
             input.Press(End, Control);
             input.Type("!");
             input.Press('S', Control);
-            WaitForTitle(program, "list.txt" + Title);
+            program.WaitForTitle("list.txt" + Title);
         }
 
         Assert.Equal("alpha!"u8.ToArray(), File.ReadAllBytes(path));
@@ -126,16 +126,16 @@ public sealed partial class FileFlowTests : IDisposable
             input.Type("x");
             input.Press('S', Control);
             AutomationElement dialog = program.WaitForDialog("Save As");
-            Assert.Equal("ro.txt", NameBox(dialog).Current.Value);
-            Choose(dialog, denied, "Save");
-            program.PressWhenShown("Yes");
+            Assert.Equal("ro.txt", FileDialogs.NameBox(dialog).Current.Value);
+            FileDialogs.Choose(dialog, denied, "Save");
+            AppProcess.Press(program.WaitForDialog("Confirm Save As"), "Yes");
 
             AutomationElement box = program.WaitForDialog(Program);
             Assert.Equal(
                 $"{denied}\nYou do not have permission to open this file. See the owner of the file or an administrator to obtain permission.",
-                TextOf(box));
+                FileDialogs.TextOf(box));
             AppProcess.Press(box, "OK");
-            WaitForTitle(program, "*ro.txt" + Title);
+            program.WaitForTitle("*ro.txt" + Title);
         }
 
         Assert.Equal(("alpha", "old"), (File.ReadAllText(readOnly), File.ReadAllText(denied)));
@@ -161,8 +161,8 @@ public sealed partial class FileFlowTests : IDisposable
         using (new DeniedToWrite(denied))
         {
             DesktopInput.To(program.MainWindow).Press('S', Control);
-            Choose(program.WaitForDialog("Save As"), denied, "Save");
-            program.PressWhenShown("Yes");
+            FileDialogs.Choose(program.WaitForDialog("Save As"), denied, "Save");
+            AppProcess.Press(program.WaitForDialog("Confirm Save As"), "Yes");
             Check(program.WaitForDialog(Program), "notepad-msg-26.json", new Vector(8, 11));
         }
 
@@ -238,7 +238,7 @@ public sealed partial class FileFlowTests : IDisposable
 
         input.Press(End, Control);
         AutomationElement box = program.WaitForDialog(Program);
-        Assert.Equal("Reached the end of the file.", TextOf(box));
+        Assert.Equal("Reached the end of the file.", FileDialogs.TextOf(box));
         AppProcess.Press(box, "OK");
         Thread.Sleep(500);
         Assert.Null(program.FindDialog(Program));
@@ -252,8 +252,8 @@ public sealed partial class FileFlowTests : IDisposable
         try
         {
             DesktopInput.To(program.MainWindow).Press('O', Control);
-            Choose(program.WaitForDialog("Open"), path, "Open");
-            WaitForTitle(program, Path.GetFileName(path) + Title);
+            FileDialogs.Choose(program.WaitForDialog("Open"), path, "Open");
+            program.WaitForTitle(Path.GetFileName(path) + Title);
             return program;
         }
         catch
@@ -261,51 +261,6 @@ public sealed partial class FileFlowTests : IDisposable
             program.Dispose();
             throw;
         }
-    }
-
-    /// <summary>Puts a path in the name box of one of Windows' file dialogs and presses its button.</summary>
-    private static void Choose(AutomationElement dialog, string path, string button)
-    {
-        NameBox(dialog).SetValue(path);
-        ((InvokePattern)dialog.FindFirst(TreeScope.Children, new AndCondition(
-            new PropertyCondition(AutomationElement.AutomationIdProperty, "1"),
-            new PropertyCondition(AutomationElement.NameProperty, button))).GetCurrentPattern(InvokePattern.Pattern)).Invoke();
-    }
-
-    /// <summary>The name box of a file dialog: 1001 in Save As, 1148 in Open.</summary>
-    private static ValuePattern NameBox(AutomationElement dialog)
-    {
-        AndCondition edit = new(
-            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Edit),
-            new OrCondition(
-                new PropertyCondition(AutomationElement.AutomationIdProperty, "1001"),
-                new PropertyCondition(AutomationElement.AutomationIdProperty, "1148")));
-        for (int i = 0; ; i++)
-        {
-            // The dialog shows before its controls are there.
-            if (dialog.FindFirst(TreeScope.Descendants, edit) is { } box)
-            {
-                return (ValuePattern)box.GetCurrentPattern(ValuePattern.Pattern);
-            }
-
-            Assert.True(i < 50, "the dialog shows no name box");
-            Thread.Sleep(100);
-        }
-    }
-
-    /// <summary>The text of a message box.</summary>
-    private static string TextOf(AutomationElement box) =>
-        box.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Text)).Current.Name;
-
-    /// <summary>Waits, up to 10 s, for the main window's title.</summary>
-    private static void WaitForTitle(AppProcess program, string title)
-    {
-        for (int i = 0; i < 100 && program.MainWindow.Current.Name != title; i++)
-        {
-            Thread.Sleep(100);
-        }
-
-        Assert.Equal(title, program.MainWindow.Current.Name);
     }
 
     /// <summary>Asks a process's windows whether the session may end, as Windows does, until one says no.</summary>
@@ -326,8 +281,9 @@ public sealed partial class FileFlowTests : IDisposable
             0);
         foreach (nint window in windows)
         {
-            // A window that is gone by now, as the program ends, answers nothing.
-            if (SendMessageTimeout(window, QueryEndSession, 0, LogOff, 0, 15000, out nint may) != 0 && may == 0)
+            // A window that is gone by now, as the program ends, answers nothing; one that goes while
+            // it is asked, as Windows' own for the input methods, answers 0 and refuses nothing.
+            if (SendMessageTimeout(window, QueryEndSession, 0, LogOff, 0, 15000, out nint may) != 0 && may == 0 && IsWindow(window))
             {
                 return false;
             }
@@ -356,6 +312,10 @@ public sealed partial class FileFlowTests : IDisposable
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool EnumWindows(WindowFound found, nint parameter);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindow(nint window);
 
     [LibraryImport("user32.dll")]
     private static partial uint GetWindowThreadProcessId(nint window, out int processId);

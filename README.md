@@ -6,11 +6,22 @@ window, titled `Untitled - Notepad Dark for Windows 10`, with its menu bar, cont
 status bar, in which a text can be typed, selected, cut, copied, pasted, deleted and undone, the
 time and date typed (F5), the selection searched with Bing (Ctrl+E), the text zoomed from 10 % to
 500 % and the status bar hidden, as in Notepad; File > New Window starts another window. File > New,
-Open, Save and Save As work, through Windows' dialogs without Notepad's Encoding list for now, and a
-window with changes asks to save them before it closes or shows another text. A file that cannot be
-opened or saved shows Notepad's message or Windows' own text for the error. Find, Replace, Go To, Word
-Wrap, Font, Page Setup, Print and About do nothing yet, and a path on the command line is ignored.
+Open, Save and Save As work, through Windows' dialogs with Notepad's Encoding list, and a window with
+changes asks to save them before it closes or shows another text. A file dropped on the window opens in
+it. A file whose first characters are `.LOG` gets the time and date at its end each time it is opened, as in
+Notepad. A file that cannot be opened or saved shows Notepad's message or Windows' own text for the error.
+Find, Replace, Go To, Word Wrap, Font, Page Setup, Print and About do nothing yet.
 The plan `docs/plans/2026-12-18-notepad-dark-00-overview.md` builds the rest, stage by stage.
+
+A file is opened from the command line too, as with Notepad:
+
+```bash
+NotepadDark10.exe C:\My Notes\list.txt
+```
+
+The rest of the line is one path, with quotes or without. `/a` before it opens the file as `ANSI`, `/w` as
+`UTF-16 LE`. For a file that does not exist the program asks whether to create it. `/p` and `/pt`, which
+print in Notepad, end the program at once for now.
 
 ## Requirements
 

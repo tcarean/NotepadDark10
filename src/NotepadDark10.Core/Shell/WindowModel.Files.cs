@@ -27,6 +27,12 @@ public sealed partial class WindowModel
     /// <summary>A text or a file of more than this many bytes is opened and saved by the runner, with the window live: 16 MiB.</summary>
     internal const long BackgroundLimit = 16L << 20;
 
+    /// <summary>ERROR_FILE_NOT_FOUND: the file is missing and its folder is not; a missing folder has a code of its own.</summary>
+    private const int FileNotFound = 2;
+
+    /// <summary>What a file starts with that gets the time and date at its end as it opens (R-081).</summary>
+    private const string LogMark = ".LOG";
+
     /// <summary>Whether a flow is under way: its dialogs and the runner take the window's messages, so that another could be asked for.</summary>
     private bool inFlow;
 
@@ -35,6 +41,9 @@ public sealed partial class WindowModel
 
     /// <summary>Whether <see cref="ReportReadError"/> shows its message.</summary>
     private bool showsReadError;
+
+    /// <summary>The path of the file the window shows as the command line had it, when Save As offers its name by it; null once another file or a save took its place.</summary>
+    private string? typedPath;
 
     /// <summary>Raised when <see cref="IsBusy"/> changes.</summary>
     public event EventHandler? BusyChanged;
@@ -59,6 +68,34 @@ public sealed partial class WindowModel
     /// </summary>
     /// <returns>False to hold the session.</returns>
     public bool RequestSessionEnd() => (!HasChanges && (!IsBusy || givesUp)) || RequestClose();
+
+    /// <summary>Whether a file dropped on the window would be taken: not while a flow is under way.</summary>
+    public bool TakesFiles => !inFlow;
+
+    /// <summary>Opens a file dropped on the window, as Open with Auto-Detect does (R-024).</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>Whether the window shows it.</returns>
+    public bool OpenPath(string path) => InFlow(() => ConfirmDiscard() && OpenFile(path, encoding: null));
+
+    /// <summary>
+    /// Opens the file the program was started with (R-023, R-072), once the window shows: what
+    /// Notepad asks about it, it asks over its window. Cancel in string 2 closes the window.
+    /// </summary>
+    /// <param name="request">What the command line asks for; anything but a file to open does nothing.</param>
+    public void StartWith(StartRequest request)
+    {
+        bool goesOn = true;
+        if (request.Action == StartAction.Open)
+        {
+            InFlow(() => goesOn = OpenAtStart(request));
+        }
+
+        // After the flow, during which the window would not close.
+        if (!goesOn)
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>Tells the user that an edit was refused, with string 7 (R-052, R-054).</summary>
     /// <param name="result">What the edit did; nothing shows unless it was over a limit.</param>
@@ -125,9 +162,29 @@ public sealed partial class WindowModel
     private bool SaveAs()
     {
         TextDocument document = Editor.Document;
-        SaveAsRequest request = new(Path.GetFileName(document.Path) ?? Strings.NewFileName, document.Encoding);
+        string? path = typedPath ?? document.Path;
+        SavedFile? file = path is not null && NamesFolder(path) ? new(DocumentSaver.Ordinary(path), Path.GetFileName(document.Path)!) : null;
+        SaveAsRequest request = new(NameToOffer(path), document.Encoding, file);
         return Services.Files.Dialogs.ShowSaveAs(request) is { } choice && SaveTo(choice.Path, choice.Encoding, isChosen: true);
     }
+
+    /// <summary>
+    /// The name Save As offers when Windows does not find the file by its path (R-025): the file's
+    /// when it is gone, and none, as Notepad, by a path Windows would write otherwise, as one with
+    /// <c>/</c> or <c>..</c>. A path that names no folder is offered whole.
+    /// </summary>
+    /// <param name="path">The file's path; null for a text never saved.</param>
+    /// <returns>The name; empty for none.</returns>
+    private static string NameToOffer(string? path) =>
+        path is null ? Strings.NewFileName
+        : !NamesFolder(path) ? path
+        : Path.GetFullPath(path) == path ? Path.GetFileName(path)
+        : string.Empty;
+
+    /// <summary>Whether Windows sees a folder in a path (<c>PathIsFileSpec</c>): by <c>\</c> or <c>:</c>, and not by <c>/</c>.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>False for <c>a.txt</c> and <c>sub/a.txt</c>.</returns>
+    private static bool NamesFolder(string path) => path.AsSpan().ContainsAny('\\', ':');
 
     /// <summary>Asks to save the changes, if there are any, before they are lost (R-026).</summary>
     /// <returns>Whether to go on: saved, given up, or nothing to save.</returns>
@@ -143,16 +200,37 @@ public sealed partial class WindowModel
     /// <param name="path">The file.</param>
     /// <param name="encoding">The encoding to read it in; null for Auto-Detect.</param>
     /// <returns>Whether it shows.</returns>
-    private bool OpenFile(string path, TextEncodingKind? encoding)
-    {
-        if (!TryWork(LengthOf(path), () => FileOpener.Open(path, encoding, Services.Files.Open), out OpenResult? result, mayGiveUp: true))
-        {
-            return false;
-        }
+    private bool OpenFile(string path, TextEncodingKind? encoding) =>
+        ReadFile(path, encoding) is { } result && ShowOrTell(path, result);
 
+    /// <summary>Reads a file, on the runner when it is large.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="encoding">The encoding to read it in; null for Auto-Detect.</param>
+    /// <returns>Its text, named as the disk has it, or why there is none; null when memory ran out, which was told, or when the program shuts down.</returns>
+    private OpenResult? ReadFile(string path, TextEncodingKind? encoding) =>
+        TryWork(LengthOf(path), () => FileOpener.Open(NameOnDisk(path), encoding, Services.Files.Open), out OpenResult? result, mayGiveUp: true)
+            ? result
+            : null;
+
+    /// <summary>
+    /// A path with the file's name as the disk has it, which the title shows (R-004): typed on the
+    /// command line, or dropped by a program other than Explorer, it can be in other letters.
+    /// </summary>
+    /// <param name="path">The path to open.</param>
+    /// <returns>The file's full path; the path as given when there is no such file.</returns>
+    private static string NameOnDisk(string path) => File.Exists(path) ? DocumentSaver.AsOnDisk(Path.GetFullPath(path)) : path;
+
+    /// <summary>Shows what <see cref="ReadFile"/> read, or the message that says why it did not.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="result">What it gave.</param>
+    /// <returns>Whether the file shows.</returns>
+    private bool ShowOrTell(string path, OpenResult result)
+    {
         if (result.Document is { } document)
         {
             Show(document);
+            Services.Shell.AddToRecentFiles(Path.GetFullPath(path));
+            AddTimeAndDateToLog(staysInPlace: false);
             return true;
         }
 
@@ -163,6 +241,37 @@ public sealed partial class WindowModel
             _ => Messages.WindowsError(result.Win32Error, Messages.CannotOpen(path)),
         });
         return false;
+    }
+
+    /// <summary>
+    /// Puts the time and date at the end of a text that starts with <c>.LOG</c>, as an edit of the
+    /// user's, each side of them CR LF whatever the text's line end is, as in Notepad (R-081): of a file
+    /// just opened, and of a text that a save read anew.
+    /// </summary>
+    /// <param name="staysInPlace">Whether the selection and the view stay where they are, as after a save, rather than go to the end.</param>
+    private void AddTimeAndDateToLog(bool staysInPlace)
+    {
+        Span<char> first = stackalloc char[LogMark.Length];
+        int read = new DocumentReader(Editor.Document).ReadChars(0, first, out _);
+        if (!first[..read].SequenceEqual(LogMark))
+        {
+            return;
+        }
+
+        (long anchor, long caret) = (Editor.Anchor, Editor.Caret);
+        Editor.MoveToEnd(extend: false);
+        EditResult result = Editor.TypeText("\r\n" + TimeDateFormatter.Format(Services.Clock.Now, Services.Culture) + "\r\n");
+        if (staysInPlace)
+        {
+            Editor.MoveTo(anchor, extend: false);
+            Editor.MoveTo(caret, extend: true);
+        }
+        else
+        {
+            View.EnsureCaretVisible();
+        }
+
+        Report(result);
     }
 
     /// <summary>
@@ -177,6 +286,7 @@ public sealed partial class WindowModel
     private bool SaveTo(string path, TextEncodingKind encoding, bool isChosen)
     {
         TextDocument document = Editor.Document;
+        bool loses = false;
         if (encoding == TextEncodingKind.Ansi)
         {
             // Whether the file can be written comes before string 27: in Notepad the file saved to is
@@ -192,7 +302,8 @@ public sealed partial class WindowModel
                 return SaveAs();
             }
 
-            if (found.Loses && Services.MessageBoxes.Show(Messages.LosesUnicode(path)) != MessageButton.Ok)
+            loses = found.Loses;
+            if (loses && Services.MessageBoxes.Show(Messages.LosesUnicode(path)) != MessageButton.Ok)
             {
                 return false;
             }
@@ -200,7 +311,7 @@ public sealed partial class WindowModel
 
         // Nothing moves the caret from here until the save is taken on.
         View.ForgetWaitingMoves();
-        SaveRequest request = Editor.PrepareSave(path, encoding) with { ViewTop = View.TopOffset };
+        SaveRequest request = Editor.PrepareSave(path, encoding) with { ViewTop = View.TopOffset, LosesCharacters = loses };
         if (!TryWork(document.Length, () => DocumentSaver.Save(request, Services.Files.Save), out SaveResult? result))
         {
             return false;
@@ -209,6 +320,12 @@ public sealed partial class WindowModel
         Editor.CompleteSave(request, result);
         if (result.Error == SaveError.None)
         {
+            typedPath = isChosen ? null : typedPath;
+            if (loses)
+            {
+                AddTimeAndDateToLog(staysInPlace: true);
+            }
+
             return true;
         }
 
@@ -227,8 +344,8 @@ public sealed partial class WindowModel
 
         (bool Loses, bool Refused) LookThrough()
         {
-            bool loses = DocumentSaver.HasCharactersAnsiCannotHold(document);
-            return (loses, loses && !isChosen && !DocumentSaver.CanWrite(document, path, Services.Files.Save));
+            bool cannotHold = DocumentSaver.HasCharactersAnsiCannotHold(document);
+            return (cannotHold, cannotHold && !isChosen && !DocumentSaver.CanWrite(document, path, Services.Files.Save));
         }
     }
 
@@ -236,8 +353,65 @@ public sealed partial class WindowModel
     /// <param name="document">The text.</param>
     private void Show(TextDocument document)
     {
+        typedPath = null;
         Editor.Load(document);
         View.EnsureCaretVisible();
+    }
+
+    /// <summary>Opens the file of the command line; one that is not there, in a folder that is, is offered to be made with string 2 (R-023).</summary>
+    /// <param name="request">The file and its encoding.</param>
+    /// <returns>False after Cancel in string 2, which ends the program.</returns>
+    private bool OpenAtStart(StartRequest request)
+    {
+        string path = PathAtStart(request);
+        OpenResult? result = ReadFile(path, request.Encoding);
+        if (result?.Win32Error == FileNotFound)
+        {
+            MessageButton answer = Services.MessageBoxes.Show(Messages.CreateNewFile(path));
+            if (answer != MessageButton.Yes || !MakeEmptyFile(path))
+            {
+                return answer != MessageButton.Cancel;
+            }
+
+            result = ReadFile(path, request.Encoding);
+        }
+
+        if (result is not null && ShowOrTell(path, result))
+        {
+            typedPath = path;
+        }
+
+        return true;
+    }
+
+    /// <summary>The path to open at the start, as Notepad has it: made whole when it names a folder and stood without quotes, a <c>.txt</c> added to a name without an extension that is not there.</summary>
+    /// <param name="request">What the command line asks for.</param>
+    /// <returns>The path.</returns>
+    private static string PathAtStart(StartRequest request)
+    {
+        string path = !request.IsQuoted && NamesFolder(request.Path) ? Path.GetFullPath(request.Path) : request.Path;
+        return HasExtension(path) || File.Exists(path) || (Directory.Exists(path) && !Path.EndsInDirectorySeparator(path)) ? path : path + Strings.TextExtension;
+    }
+
+    /// <summary>Whether Windows sees an extension in a path (<c>PathFindExtension</c>): a dot after the last backslash and the last space, even at the end.</summary>
+    /// <param name="path">The path.</param>
+    /// <returns>True for <c>a.b</c> and <c>a.</c>, false for <c>a.b c</c>.</returns>
+    private static bool HasExtension(string path) => path.LastIndexOf('.') > path.AsSpan().LastIndexOfAny('\\', ' ');
+
+    /// <summary>Makes the file string 2 offers. Notepad says nothing when Windows does not let it.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>Whether it is there now.</returns>
+    private static bool MakeEmptyFile(string path)
+    {
+        try
+        {
+            File.OpenHandle(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite).Dispose();
+            return true;
+        }
+        catch (Exception e) when (FileOpener.IsFileError(e))
+        {
+            return false;
+        }
     }
 
     /// <summary>Runs a flow unless one is under way. A file that can no longer be read in the middle of it is told (R-078).</summary>

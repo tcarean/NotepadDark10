@@ -26,4 +26,13 @@ internal static partial class Kernel32
     /// <returns>Its number, such as 1252.</returns>
     [LibraryImport("kernel32.dll", EntryPoint = "GetACP")]
     public static partial int GetAnsiCodePage();
+
+    /// <summary>The command line as the program was started with it: <see cref="Environment.CommandLine"/> is put together again from its arguments, and has lost its spaces and quotes.</summary>
+    /// <returns>The whole line, the program's own path first.</returns>
+    public static string GetCommandLine() => Marshal.PtrToStringUni(GetCommandLineW()) ?? string.Empty;
+
+    /// <summary>Windows' <c>GetCommandLineW</c>.</summary>
+    /// <returns>The line, which stays Windows'.</returns>
+    [LibraryImport("kernel32.dll")]
+    private static partial nint GetCommandLineW();
 }

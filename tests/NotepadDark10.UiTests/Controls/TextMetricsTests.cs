@@ -403,6 +403,13 @@ public partial class TextMetricsTests
         });
     }
 
+    /// <summary>R-074's example, as it is drawn; that the byte is written back is Core's (<c>OpeningTests</c>).</summary>
+    [Fact]
+    public void R074_ANulByte_ShowsAsASpace()
+    {
+        Assert.Equal("hello world", PlainLineFormatter.Shown("hello\0world"));
+    }
+
     [Fact]
     public void ASoftHyphen_ShowsAsAHyphen()
     {

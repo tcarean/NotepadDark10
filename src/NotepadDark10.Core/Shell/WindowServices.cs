@@ -20,7 +20,7 @@ using NotepadDark10.Core.Editing;
 
 namespace NotepadDark10.Core.Shell;
 
-/// <summary>What the window does outside itself: the browser and the program started again.</summary>
+/// <summary>What the window does outside itself: the browser, the program started again and the recent files.</summary>
 public interface IShell
 {
     /// <summary>Opens an address in the default browser, as Search with Bing does (R-034).</summary>
@@ -29,6 +29,10 @@ public interface IShell
 
     /// <summary>Starts another process of the program with an empty window (R-021).</summary>
     void StartNewWindow();
+
+    /// <summary>Adds a file to Windows' recent files (R-079), which leaves it out when the user has turned them off.</summary>
+    /// <param name="path">The file's full path.</param>
+    void AddToRecentFiles(string path);
 }
 
 /// <summary>The time now, which Time/Date types (R-039).</summary>
@@ -40,7 +44,7 @@ public interface IClock
 
 /// <summary>The services <see cref="WindowModel"/> reaches the outside through; the App gives Windows', the tests fakes.</summary>
 /// <param name="Clipboard">The clipboard of Cut, Copy and Paste.</param>
-/// <param name="Shell">The browser and New Window.</param>
+/// <param name="Shell">The browser, New Window and the recent files.</param>
 /// <param name="Clock">The time of Time/Date.</param>
 /// <param name="Culture">The user's region, whose short time and date Time/Date types.</param>
 /// <param name="MessageBoxes">Shows the messages.</param>

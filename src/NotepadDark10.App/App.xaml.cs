@@ -17,18 +17,41 @@
 
 using System.Windows;
 using System.Windows.Threading;
+using NotepadDark10.App.Interop;
 using NotepadDark10.App.Windows;
+using NotepadDark10.Core.Shell;
 
 namespace NotepadDark10.App;
 
 /// <summary>
-/// The application: it opens the main window at start and ends when that window closes
-/// (App.xaml), or when Windows ends the session and the window lets it.
+/// The application: it opens the main window at start, with the file of the command line, and ends
+/// when that window closes (App.xaml), or when Windows ends the session and the window lets it.
 /// </summary>
 public partial class App : Application
 {
     /// <summary>Makes the application; a file it can no longer read ends in a message, not in the program's end.</summary>
     public App() => DispatcherUnhandledException += OnUnhandledException;
+
+    /// <summary>
+    /// Shows the main window and opens the file of the command line in it (R-023). Asked to print, the
+    /// program ends at once, without a window, until stage 18 of the plan prints.
+    /// </summary>
+    /// <param name="e">The arguments, not used: Windows has the line as it was typed.</param>
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        StartRequest request = CommandLine.Parse(Kernel32.GetCommandLine());
+        if (request.Action is StartAction.Print or StartAction.PrintTo)
+        {
+            Shutdown();
+            return;
+        }
+
+        MainWindow window = new();
+        MainWindow = window;
+        window.Show();
+        window.Model.StartWith(request);
+    }
 
     /// <summary>Asks the window before the session ends, which it may hold to save its changes (R-026).</summary>
     /// <param name="e">Cancelled to hold the session.</param>

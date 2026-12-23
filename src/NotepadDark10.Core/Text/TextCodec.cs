@@ -179,7 +179,7 @@ public abstract class TextCodec
         }
 
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        Encoding encoding = Encoding.GetEncoding(cp, new EncoderReplacementFallback("?"), new DecoderReplacementFallback("�"));
+        Encoding encoding = Encoding.GetEncoding(cp, new LookAlikeFallback(Encoding.GetEncoding(cp)), new DecoderReplacementFallback("�"));
         return encoding.IsSingleByte ? new SingleByteCodec(encoding) : new DoubleByteCodec(encoding);
     });
 }

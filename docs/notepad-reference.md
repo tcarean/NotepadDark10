@@ -88,6 +88,11 @@ How each part was measured:
   to the pixel. The wrapping rules were compared with `DrawTextEx` on thousands of random texts. The
   failures and the prompt's place are the renamed copy's, driven as in stage 04, its Save As and
   Open dialogs by their name box and buttons, and killed after each case.
+- The command line, dropped files, the Open and Save As dialogs and saving in ANSI (stage 09,
+  2026-12-23): what `notepad.exe` calls, and in which order, from its disassembly (`dumpbin`), then
+  each case on the renamed copy, on a desktop of its own as in stage 08. A drop was sent as Explorer's
+  reaches Notepad, a `WM_DROPFILES` with the list of paths, not made with the mouse. The copy was
+  killed after each case and its registry key read back unchanged.
 
 ## Menus
 
@@ -199,7 +204,7 @@ Windows 10" (R-003).
 | 14 | `Cannot create the %% file.\n\nMake sure that the path and file name are correct.` |
 | 15 | `Cannot carry out the Word Wrap command because there is too much text in the file.` |
 | 18, 19 | `&f`, `Page &p` (header and footer texts in the string table; the Page Setup dialog shows both empty for a user with no settings, see "Page Setup") |
-| 20, 21 | `Text Documents (*.txt)`, `All Files ` (the file type filters; the second shows as `All Files  (*.*)`, two spaces) |
+| 20, 21 | `Text Documents (*.txt)`, `All Files ` (the file type filters; the second shows as `All Files  (*.*)`, two spaces: the dialog adds the pattern) |
 | 22, 23 | `Open`, `Save As` (the file dialogs' titles) |
 | 25 | `Cannot access your printer.\nMake sure that your printer is connected properly and use Control Panel to verify that the printer is configured properly.` |
 | 26 | `%%\nYou do not have permission to open this file. See the owner of the file or an administrator to obtain permission.` |
@@ -525,6 +530,56 @@ at byte 512 was not, and replacing every byte after the 512th with random bytes 
 1,000 answers on random texts of 600 to 40,000 bytes (`tail after 512 bytes replaced: 0 of 1000
 answers changed`); an odd size answers false at any size (3; 1,001; 1 MiB + 1; 64 MiB + 1).
 
+All of the above is a file of the command line, which Notepad examines whole. Through Open with
+`Auto-Detect` it runs the same tests on the first 1,024 bytes, takes a file of one byte for `UTF-8`,
+and opens the file in that encoding whatever follows (stage 09, 2026-12-23):
+
+| File | Command line | Open, `Auto-Detect` |
+| --- | --- | --- |
+| `a` 2,000 times, `E9`, `aaa` | `é` | `�` |
+| `a` 1,023 times, `C3 A9`, `aaa` | `é` | `Ã©` |
+| `a` 500 times, `E9`, `a` 1,500 times | `é` | Chinese characters: taken for `UTF-16 LE` |
+| `E9` | `é` | `�` |
+| `a` 2,000 times, `C3 A9`; `ab`, `E9` | `é` | `é` |
+
+An encoding chosen in Open's list is the file's whatever its bytes, and a mark is left out only when it
+is that encoding's: a file with `EF BB BF` opened as `UTF-8` shows U+FEFF at its start, which a save
+keeps, and opened as `ANSI` `ï»¿`.
+
+Of the two orders of UTF-16 the choice decides only how the file is saved, with that encoding's mark. It is
+read in the order its mark says and, without a mark, as little-endian (from the disassembly, and tried on
+2026-12-23 with the text `ab`):
+
+| File | Opened as | Shows |
+| --- | --- | --- |
+| marked `FF FE` | `UTF-16 BE` | `ab` and a space |
+| marked `FE FF` | `UTF-16 LE`, or with `/w` | `ab` and a space |
+| big-endian without a mark (`00 61 00 62`) | `UTF-16 BE`, `UTF-16 LE`, or with `/w` | `愀戀` (U+6100, U+6200) |
+| little-endian without a mark (`61 00 62 00`) | `UTF-16 BE` | `ab` |
+
+### A file that starts with `.LOG`
+
+A file whose first four characters are `.LOG`, in capitals, gets the time and date at its end as it opens,
+from the command line, the Open dialog or a drop alike (2026-12-23, at 13:53, en-GB):
+
+| File | Shows |
+| --- | --- |
+| `.LOG` | `.LOG` CRLF `13:53 23/12/2026` CRLF, the caret at the end |
+| `.LOG` CRLF `old`; the same in `ANSI`, in `UTF-16 LE` | the same after `old` |
+| `.LOG` LF `old` LF; `.LOG` CR `old` | the same after them, with CRLF: not the file's line end |
+| `.LOGS old` | the same: only four characters are looked at |
+| `.log` CRLF `old`; a space, then `.LOG` | the file as it is |
+| `.LOG` and 200 lines | the same at the end, scrolled into view |
+
+The text has changes then: the title has its `*`, and New or a drop asks to save. It is one edit, put in as
+Time/Date (F5) puts its text: Undo takes it out, and what is typed right after it goes with it.
+
+A text saved in ANSI with characters lost, which Notepad reads again ("Saving in ANSI"), gets them once more:
+`.LOG` CRLF `é`, opened, `ă` typed and saved, then shows `a` where `ă` was, CRLF, the time and date and CRLF
+after it, the caret where it was and `*` in the title; the file does not hold the second ones, and Undo takes
+them out. From the disassembly, not tried: `/p` and `/pt` read the file in the same way, so a `.LOG` file is
+printed with the time and date.
+
 ### Line ends
 
 | File | Status bar | Lines | Enter inserts | Save |
@@ -549,10 +604,44 @@ Every CR LF, LF and CR ends a line; the first one decides the status bar and wha
 | `notepad.exe nothing`, neither present | string 2 for `nothing.txt` |
 | `notepad.exe y.log`, absent | string 2 for `y.log` (a name with an extension gets no `.txt`) |
 | `notepad.exe nf.txt`, from the folder, absent | string 2 for `nf.txt`, the name as typed |
+| `C:\...\A.TXT`, the file being `a.txt`; `"C:\...\ALONGN~1.BAK"` | the title shows the name the disk has, `a.txt` and `a long name.bak` |
+| `"C:\...\a b.txt" junk`; `'C:\...\a b.txt'`; `"C:\...\a b.txt` | `a b.txt`: the path ends at the closing quote, `"` or `'`, or at the line's end |
+| `C:\...\a "b.txt"` | Windows' text for a forbidden name: the quote is part of the path |
+| `/aC:\...\u8.txt`; `/a "C:\...\u8.txt"` | `u8.txt` as `ANSI`: a switch needs no space after it |
+| `/a`; `/w`, nothing after it | an empty window |
+| `/a /w C:\...\u8.txt`; `C:\...\u8.txt /a` | only the first switch is one: the rest is the path, which Windows refuses |
+| `/p`, nothing after it | string 2 for `/p.txt` |
+| `notes.v1 draft`, absent | string 2 for `notes.v1 draft.txt`: Windows (`PathFindExtension`) sees no extension with a space in it |
+| `zz.`, absent | string 2 for `zz.` |
+| `sub\new4.txt`, absent | string 2 for `C:\...\sub\new4.txt`: a path that names a folder is made whole |
+| `"sub\new4.txt"`, absent | string 2 for `sub\new4.txt`: in quotes it stays as typed |
+| `C:\...\nofolder\x.txt`, the folder absent | `The system cannot find the path specified.`, then an empty window |
+| a folder | string 26, then an empty window |
+| a file another process holds; `*.txt` | Windows' text for the error, then an empty window |
 
-The answers to string 2: **Yes** creates the file, empty, and opens it (title `nofile.txt -
-Notepad`); **No** opens an empty `Untitled` window and creates nothing; **Cancel** ends Notepad,
-no window shown.
+Notepad's window, empty and titled `Untitled`, shows before it reads the file, so string 2 and every
+error stand over it. The answers to string 2: **Yes** creates the file, empty, and opens it (title
+`nofile.txt - Notepad`), or leaves the empty window without a word when the file cannot be created;
+**No** leaves the empty window and creates nothing; **Cancel** ends Notepad.
+
+From the disassembly, not tried: `/pt` needs its printer in double quotes and reads neither the driver
+nor the port, and without a printer the whole line is a path; `/p` and `/pt` count for nothing in a
+process marked `STARTF_UNTRUSTEDSOURCE`; `/.SETUP`, for Windows' own setup, opens a file in a window
+of its own kind; `RestartByRestartManager:` and an identifier bring back the text Notepad kept when
+Windows restarted it (R-080).
+
+### Dropped files
+
+| Dropped | Measured |
+| --- | --- |
+| one file | opens, its encoding found from the whole file |
+| two files | the first of the list opens in the same window; the other is left alone |
+| a file, over a text with changes | the save prompt first |
+| a folder | string 26; the text before stays |
+| a file that is gone | `The system cannot find the file specified.`; the text before stays |
+
+Every file Notepad opens, whichever way, it adds to Windows' recent files (`SHAddToRecentDocs`; from the
+disassembly: the reference machine keeps no such list).
 
 ### Open and Save As
 
@@ -565,7 +654,17 @@ Both are Windows' file dialogs (in the app mode's colours: dark on the reference
 | --- | --- | --- |
 | Encoding list | `Auto-Detect` (selected), `ANSI`, `UTF-16 LE`, `UTF-16 BE`, `UTF-8`, `UTF-8 with BOM` | `ANSI`, `UTF-16 LE`, `UTF-16 BE`, `UTF-8`, `UTF-8 with BOM`, set to the text's encoding |
 | Filters | `Text Documents (*.txt)` (selected), `All Files  (*.*)` | the same |
-| Name offered | | `*.txt` for `Untitled`; the file's name for a named text (`test.txt`); empty when Notepad was started on a path written with `/` |
+| Name offered | | `*.txt` for `Untitled`; the file's name for a named text, as the disk has it (`test.txt`, `notes.bak`, `hosts`, `.gitignore`), with either filter; for a file named on the command line without `\` and `:`, the path as typed, to which the dialog adds `.txt` when Windows does not know its extension (`hosts.txt` for `hosts`, `notes.bak.txt` for `notes.bak`; `sub/a.txt` stays); empty when Notepad was started on a path in quotes that Windows would write otherwise (`"C:/.../a.txt"`, `"sub\..\a.txt"`; without quotes, `a.txt`), and when the file is gone by then |
+| Folder | Documents, every time, on the reference machine, where the list of recent files is off | the same, whatever the folder of the text |
+
+Both are set up by the same calls (from the disassembly): first the group of the Encoding list
+(`StartVisualGroup`, `AddComboBox`, `AddControlItem`) and its selected item, last the title, the default
+extension `txt`, the two file types and the option `FOS_FORCEFILESYSTEM` beside Windows' own; nothing
+listens to the dialogs' events. In between, Save As is given the file itself (`SetSaveAsItem`), or, for a
+path without `\` and `:` (`PathIsFileSpec`), its text (`SetFileName`), to which the dialog adds the
+extension as if it had been typed. Before all of these, Save As asks for the property
+`System.Security.EncryptionOwners` (`SetCollectedProperties`), of which nothing shows on the reference
+machine. On a Windows whose ANSI code page is 936 the list has one more item, `GB18030`.
 
 With the filter `Text Documents (*.txt)`, the name typed in Save As became:
 
@@ -578,9 +677,39 @@ With the filter `Text Documents (*.txt)`, the name typed in Save As became:
 | `n8 ` (a space at the end) | `n8.txt` |
 
 A name keeps its extension when Windows knows it as a file type (`.log`, `.TXT`) and gets `.txt`
-when it does not (`.bak` on the reference machine). In ANSI, a text with `ă` and `ș` asks string
-27 (warning icon, `OK` default, `Cancel`); while it shows, the new file already exists, empty;
-Cancel deletes it, saves nothing, and then shows `The operation completed successfully.`.
+when it does not (`.bak` on the reference machine).
+
+With the filter `All Files  (*.*)` (stage 09, 2026-12-23):
+
+| Typed | Saved as |
+| --- | --- |
+| `n1`, `n6 ` (a space at the end) | `n1.txt`, `n6.txt` |
+| `n2.log`, `n3.txt`, `n4.bak`, `n7.txt.bak`, `.n8` | unchanged |
+| `n5.` | `n5` |
+
+A name typed in quotes is saved as it is with either filter (`"n9"` as `n9`).
+
+A path of more than 260 characters comes back from the dialogs with short names where the disk has them,
+the folders' and the file's own (`FOLDER~1\ADOCUM~1.TXT`), and otherwise whole, `\\?\` before it. Notepad's
+title shows the file's whole name all the same.
+
+### Saving in ANSI
+
+A text with a character ANSI cannot hold asks string 27 (warning icon, `OK` default, `Cancel`), one
+with a look-alike too (`ă` alone); while it shows, the new file already exists, empty. Cancel deletes
+it, saves nothing, and then shows `The operation completed successfully.`.
+
+OK writes what Windows' `WideCharToMultiByte` gives without flags, a look-alike where there is one
+(stage 09, 2026-12-23): `ăĂșȘțşţ−→中Ａ😀` and `e` with U+0301 are saved as `aA???st-??A??e´`, the emoji
+as two `?`. Then Notepad reads the file again: the window shows what was saved, the selection where it was
+and the view at the start of the text, even with the caret on line 132 (`first line shown 84` before, `0`
+after), and Undo does nothing, but for a text that starts with `.LOG` ("A file that starts with `.LOG`"). After Save As
+of an `Untitled` text the title stays `Untitled - Notepad`, without `*`, and the next Ctrl+S opens Save As with
+no name.
+
+.NET's code pages give the same as `WideCharToMultiByte` in the 14 ANSI code pages of Windows (874, 932,
+936, 949, 950, 1250 to 1258) for all but 30 characters, among them U+2007 to U+200A, U+2012, U+2015 and
+U+201B, for which they give `?` (`1252: 11 of 65536 bytes differ`, `936: 0 of 65536 bytes differ`).
 
 ### Saving and opening errors
 
@@ -601,8 +730,14 @@ Cancel deletes it, saves nothing, and then shows `The operation completed succes
 | Opening a file deleted once the dialog had taken its name | Windows' text (see "Strings"); the text before stays |
 | Save As into a folder the user may not write | Windows' file dialog answers itself (`You don't have permission to save in this location ... Would you like to save in the Pictures folder instead?`, Yes, No) |
 | Opening a file the user may not read | string 26 |
-| Opening a file another process holds without sharing | Windows' text for it (see "Strings") |
+| Opening a file another process holds without sharing, from the command line | Windows' text for it (see "Strings") |
+| The same, or a file that is not there, in the Open dialog | the dialog itself says so in a box of its own, and stays |
+| Save in the save prompt, then a Save As that fails | the message, then Save As again with the name of the file that failed, until it is saved or cancelled |
 | Opening a file of 1 GiB (1,073,741,824 bytes) or more | string 8, at once; 1,073,741,823 bytes start loading (sparse files of zeros) |
+
+From the disassembly, not tried (the reference machine's Windows 10 Home has no file encryption): Save As of
+a text whose file Windows keeps encrypted (`FILE_ATTRIBUTE_ENCRYPTED`) first gives the new file the same
+encryption (`DuplicateEncryptionInfoFile`).
 
 ### The window
 
@@ -939,8 +1074,6 @@ it builds it, and adds it above.
 - Stage 22, Explorer (the virtual machine): how Explorer builds the context menu from the verbs
   above.
 - For the owner, at the screen (they need real input or closing Notepad):
-  - Drag and drop (R-024), stage 09: start Notepad on a scratch file; drag one `.txt` file from
-    Explorer onto its text area, then two at once; note what opens and any message.
   - What Notepad saves when it closes maximised or minimised, and its saved place (R-051),
     stage 10: this writes the owner's Notepad settings, so only the owner decides to do it.
     Note `iWindowPosX`, `iWindowPosY`, `iWindowPosDX`, `iWindowPosDY` under
@@ -968,5 +1101,4 @@ it builds it, and adds it above.
 - Not provoked on 2026-12-18 nor on 2026-12-22, for the stage that builds the case: strings 1 and 14
   (no file error tried shows them), string 13, what a full disk shows (no small volume at hand; a
   write that fails for another reason: "Saving and opening errors") and string 15 (stage 14 or 15,
-  with a file large enough); which names get `.txt` with the
-  filter `All Files  (*.*)` (stage 09: the filter could not be switched with posted input).
+  with a file large enough).

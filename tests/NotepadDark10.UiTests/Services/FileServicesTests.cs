@@ -22,7 +22,7 @@ using Xunit;
 
 namespace NotepadDark10.UiTests.Services;
 
-/// <summary>The runner of long work and the stock file dialogs, as far as they go without showing anything.</summary>
+/// <summary>The runner of long work, as far as it goes without showing anything.</summary>
 [Collection(OnStaThread.Name)]
 public class FileServicesTests
 {
@@ -90,12 +90,5 @@ public class FileServicesTests
         goOn.Set();
         Assert.True(program.Join(TimeSpan.FromSeconds(10)));
         Assert.Equal(mayGiveUp ? "given up" : "done", outcome);
-    }
-
-    /// <summary>The two file types of Notepad's dialogs, the first selected (R-022).</summary>
-    [Fact]
-    public void R022_TheDialogsFilters_AreNotepads()
-    {
-        Assert.Equal("Text Documents (*.txt)|*.txt|All Files  (*.*)|*.*", StockFileDialogs.Filter);
     }
 }

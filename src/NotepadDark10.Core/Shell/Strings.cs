@@ -71,8 +71,8 @@ public static class Strings
     /// <summary>String 20: the first file type of the Open and Save As dialogs.</summary>
     public const string FilterTextDocuments = "Text Documents (*.txt)";
 
-    /// <summary>String 21, <c>All Files </c>, as the dialogs show it: with the pattern after a second space.</summary>
-    public const string FilterAllFiles = "All Files  (*.*)";
+    /// <summary>String 21, the second: Windows' dialogs add its pattern, and show <c>All Files  (*.*)</c>.</summary>
+    public const string FilterAllFiles = "All Files ";
 
     /// <summary>String 22: the title of the Open dialog.</summary>
     public const string OpenTitle = "Open";
@@ -120,6 +120,9 @@ public static class Strings
     /// <summary>The name Save As offers for a new text, which its file type makes a pattern (R-025).</summary>
     public const string NewFileName = "*.txt";
 
+    /// <summary>What a name without an extension gets, in Save As (R-025) and on the command line (R-023); Notepad's code supplies it.</summary>
+    public const string TextExtension = ".txt";
+
     /// <summary>String 32: the encoding of the Windows ANSI code page.</summary>
     public const string EncodingAnsi = "ANSI";
 
@@ -134,6 +137,12 @@ public static class Strings
 
     /// <summary>String 58: UTF-8 with a byte order mark.</summary>
     public const string EncodingUtf8Bom = "UTF-8 with BOM";
+
+    /// <summary>String 57: the first item of Open's Encoding list, the encoding found from the file.</summary>
+    public const string EncodingAutoDetect = "Auto-Detect";
+
+    /// <summary>String 46: the label of the Encoding list in the Open and Save As dialogs.</summary>
+    public const string EncodingLabel = "&Encoding:";
 
     /// <summary>
     /// The status bar's second part: a space, which Notepad's code puts before it, then string 37,

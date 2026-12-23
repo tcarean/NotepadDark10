@@ -89,6 +89,10 @@ public partial class MainWindow : Window
         TextHost.TextArea.ReadFailed += error => Model.ReportReadError(error);
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewMouseWheel += OnPreviewMouseWheel;
+        AllowDrop = true;
+        DragEnter += OnDragOver;
+        DragOver += OnDragOver;
+        Drop += OnDrop;
         SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(OnMessage);
         ShowModel();
         FocusManager.SetFocusedElement(this, TextHost.TextArea);
@@ -122,7 +126,7 @@ public partial class MainWindow : Window
         SaveOptions save = new(new WindowsFilePermissions());
         return new WindowServices(
             new WpfClipboard(), new ShellService(), new SystemClock(), CultureInfo.CurrentCulture, boxes,
-            new FileServices(new StockFileDialogs(owner), boxes, new DispatcherRunner(), open, save));
+            new FileServices(new ShellFileDialogs(owner), boxes, new DispatcherRunner(), open, save));
     }
 
     /// <summary>Turns a menu text of Notepad's, <c>&amp;</c> before the access key, into WPF's, which marks it with <c>_</c>.</summary>
@@ -269,6 +273,40 @@ public partial class MainWindow : Window
         {
             Model.ZoomByWheel(e.Delta);
             e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Says that files dragged over the window can be dropped on it (R-024), as a copy or a link and
+    /// never as a move, after which Explorer would delete them.
+    /// </summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The drag.</param>
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        bool takes = Model.TakesFiles && e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = takes && e.AllowedEffects.HasFlag(DragDropEffects.Copy) ? DragDropEffects.Copy
+            : takes && e.AllowedEffects.HasFlag(DragDropEffects.Link) ? DragDropEffects.Link
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    /// <summary>
+    /// Opens the first of the files dropped on the window, as Notepad does (R-024): once the drop is
+    /// answered, since the program they come from waits for it, and the save prompt would hold it.
+    /// </summary>
+    /// <param name="sender">The window.</param>
+    /// <param name="e">The drop.</param>
+    private void OnDrop(object sender, DragEventArgs e)
+    {
+        OnDragOver(sender, e);
+        if (e.Effects != DragDropEffects.None && e.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                User32.SetActiveWindow(new WindowInteropHelper(this).Handle);
+                Model.OpenPath(files[0]);
+            });
         }
     }
 

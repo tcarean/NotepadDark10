@@ -96,7 +96,12 @@ internal sealed class SingleByteCodec : TextCodec
     public override int Encode(ReadOnlySpan<char> chars, Span<byte> bytes) => encoding.GetBytes(chars, bytes);
 
     /// <inheritdoc/>
-    public override int GetByteCount(ReadOnlySpan<char> chars) => encoding.GetByteCount(chars);
+    public override int GetByteCount(ReadOnlySpan<char> chars)
+    {
+        // What stands in for a character is one byte too, and for a surrogate pair one for each half.
+        // The encoding would look each of them up to say so.
+        return chars.Length;
+    }
 
     /// <inheritdoc/>
     internal override int UnitAt(ReadOnlySpan<byte> bytes, int index) => bytes[index];

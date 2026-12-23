@@ -26,9 +26,15 @@ namespace NotepadDark10.Core.Shell;
 public sealed record OpenChoice(string Path, TextEncodingKind? Encoding);
 
 /// <summary>What the Save As dialog offers. It opens in the folder Windows last used it in, as Notepad's.</summary>
-/// <param name="Name">The name in its name box: the file's, or <c>*.txt</c> for a new text (R-025).</param>
+/// <param name="Name">The name in its name box when Windows finds no <paramref name="File"/>, as <c>*.txt</c> for a new text; the dialog may add an extension to it. Empty for none (R-025).</param>
 /// <param name="Encoding">The encoding its list is set to.</param>
-public sealed record SaveAsRequest(string Name, TextEncodingKind Encoding);
+/// <param name="File">The file whose own name it offers; null to offer <paramref name="Name"/>.</param>
+public sealed record SaveAsRequest(string Name, TextEncodingKind Encoding, SavedFile? File = null);
+
+/// <summary>A file Save As offers by its own name, which Windows is asked for.</summary>
+/// <param name="Path">The path to ask by.</param>
+/// <param name="Name">The file's name: whatever else Windows finds by the path is not the file.</param>
+public sealed record SavedFile(string Path, string Name);
 
 /// <summary>What the user chose in the Save As dialog.</summary>
 /// <param name="Path">The file to write; the user agreed to replace it when it exists.</param>
