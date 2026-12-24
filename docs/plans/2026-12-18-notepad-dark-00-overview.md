@@ -16,6 +16,8 @@ The prompt that starts every session:
 > Read `docs/plans/2026-12-18-notepad-dark-00-overview.md` and carry out the first stage its
 > Progress table does not mark done, as its stage file says.
 
+The owner picks the model when starting the session; the table of "The stages" names it.
+
 ## How a stage runs
 
 1. **Read**, in the main checkout: this file; the stage's file; the rows of
@@ -137,39 +139,75 @@ These add to `CLAUDE.md` and `.claude/rules/process.md`; they bind every stage.
 
 Kind and name give the branch (`feature/Build-the-text-model`) and the worktree
 (`.claude/worktrees/Build-the-text-model`). "Closes" lists the requirements the stage sets to
-`implemented`; a requirement built over several stages closes in the last one.
+`implemented`; a requirement built over several stages closes in the last one. "Model" names the
+model its session is started on.
 
-| No. | File | Branch | Closes | Needs |
-| --- | --- | --- | --- | --- |
-| 01 | `-01-measure-notepad.md` | `chore/Measure-the-open-facts-of-Notepad` | none | none |
-| 02 | `-02-wpf-application.md` | `feature/Make-the-solution-a-WPF-application` | drops R-001 | none |
-| 03 | `-03-text-model.md` | `feature/Build-the-text-model` | none | 01, 02 |
-| 04 | `-04-editing-model.md` | `feature/Build-the-editing-model-and-save` | none | 03 |
-| 05 | `-05-text-area.md` | `feature/Build-the-text-area` | R-040, R-041 | 04 |
-| 06 | `-06-long-lines.md` | `feature/Lay-out-long-lines` | none | 05 |
-| 07 | `-07-main-window.md` | `feature/Build-the-main-window` | R-009, R-012, R-032, R-033, R-034, R-039, R-045, R-075 | 06 |
-| 08 | `-08-message-boxes-and-file-flows.md` | `feature/Add-the-message-boxes-and-file-flows` | R-004, R-020, R-026, R-029, R-030, R-031, R-077, R-078 | 07 |
-| 09 | `-09-open-and-save-dialogs.md` | `feature/Add-the-Encoding-list-to-Open-and-Save-As` | R-021, R-022, R-024, R-025, R-028, R-072, R-073, R-074 | 08 |
-| 10 | `-10-settings.md` | `feature/Keep-the-settings` | R-027, R-050, R-051 | 09 |
-| 11 | `-11-themes.md` | `feature/Add-the-themes` | R-008, R-013, R-014, R-016, R-017, R-018, R-019 | 10 |
-| 12 | `-12-title-bar.md` | `feature/Darken-the-title-bar` | none | 11 |
-| 13 | `-13-find-replace-go-to.md` | `feature/Add-Find-Replace-and-Go-To` | R-035, R-036, R-037, R-038, R-046 | 12 |
-| 14 | `-14-word-wrap.md` | `feature/Add-Word-Wrap` | R-011, R-043, R-057 | 13 |
-| 15 | `-15-large-files.md` | `feature/Meet-the-large-file-figures` | R-052, R-053, R-054, R-055, R-056, R-058, R-059 | 14 |
-| 16 | `-16-font-dialog.md` | `feature/Add-the-Font-dialog` | R-044 | 12 |
-| 17 | `-17-about-and-icon.md` | `feature/Add-About-and-the-icon` | R-047 | 12 |
-| 18 | `-18-printing.md` | `feature/Add-Page-Setup-and-printing` | R-010, R-015, R-023, R-048, R-049 | 16 |
-| 19 | `-19-scaling-and-fidelity.md` | `feature/Match-Notepad-at-every-scaling` | R-006, R-060 | 18 |
-| 20 | `-20-narrator-and-keyboard.md` | `feature/Make-the-text-area-readable-by-Narrator` | R-061 | 19 |
-| 21 | `-21-input-methods.md` | `feature/Type-with-input-methods` | R-042, R-076 | 19 |
-| 22 | `-22-installer.md` | `feature/Build-the-installer` | R-002, R-003, R-005, R-062 to R-070 | 21 |
-| 23 | `-23-acceptance.md` | `chore/Accept-Notepad-Dark` | R-071 | 22 |
+| No. | File | Branch | Closes | Needs | Model |
+| --- | --- | --- | --- | --- | --- |
+| 01 | `-01-measure-notepad.md` | `chore/Measure-the-open-facts-of-Notepad` | none | none | Opus |
+| 02 | `-02-wpf-application.md` | `feature/Make-the-solution-a-WPF-application` | drops R-001 | none | Opus |
+| 03 | `-03-text-model.md` | `feature/Build-the-text-model` | none | 01, 02 | Opus |
+| 04 | `-04-editing-model.md` | `feature/Build-the-editing-model-and-save` | none | 03 | Opus |
+| 05 | `-05-text-area.md` | `feature/Build-the-text-area` | R-040, R-041 | 04 | Opus |
+| 06 | `-06-long-lines.md` | `feature/Lay-out-long-lines` | none | 05 | Opus |
+| 07 | `-07-main-window.md` | `feature/Build-the-main-window` | R-009, R-012, R-032, R-033, R-034, R-039, R-045, R-075 | 06 | Opus |
+| 08 | `-08-message-boxes-and-file-flows.md` | `feature/Add-the-message-boxes-and-file-flows` | R-004, R-020, R-026, R-029, R-030, R-031, R-077, R-078 | 07 | Opus |
+| 09 | `-09-open-and-save-dialogs.md` | `feature/Add-the-Encoding-list-to-Open-and-Save-As` | R-021, R-022, R-024, R-025, R-028, R-072, R-073, R-074 | 08 | Opus |
+| 10 | `-10-settings.md` | `feature/Keep-the-settings` | R-027, R-050, R-051 | 09 | Opus |
+| 11 | `-11-themes.md` | `feature/Add-the-themes` | R-008, R-013, R-014, R-016, R-017, R-018, R-019 | 10 | Opus |
+| 12 | `-12-title-bar.md` | `feature/Darken-the-title-bar` | none | 11 | Opus |
+| 13 | `-13-find-replace-go-to.md` | `feature/Add-Find-Replace-and-Go-To` | R-035, R-036, R-037, R-038, R-046 | 12 | **Fable** |
+| 14 | `-14-word-wrap.md` | `feature/Add-Word-Wrap` | R-011, R-043, R-057 | 13 | **Fable** |
+| 15 | `-15-large-files.md` | `feature/Meet-the-large-file-figures` | R-052, R-053, R-054, R-055, R-056, R-058, R-059 | 14 | **Fable** |
+| 16 | `-16-font-dialog.md` | `feature/Add-the-Font-dialog` | R-044 | 12 | Opus |
+| 17 | `-17-about-and-icon.md` | `feature/Add-About-and-the-icon` | R-047 | 12 | Opus |
+| 18 | `-18-printing.md` | `feature/Add-Page-Setup-and-printing` | R-010, R-015, R-023, R-048, R-049 | 16 | Opus |
+| 19 | `-19-scaling-and-fidelity.md` | `feature/Match-Notepad-at-every-scaling` | R-006, R-060 | 18 | Opus |
+| 20 | `-20-narrator-and-keyboard.md` | `feature/Make-the-text-area-readable-by-Narrator` | R-061 | 19 | Opus |
+| 21 | `-21-input-methods.md` | `feature/Type-with-input-methods` | R-042, R-076 | 19 | Opus |
+| 22 | `-22-installer.md` | `feature/Build-the-installer` | R-002, R-003, R-005, R-062 to R-070 | 21 | Opus |
+| 23 | `-23-acceptance.md` | `chore/Accept-Notepad-Dark` | R-071 | 22 | Opus |
 
 The stages run in this order. "Needs" says what a stage builds on, for the day one is moved.
 
 ADR 0042 asks for a stage of its own, feasibility test first, for five parts: the Encoding list
 (09), the widths of a 100 MiB line (06), the dark title bar (12), Narrator's text provider (20)
 and input methods (21).
+
+### Which model runs a stage
+
+Added on 2026-12-24, when the owner asked which of the stages left need the strongest model, Fable
+(5.2 that day), and which are fine on Opus (5.6). The prompt is the same for both.
+
+Opus is the default: it carried out stages 01 to 09, with the tests, the gate and the review loops
+finding its mistakes. Fable takes the three stages whose hard part is still to be worked out, not
+only built:
+
+- **13, Find, Replace and Go To.** The search its stage file designs no longer holds: Notepad
+  matches by Windows' locale comparison, so a match can be longer or shorter than the search text
+  (stage 01 in "Progress"). The session designs another, which finds exactly what one search of
+  the whole text finds, within the 5 s and 20 s of R-055 on 1 GiB. A wrong match in Replace All
+  changes the user's text without a sign.
+- **14, Word Wrap.** `EditorView` steps by lines, and the walk along a long line gives no rows yet
+  (stages 05 and 06 in "Progress"). Both change, with the rows counted on a worker while the text
+  is edited and the window resized. The nearest work so far, stage 06, took nine rounds of review,
+  and stages 18 and 20 build on this one.
+- **15, Large files.** The limits are fixed, and some are close already in the model alone: 7.9 s
+  of 10 to count the lines of a file not read since the day before, 14.6 s of 15 to save on a busy
+  machine (`docs/validation.md`). The cause of a miss can be anywhere in the program, and its fix
+  must not break the text model.
+
+If the Fable limit does not reach for all three, 15 starts on Opus: its first step is a harness and
+a table of measurements, and Fable is needed once the table shows a miss.
+
+The other stages stay on Opus: their design holds, with the corrections in "Progress", and
+fixtures, tables, a printed page or the virtual machine show whether the result is right. 20 and 21
+move to Fable if the feasibility test that opens them fails, where their sessions stop and report
+anyway.
+
+A session started from another one cannot get a stronger model than that one's, so the owner starts
+stage 13 by hand, with Fable picked. A session that runs on another model than the one named says
+so before it starts, and waits.
 
 ## The owner's part
 
